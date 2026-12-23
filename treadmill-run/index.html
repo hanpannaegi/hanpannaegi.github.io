@@ -2,8 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>랜덤 추첨 게임 · 러닝머신 서바이벌 | 한판내기</title><meta name="description" content="2~16명이 과일과 물건으로 달리는 무료 랜덤 추첨 게임. 장애물을 피하고 벨트 끝에서 다시 올라올 수 있을까요? 첫 탈락, 최후 생존, 원하는 순서로 당첨자를 뽑습니다."><meta name="theme-color" content="#0c1423">
 <link rel="canonical" href="https://hanpannaegi.github.io/treadmill-run/"><meta property="og:title" content="러닝머신 서바이벌 · 한판내기"><meta property="og:description" content="2~16명이 과일과 물건으로 달리는 무료 랜덤 추첨 게임. 장애물을 피하고 벨트 끝에서 다시 올라올 수 있을까요? 첫 탈락, 최후 생존, 원하는 순서로 당첨자를 뽑습니다."><meta property="og:image" content="https://hanpannaegi.github.io/treadmill-run/og-image.png"><meta property="og:url" content="https://hanpannaegi.github.io/treadmill-run/"><meta property="og:type" content="website"><meta property="og:site_name" content="한판내기"><meta property="og:locale" content="ko_KR"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="러닝머신 서바이벌 내기 게임 화면"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%2356ecd2%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230b1929%22%20stroke-width%3D%225%22%20d%3D%22M14%2014l15%2018-15%2018%20M34%2014l15%2018-15%2018%22%2F%3E%3C%2Fsvg%3E"><style>*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#56ecd2;--rgb:86,236,210;--line:#ffffff1a;--muted:#a6b4cb;--glass:#0e1726ed;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;background:#070e19;color:#f2f6ff}
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%2356ecd2%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230b1929%22%20stroke-width%3D%225%22%20d%3D%22M14%2014l15%2018-15%2018%20M34%2014l15%2018-15%2018%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#56ecd2;--rgb:86,236,210;--line:#ffffff1a;--muted:#a6b4cb;--glass:#0e1726ed;font:15px/1.48 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#070e19;color:#f2f6ff}
 body,h1,h2,p,figure{margin:0}body{word-break:keep-all}button,a,input,textarea,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button,a,select,summary{cursor:pointer;touch-action:manipulation}button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:650}button,select{background:#192538;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}button:hover,a:hover{filter:brightness(1.16)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}svg{width:18px;height:18px;flex:none;display:block}small{font-size:12px;color:var(--muted);font-weight:500}b,strong,h1,h2{letter-spacing:-.04em}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(320px,26vw,382px) 1fr;height:100vh;height:100dvh;min-height:540px;isolation:isolate}
@@ -19,7 +20,7 @@ label,.row{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:70
 .settings-card{min-width:0;background:#111c2e;border:1px solid #2a3951;border-radius:12px;padding:10px;margin:0 0 10px}
 .card-head{display:flex;gap:7px;align-items:center;min-height:28px;margin-bottom:8px;font-size:14px;font-weight:750}
 .roster-head{justify-content:space-between;gap:8px}.recall{margin-left:auto;padding:2px 4px;border:0;background:none;color:var(--gold);font-size:13px;font-weight:650;white-space:nowrap}.recall:hover{text-decoration:underline}
-.cross{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:0 15px 13px;background:#0c1423;font-size:13px;color:var(--muted)}.cross a{color:var(--gold);font-weight:700;text-decoration:none;padding:3px 0}.cross a:hover{text-decoration:underline}@media(max-width:430px){.cross span{flex-basis:100%;text-align:center}}
+.cross{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:0 15px 13px;background:#0c1423;font-size:13px;color:var(--muted)}.cross a{color:var(--gold);font-weight:700;text-decoration:none;padding:3px 0;position:relative}.cross a::after{content:"";position:absolute;inset:-9px -7px}.cross a:hover{text-decoration:underline}@media(max-width:430px){.cross span{flex-basis:100%;text-align:center}}
 .roster-head label,.course label{gap:7px;font-weight:750}
 .num{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;background:rgba(var(--rgb),.11);border:1px solid rgba(var(--rgb),.19);border-radius:6px;font:bold 11px Arial;letter-spacing:.5px;color:var(--gold)}
 .settings-card .hint{margin:8px 0 0}
@@ -263,7 +264,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <button id="quickStart" disabled>게임 시작</button><div class="focus" hidden id="duel"></div><div class="bottom" id="banner"></div><div id="pinned" hidden><div class="pickText"><b role="status" id="picks"></b><small id="streak"></small></div><button id="skip" hidden>결과 바로 보기</button></div></section>
 </main><div class="toast" role="status" id="toast" hidden></div>
 <section id="guide"><h2 tabindex="-1" id="aboutTitle">러닝머신 서바이벌 게임 설명</h2><p>모두 하트 3개로 출발하고 벨트 끝까지 밀리면 하나를 잃습니다. 마지막 하트에서 버티지 못하고 가장 먼저 떨어진 사람이 당첨됩니다. 최후 생존을 선택하면 하트 없이 끝까지 버틴 사람이 당첨됩니다.</p><ol><li><strong>01　당첨 방식 선택</strong><p>첫 탈락이나 최후 생존을 고르세요. 여러 명을 뽑을 때는 순서를 지정하세요.</p></li><li><strong>02　참가자 입력</strong><p>이름을 넣고 게임을 시작하세요. 명단을 비워 두면 샘플 4명으로 체험할 수 있어요.</p></li><li><strong>03　결과 확인</strong><p>벨트에서 떨어진 순서와 버틴 시간을 확인하고 결과를 이미지로 저장하거나 공유하세요.</p></li></ol><h2>경기장과 위기 탈출</h2><p>벨트 끝을 붙잡으면 다시 올라올 기회가 있어요. 바나나 껍질과 물웅덩이는 뒤로 밀고, 셰이크는 앞으로 당겨요. 첫 이벤트는 장애물이나 아이템이에요. 인터벌에서는 중반 질주가 더 자주 나와요. 첫 탈락 방식에서는 하트 2개까지는 잃어도 다시 올라오고, 마지막 하트에서는 버티면 살고 놓치면 떨어져요. 다른 방식의 버티기는 한 명당 최대 두 번입니다. 실제로 떨어진 순서대로 기록됩니다.</p><h2 tabindex="-1" id="faqTitle">자주 묻는 질문</h2><details><summary>순서 지정은 어떻게 하나요?</summary><p>먼저 떨어지는 순서로 고릅니다. 마지막 칸은 끝까지 남은 참가자입니다. 여러 명을 선택해도 됩니다.</p></details><details><summary>경기 중에는요?</summary><p>이름이나 물건을 누르면 강조됩니다. 당첨자가 정해진 뒤에는 결과 바로 보기로 남은 장면을 건너뛸 수 있습니다. 시간은 경기 기준이며 연출 속도에 따라 실제 재생 시간과 다를 수 있습니다.</p></details><details><summary>동시에 떨어지면요?</summary><p>같은 판정 순간에는 직전에 벨트 끝에 더 가까웠던 사람이 먼저 떨어집니다. 거리까지 같으면 무작위입니다.</p></details><details><summary>모두 공평한가요?</summary><p>물건은 겉모습만 다르고 능력치는 모두 같습니다. 물건과 자리는 매번 무작위로 배정하며, 같은 물건은 중복되지 않습니다.</p></details><details><summary>명단은 어떻게 쓰나요?</summary><p>쉼표, 줄바꿈 또는 띄어쓰기로 구분합니다. 이름에 공백을 포함하려면 쉼표 또는 줄바꿈을 쓰세요. 민수*2처럼 쓰면 두 번 참가합니다. 최대 16명까지 가능합니다.</p></details><details><summary>소리 크기를 바꿀 수 있나요?</summary><p>스피커 버튼을 누르면 배경음악과 효과음을 조절하거나 전체 음소거를 할 수 있습니다. 모바일 경기 중에는 더보기에서도 열 수 있습니다.</p></details><footer><button id="backToGame">게임으로 돌아가기 ↑</button><a href="../">게임 목록</a><button id="privacy">개인정보 안내</button></footer><small>© 2026 한판내기. All rights reserved.</small></section>
-<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 이전 명단 불러오기를 위해 마지막으로 경기한 명단을 이 브라우저에 저장하며 아레나·코인·러닝머신이 함께 씁니다. 명단 칸이 빈 상태에서 초기화를 한 번 더 누르거나 브라우저 사이트 데이터를 삭제하면 지워집니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages는 페이지 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
+<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 이전 명단 불러오기를 위해 마지막으로 경기한 명단을 이 브라우저에 저장하며 아레나·코인·러닝머신이 함께 씁니다. 명단 칸이 빈 상태에서 초기화를 한 번 더 누르거나 브라우저 사이트 데이터를 삭제하면 지워집니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
     <p>카카오톡 공유 버튼을 누르면 그때 카카오 SDK를 불러와 결과 문구(참가자 이름 포함)와 링크를 카카오(카카오톡)로 전달합니다. 카카오의 정책이 적용됩니다.</p>
     <p>후원(LinkTo) 및 건의하기(Google Forms)는 외부 서비스로 이동합니다. 해당 서비스의 정책이 적용되며, 건의 내용에 이름·연락처·계좌번호 등 개인정보를 입력하지 마세요.</p><p>음량과 통계 선택은 이 브라우저에 저장됩니다. 방문 통계 설정은 아레나와 공유하며 변경하면 페이지가 새로 열립니다.</p><button id="gaOpt">통계 설정</button></dialog>
 <dialog id="audio" aria-label="소리 설정"><div class="row"><h2>소리 설정</h2><button type="button" id="closeaudio" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><label for="vol0">배경음악 <output id="o0"></output></label><input type="range" id="vol0" min="0" max="100"><label for="vol1">효과음 <output id="o1"></output></label><input type="range" id="vol1" min="0" max="100"><button id="mute">전체 음소거</button></dialog>
@@ -572,6 +573,7 @@ function advance(s){
 }
 // END_ENGINE
 const canvas=$('game'), pen=canvas.getContext('2d'), flat=matchMedia('(prefers-reduced-motion: reduce)');
+const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 let g=pen,W=0,H=0,dpr=1,plate=null,geo={},spots=[],focusId=-1;
 const colors=['#ffd569','#72dfff','#ff937b','#8af5b2','#e8afff','#ff8dbb','#bacdff','#ffa865','#cdf86e','#fff2b7'];
 const kinds=['수박','바나나','계란','사과','오렌지','도넛','아보카도','레몬','딸기','햄버거','배구공','체리','당근','키위','캔 음료','복숭아'];
@@ -586,7 +588,7 @@ function dot(x,y,r,c){oval(x,y,r,r,c)}
 function ring(r,c,w=1,a=0,b=TAU){g.beginPath();g.arc(0,0,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 function box(x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);fill(c)}
 function poly(c,...xy){g.beginPath();g.moveTo(xy[0],xy[1]);for(let i=2;i<xy.length;i+=2)g.lineTo(xy[i],xy[i+1]);g.closePath();fill(c)}
-function text(s,x,y,z,c='#fff',w=999){g.fillStyle=c;g.font='bold '+z+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,w)}
+function text(s,x,y,z,c='#fff',w=999){g.fillStyle=c;g.font='bold '+z+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,w)}
 const halos=new Map();
 function glow(x,y,r,c){
  if(r>240){dot(x,y,r,rad(x,y,r,c,'transparent'));return}
@@ -865,6 +867,13 @@ function gears(){
   g.restore()
  }
 }
+function consoleRow(){
+ const {bh:h,bw:w}=geo,k=Math.min(w*.115,50),wide=geo.console&&phase==='run',mh=geo.short?20:wide?34:29;
+ // Leave a gap above the highest legal nameplate, including its full height.
+ const labelH=(state.live.length>10?11:W<540?12:14)+(state.hearts?state.n>8?12:14:8);
+ const clearance=labelH+10+clamp(h*(state.live[0]?.r??.049),9,34)-h*.07;
+ return {wide,mh,y:-h/2-Math.max(k*.41+(geo.short?0:4),clearance+mh/2)}
+}
 function rail(t){
  const {bh:h,bw:w}=geo,a=w/2,b=h/2,k=Math.min(w*.115,50);
  const speed=speedNow(),lamp=speed===1?'#56ecd2':speed<1.5?'#ffb34a':'#ff5853';
@@ -887,12 +896,7 @@ function rail(t){
   for(let i=-a+4;i<a-14;i+=19)poly('#ff392f',i,b+3,i+10,b+3,i+17,b+k*.46,i+7,b+k*.46);
   g.restore()
  }
- const wide=geo.console&&phase==='run';
- const mw=wide?Math.min(w*.98,340):Math.min(w,91),mh=geo.short?20:wide?34:29;
- // Leave a gap above the highest legal nameplate, including its full height.
- const labelH=(state.live.length>10?11:W<540?12:14)+(state.hearts?state.n>8?12:14:8);
- const clearance=labelH+10+clamp(h*(state.live[0]?.r??.049),9,34)-h*.07;
- const y=-b-Math.max(k*.41+(geo.short?0:4),clearance+mh/2);
+ const {wide,mh,y}=consoleRow(),mw=wide?Math.min(w*.98,340):Math.min(w,91);
  const duel=state.live.length===2&&phase==='run';
  if(!wide&&phase==='run'&&W<900&&geo.Y+y-mh/2<99&&w+200<W&&(duel||elapsed<dropUntil||commentary(state).words)){
   const x=-a-66;
@@ -971,6 +975,7 @@ function mystery(r){
  text('?',0,0,w*.68,'#92ffec')
 }
 const tagText=new Map();
+document.fonts?.addEventListener?.('loadingdone',()=>tagText.clear());
 function tagSprite(name,size){
  const key=size+'|'+name;
  if(tagText.has(key))return tagText.get(key);
@@ -1040,7 +1045,7 @@ let duelMeterRace=null,duelMeterKey=-1,duelMeterPair=[];
 function plainLabels(all){
  // The centre follows the sprite, including its entrance and the duel zoom.
  const size=state.n>10||geo.short?11:W<540?12:14, h=size+4;
- g.font='bold '+size+'px system-ui,sans-serif';
+ g.font='bold '+size+'px '+FONT;
  for(const a of all){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7);
   const y=a.y-a.r-(COIN?2:4)-h/2;
@@ -1075,7 +1080,7 @@ function labels(all){
  const size=state.n>10||geo.short?11:W<540?12:14,h=size+4;
  const show=phase==='run'||(phase==='finish'&&COIN&&state.live.length===1);
  const gauge=show?state.hearts?(state.n>8?9:11):5:0;
- g.font='bold '+size+'px system-ui,sans-serif';
+ g.font='bold '+size+'px '+FONT;
  const minW=show?42:16;
  for(const a of all){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7),sprite=tagSprite(name,size);
@@ -1337,7 +1342,7 @@ function commentary(s){
  return {words:(cue.kind==='final'?'결승 · ':'')+name,key:'event'+cue.t}
 }
 function caption(label,x,y,size,color,width){
- g.font='bold '+size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
+ g.font='bold '+size+'px '+FONT;g.textAlign='center';g.textBaseline='alphabetic';
  const m=g.measureText(label),scale=Math.min(1,width/Math.max(1,m.width));
  g.fillStyle=color;
  g.fillText(label,x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*scale/2,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,width)
@@ -1358,7 +1363,7 @@ function sceneHud(t){
  }
  if(!words)return;
  const topRow=geo.console||W>=900,y=short?23:topRow?39:78;
- g.font='bold 14px system-ui,sans-serif';
+ g.font='bold 14px '+FONT;
  const limit=short?W*.46:topRow?W-(geo.console?410:610):W-24;
  const w=Math.min(limit,Math.max(106,Math.ceil(g.measureText(words).width)+34));
  const accent=cue.accent||ACCENT;
@@ -1412,6 +1417,11 @@ function duelZoom(focus){
   const horizontal=(W/2-30)/(Math.abs(x)+q.r+1);
   const vertical=y>0?(H-geo.Y-(p.grip&&!COIN?70:32))/(y+q.r):((geo.Y-(geo.short?40:112))/(Math.abs(y)+q.r+20));
   room=Math.min(room,Math.max(0,horizontal-1),Math.max(0,vertical-1))
+ }
+ if(!geo.short&&(geo.console||W>=900)){
+  // Keep the console below the VS panel, whose lower edge is at 56px.
+  const c=consoleRow();
+  room=Math.min(room,Math.max(0,(geo.Y-60)/(c.mh/2-c.y)-1))
  }
  return 1+focus*room
 }
@@ -1537,7 +1547,7 @@ function paint(t){
    }else text(result.winners.length+'명',0,0,36,ACCENT);
    g.restore();
    const y=H*.46+radius+26;
-   box(W*.12,y-19,W*.76,42,18,'#061120e6');text(shorten(result.who,22),W/2,y,19,'#fff',W*.7)
+   box(W*.12,y-19,W*.76,62,18,'#061120e6');text('당첨',W/2,y-3,13,ACCENT);text(shorten(result.who,22),W/2,y+21,23,'#fff',W*.7)
   }else{
    labels(live);
    if(phase==='run'&&state.highlight&&state.t-state.highlight.t<.56)recoveryBubbles(live,gameTime);
@@ -1924,7 +1934,7 @@ function catchFrame(){
  ctx.beginPath();ctx.arc(cx,cy,Math.max(26,(a?.r??16)*480/side),0,TAU);
  ctx.strokeStyle=color(p);ctx.lineWidth=2.5;ctx.stroke();
  ctx.fillStyle='#061222ee';ctx.beginPath();ctx.roundRect(28,344,344,46,16);ctx.fill();
- ctx.fillStyle=color(p);ctx.textAlign='center';ctx.font='bold 25px system-ui';ctx.fillText(compactName(p.name,12),200,376,300);
+ ctx.fillStyle=color(p);ctx.textAlign='center';ctx.font='bold 25px '+FONT;ctx.fillText(compactName(p.name,12),200,376,300);
  clip.push(shot)
 }
 let replayFrame=0,replayTimer=0;
@@ -1964,7 +1974,7 @@ function finish(skipped=false){
  const title='오늘의 당첨자';
  result={title,clip,autoTail:firstFinishAt!==null,decisionTime:firstShown,board:board.value,link:shareLink(),winners,who:winners.map(p=>p.name).join(' · '),t:state.t,desc:detail(),list:state.out,skipped,mode,ranks:[...ranks],names:[...names]};
  locked=winners;$('pinned').hidden=true;
- $('duel').hidden=true;put('banner',!skipped&&recentDrops.length>1?dropSummary(recentDrops):'당첨 · '+result.who);
+ $('duel').hidden=true;put('banner',!skipped&&recentDrops.length>1?dropSummary(recentDrops):'');
  put('left','경기 종료');track('game_complete')
 }
 function showResult(){
@@ -2075,7 +2085,7 @@ function copyResult(a){
 function imageResult(a){
  const c=el('canvas');c.width=960;c.height=382+a.list.length*62;
  const p=c.getContext('2d');p.fillStyle='#0a1220';p.fillRect(0,0,c.width,c.height);
- function line(s,x,y,size,color,width=840,align='left'){p.textAlign=align;p.font='bold '+size+'px system-ui';p.fillStyle=color;p.fillText(s,x,y,width)}
+ function line(s,x,y,size,color,width=840,align='left'){p.textAlign=align;p.font='bold '+size+'px '+FONT;p.fillStyle=color;p.fillText(s,x,y,width)}
  line('한판내기   /   '+TITLE,52,64,26,ACCENT);
  line(a.title,52,130,39,'#fff',665);line(a.desc+' 당첨',52,186,27,'#bbc6d8',670);
  line(shorten(a.who,40),52,252,44,ACCENT,665);
