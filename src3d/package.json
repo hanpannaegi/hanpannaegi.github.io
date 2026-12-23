@@ -1,0 +1,14 @@
+{
+  "name": "hanpannaegi-3d",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "coin": "esbuild coin-main.js --bundle --format=iife --global-name=HP --minify --outfile=../coin-swirl/coin3d.js",
+    "tread": "esbuild tread-main.js --bundle --format=iife --global-name=HP --minify --outfile=../treadmill-run/tread3d.js",
+    "build": "npm run coin && npm run tread"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}
