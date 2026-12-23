@@ -1,0 +1,4 @@
+import {makeRng} from '../src3d/dmath.js';import * as C from '../src3d/coin-engine.js';import * as T from '../src3d/tread-engine.js';
+const game=process.argv[2],E=game==='coin'?C:T,scale=+process.argv[3]||1;const crit={1:3.84,2:5.99,3:7.81,4:9.49,5:11.07,7:14.07};
+for(const draw of ['last','first'])for(const [n,N0] of [[2,6000],[3,6000],[4,8000],[6,6000],[8,6000]]){const N=N0*scale|0,c=Array(n).fill(0);let max=0;for(let k=0;k<N;k++){const s=E.createRace(Array.from({length:n},(_,i)=>'P'+i),makeRng(k*2654435761+n*97+(draw==='last'?1:2),k^0x5bd1e995),{board:k&1?'alt':'base',draw});while(!(draw==='first'?s.out.length:s.done)&&s.t<120)E.advance(s);max=Math.max(max,s.t);const p=draw==='first'?s.out[0]:s.out[n-1];c[p.id]++}
+ const e=N/n,x=c.reduce((t,v)=>t+(v-e)**2/e,0);console.log(game,draw,n+'명',N+'판','당첨 비율 '+c.map(v=>(v/N*100).toFixed(1)).join(' '),'기대 '+(100/n).toFixed(1),'χ² '+x.toFixed(1)+' (기준 '+crit[n-1]+')',x<crit[n-1]?'통과':'확인 필요','최장 '+max.toFixed(0)+'s')}

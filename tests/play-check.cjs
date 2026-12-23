@@ -1,0 +1,38 @@
+const {chromium}=require('playwright');const fs=require('fs'),http=require('http');const S=(process.env.SITE||require('path').join(__dirname,'..'))+'/';
+const s=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';try{const d=fs.readFileSync(S+u.slice(1));r.writeHead(200,{'Content-Type':/html$/.test(u)?'text/html; charset=utf-8':/js$/.test(u)?'text/javascript':/mp3$/.test(u)?'audio/mpeg':'application/octet-stream'});r.end(d)}catch{r.writeHead(404);r.end()}});
+let bad=0;const ok=(n,c,x='')=>{console.log((c?'  통과 ':'  실패 ')+n+(x!==''?'  ['+x+']':''));if(!c)bad++};
+s.listen(0,async()=>{const base='http://127.0.0.1:'+s.address().port+'/';
+const GL=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required','--js-flags=--expose-gc'];
+const b=await chromium.launch({channel:'chrome',args:GL}),nogl=await chromium.launch({channel:'chrome',args:['--disable-3d-apis','--autoplay-policy=no-user-gesture-required']});
+const open=async(br,path,hash,o={})=>{const c=await br.newContext({viewport:o.size||{width:390,height:844},isMobile:!o.size,hasTouch:!o.size,serviceWorkers:'block',reducedMotion:o.calm?'reduce':'no-preference'});await c.route('**/*',r=>/^(http:\/\/127|data|blob)/.test(r.request().url())?r.continue():r.abort());const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
+ await p.addInitScript(()=>{let now=1000,Q=[],id=0;performance.now=()=>now;window.requestAnimationFrame=f=>{Q.push([++id,f]);return id};window.cancelAnimationFrame=i=>{Q=Q.filter(x=>x[0]!==i)};window.__force=1;window.__step=(ms,n=1)=>{for(let k=0;k<n;k++){now+=ms;const c=Q;Q=[];for(const [,f] of c)f(now)}};window.__run=(f,max=5000)=>{let n=0;while(n++<max){__step(33.33);if(f())return true}return false}});
+ await p.goto(base+path+(hash?'#'+hash:''));await p.waitForTimeout(500);await p.evaluate(()=>{const d=view?.draw;if(d)view.draw=I=>d({...I,skip:window.__force});__step(33,3)});return p};
+for(const g of ['coin-swirl/','treadmill-run/']){console.log('== '+g);
+ let p=await open(b,g,'n=민수,지우,아영,찬민,준호');
+ await p.click('#start');await p.evaluate(()=>__run(()=>phase==='run'&&shownTime()>2));
+ await p.click('#pause');let t0=await p.evaluate(()=>state.t);await p.evaluate(()=>__step(33,30));ok('일시정지 중 경기 멈춤',await p.evaluate(t=>paused&&state.t===t,t0));
+ await p.click('#pause');await p.evaluate(()=>__step(33,10));ok('다시 진행',await p.evaluate(t=>!paused&&state.t>t,t0));
+ await p.click('#stop');await p.waitForTimeout(100);const conf=await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id));if(conf.length){const btn=await p.evaluate(id=>[...document.querySelectorAll('#'+id+' button')].map(b=>b.id+':'+b.textContent.trim()),conf[0]);console.log('   종료 확인창',conf,btn);await p.evaluate(id=>{const b=[...document.querySelectorAll('#'+id+' button')].find(b=>b.id==="leave");b?.click()},conf[0])}
+ ok('경기 종료 → 대기',await p.evaluate(()=>phase==='idle'));
+ await p.click('#start');await p.evaluate(()=>__run(()=>phase==='result'));const A=await p.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),link:result.link,t:result.t,photo:!!result.photo,scene:!!result.scene,clip:result.clip.length}));
+ ok('결과 창 열림',await p.evaluate(()=>document.querySelector('#result').open),A.who+' '+A.t.toFixed(1)+'초');ok('당첨 사진·장면·되감기',A.photo&&A.scene&&A.clip>6,A.clip+'장');
+ const q=await open(b,g,A.link.split('#')[1]);const txt=await q.evaluate(()=>[document.querySelector('#launchSum').textContent,document.querySelector('#start').textContent]);await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));const B=await q.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),t:result.t,title:document.querySelector('#prize').textContent}));
+ ok('공유 링크로 같은 경기 재현',A.who===B.who&&A.list.join()===B.list.join(),txt.join(' / ')+' / '+B.title);ok('재현 페이지 오류 없음',!q.errs.length,q.errs[0]||'');
+ const again=await q.evaluate(()=>{document.querySelector('#again,#replay,#restart')?.click();return [phase,[...document.querySelectorAll('#result button')].map(b=>b.id+':'+b.textContent.trim())]});console.log('   결과 버튼',JSON.stringify(again));
+ await q.context().close();
+ await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click()});ok('다시 하기 → 새 경기',await p.evaluate(()=>phase==='intro'&&!shared));await p.evaluate(()=>__run(()=>phase==='result'));const C=await p.evaluate(()=>result.link);ok('새 경기는 다른 씨앗',C!==A.link);
+ const bd=await p.evaluate(()=>board.value);await p.evaluate(()=>document.querySelector('#remap').click());ok('다른 경기장으로 한 판 더',await p.evaluate(b=>phase==='intro'&&board.value!==b,bd),await p.evaluate(()=>board.value));await p.evaluate(()=>__run(()=>phase==='result'));
+ // 메모리: 8판 반복
+ const mem=async()=>p.evaluate(()=>{const i=view.renderer.info;gc?.();return [i.memory.geometries,i.memory.textures,i.programs?.length,Math.round(performance.memory.usedJSHeapSize/1e6)]});
+ const m0=await mem();for(let i=0;i<8;i++){await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click();__run(()=>phase==='result')})}const m1=await mem();ok('8판 뒤에도 자원이 늘지 않음',m1[0]<=m0[0]+4&&m1[1]<=m0[1]+2&&m1[3]<m0[3]+25,'도형·무늬·프로그램·MB '+m0+' → '+m1);
+ ok('페이지 오류 없음',!p.errs.length,p.errs[0]||'');
+ // 그리기 비용
+ const info=await p.evaluate(async()=>{document.querySelector('#result').close();idle();document.querySelector('#start').click();__run(()=>phase==='run'&&shownTime()>5);const r=view.renderer,i=r.info;i.autoReset=false;i.reset();window.__force=0;paint(1/60);window.__force=1;const o=[i.render.calls,i.render.triangles];i.autoReset=true;return o});console.log('   한 장면 그리기 호출',info[0],'삼각형',info[1]);await p.context().close();
+ // 순서 뽑기 건너뛰기
+ p=await open(b,g,'n=민수,지우,아영,찬민,준호,서연&m=rank&r=1,2');await p.click('#start');await p.evaluate(()=>__run(()=>!document.querySelector('#skip').hidden||phase==='result'));const vis=await p.evaluate(()=>!document.querySelector('#skip').hidden&&phase==='run');ok('당첨 확정 뒤 건너뛰기 단추',vis);if(vis){await p.click('#skip');ok('건너뛰기 → 결과',await p.evaluate(()=>phase==='result'&&document.querySelector('#result').open),await p.evaluate(()=>result.who))}ok('오류 없음',!p.errs.length,p.errs[0]||'');await p.context().close();
+ // 모션 줄이기
+ p=await open(b,g,'n=민수,지우,아영',{calm:true});await p.click('#start');await p.evaluate(()=>__run(()=>phase==='result'));ok('모션 줄이기 설정에서도 끝까지',await p.evaluate(()=>phase==='result'&&document.querySelector('#result').open));ok('오류 없음',!p.errs.length,p.errs[0]||'');await p.context().close();
+ // WebGL 없음
+ p=await open(nogl,g,'n=민수,지우,아영,찬민');ok('WebGL 없는 기기: 간단한 화면',await p.evaluate(()=>view===null));await p.click('#start');await p.evaluate(()=>__run(()=>phase==='run'&&shownTime()>3));await p.screenshot({path:require('path').join(require('os').tmpdir(),'flat_'+g.slice(0,4)+'.png')});await p.evaluate(()=>__run(()=>phase==='result'));ok('끝까지 진행',await p.evaluate(()=>document.querySelector('#result').open));ok('오류 없음',!p.errs.length,p.errs[0]||'');await p.context().close();
+}
+console.log(bad?'실패 '+bad+'건':'모두 통과');await b.close();await nogl.close();s.close()});
