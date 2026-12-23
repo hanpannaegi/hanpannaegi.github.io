@@ -2,8 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>커피 내기 게임 · 코인 소용돌이 | 한판내기</title><meta name="description" content="이름만 넣고 2~20명이 즐기는 무료 커피 내기 게임. 기본판과 핀볼에서 구멍에 빠질 듯 살아나는 동전을 지켜보세요. 첫 낙하, 마지막 동전, 원하는 순서로 당첨자를 뽑습니다."><meta name="theme-color" content="#0c1423">
 <link rel="canonical" href="https://hanpannaegi.github.io/coin-swirl/"><meta property="og:title" content="코인 소용돌이 · 한판내기"><meta property="og:description" content="이름만 넣고 2~20명이 즐기는 무료 커피 내기 게임. 기본판과 핀볼에서 구멍에 빠질 듯 살아나는 동전을 지켜보세요. 첫 낙하, 마지막 동전, 원하는 순서로 당첨자를 뽑습니다."><meta property="og:image" content="https://hanpannaegi.github.io/coin-swirl/og-image.png"><meta property="og:url" content="https://hanpannaegi.github.io/coin-swirl/"><meta property="og:type" content="website"><meta property="og:site_name" content="한판내기"><meta property="og:locale" content="ko_KR"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="코인 소용돌이 내기 게임 화면"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index, follow, max-image-preview:large"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23ffbf51%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230b1929%22%20stroke-width%3D%225%22%20d%3D%22M32%208a24%2024%200%201%201-.1%200%20M32%2017a15%2015%200%201%201-.1%200%22%2F%3E%3C%2Fsvg%3E"><style>*{box-sizing:border-box}
-:root{color-scheme:dark;--gold:#ffbf51;--rgb:255,191,81;--line:#ffffff1a;--muted:#a6b4cb;--glass:#0e1726ed;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",sans-serif;background:#070e19;color:#f2f6ff}
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%23ffbf51%22%2F%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%230b1929%22%20stroke-width%3D%225%22%20d%3D%22M32%208a24%2024%200%201%201-.1%200%20M32%2017a15%2015%200%201%201-.1%200%22%2F%3E%3C%2Fsvg%3E"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<style>*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffbf51;--rgb:255,191,81;--line:#ffffff1a;--muted:#a6b4cb;--glass:#0e1726ed;font:15px/1.48 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;background:#070e19;color:#f2f6ff}
 body,h1,h2,p,figure{margin:0}body{word-break:keep-all}button,a,input,textarea,select{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}button,a,select,summary{cursor:pointer;touch-action:manipulation}button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font-weight:650}button,select{background:#192538;border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}button:hover,a:hover{filter:brightness(1.16)}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}svg{width:18px;height:18px;flex:none;display:block}small{font-size:12px;color:var(--muted);font-weight:500}b,strong,h1,h2{letter-spacing:-.04em}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:clamp(320px,26vw,382px) 1fr;height:100vh;height:100dvh;min-height:540px;isolation:isolate}
@@ -19,7 +20,7 @@ label,.row{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:70
 .settings-card{min-width:0;background:#111c2e;border:1px solid #2a3951;border-radius:12px;padding:10px;margin:0 0 10px}
 .card-head{display:flex;gap:7px;align-items:center;min-height:28px;margin-bottom:8px;font-size:14px;font-weight:750}
 .roster-head{justify-content:space-between;gap:8px}.recall{margin-left:auto;padding:2px 4px;border:0;background:none;color:var(--gold);font-size:13px;font-weight:650;white-space:nowrap}.recall:hover{text-decoration:underline}
-.cross{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:0 15px 13px;background:#0c1423;font-size:13px;color:var(--muted)}.cross a{color:var(--gold);font-weight:700;text-decoration:none;padding:3px 0}.cross a:hover{text-decoration:underline}@media(max-width:430px){.cross span{flex-basis:100%;text-align:center}}
+.cross{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 14px;padding:0 15px 13px;background:#0c1423;font-size:13px;color:var(--muted)}.cross a{color:var(--gold);font-weight:700;text-decoration:none;padding:3px 0;position:relative}.cross a::after{content:"";position:absolute;inset:-9px -7px}.cross a:hover{text-decoration:underline}@media(max-width:430px){.cross span{flex-basis:100%;text-align:center}}
 .roster-head label,.course label{gap:7px;font-weight:750}
 .num{display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px;width:24px;height:24px;background:rgba(var(--rgb),.11);border:1px solid rgba(var(--rgb),.19);border-radius:6px;font:bold 11px Arial;letter-spacing:.5px;color:var(--gold)}
 .settings-card .hint{margin:8px 0 0}
@@ -258,7 +259,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <button id="quickStart" disabled>게임 시작</button><div class="focus" hidden id="duel"></div><div class="bottom" id="banner"></div><div id="pinned" hidden><div class="pickText"><b role="status" id="picks"></b><small id="streak"></small></div><button id="skip" hidden>결과 바로 보기</button></div></section>
 </main><div class="toast" role="status" id="toast" hidden></div>
 <section id="guide"><h2 tabindex="-1" id="aboutTitle">코인 소용돌이 게임 설명</h2><p>마지막까지 남은 동전이 당첨됩니다. 첫 낙하를 선택하면 처음 떨어진 사람이 당첨됩니다.</p><ol><li><strong>01　당첨 방식 선택</strong><p>마지막 동전이나 첫 낙하를 고르세요. 여러 명을 뽑을 때는 순서를 지정하세요.</p></li><li><strong>02　참가자 입력</strong><p>이름을 넣고 게임을 시작하세요. 명단을 비워 두면 샘플 4명으로 체험할 수 있어요.</p></li><li><strong>03　결과 확인</strong><p>동전이 빠진 순서와 버틴 시간을 확인하고 결과를 이미지로 저장하거나 공유하세요.</p></li></ol><h2>경기장과 위기 탈출</h2><p>구멍 가장자리에서 버티다가 바깥으로 튕겨 나올 수 있어요. 역풍은 동전을 밀어내고, 블랙홀은 구멍을 넓혀요. 핀볼판에서는 출발부터 안쪽, 중간, 바깥쪽에 있는 범퍼 16개에 부딪혀 궤도가 바뀝니다. 범퍼 강화 중에는 더 멀리 튀어요. 두 개가 남아 구멍에 가까워지면 단면으로도 볼 수 있어요. 버티기는 한 명당 최대 두 번입니다. 실제로 떨어진 순서대로 기록됩니다.</p><h2 tabindex="-1" id="faqTitle">자주 묻는 질문</h2><details><summary>순서 지정은 어떻게 하나요?</summary><p>먼저 떨어지는 순서로 고릅니다. 마지막 칸은 끝까지 남은 참가자입니다. 여러 명을 선택해도 됩니다.</p></details><details><summary>경기 중에는요?</summary><p>이름이나 동전을 누르면 강조됩니다. 당첨자가 정해진 뒤에는 결과 바로 보기로 남은 장면을 건너뛸 수 있습니다. 시간은 경기 기준이며 연출 속도에 따라 실제 재생 시간과 다를 수 있습니다.</p></details><details><summary>동시에 떨어지면요?</summary><p>같은 판정 순간에는 직전에 구멍에 더 가까웠던 사람이 먼저 떨어집니다. 거리까지 같으면 무작위입니다.</p></details><details><summary>모두 공평한가요?</summary><p>자리와 초기 속도를 무작위로 배정하고 모두 동시에 출발합니다. 모든 동전에 같은 중력, 마찰 분포와 충돌 규칙을 적용합니다.</p></details><details><summary>명단은 어떻게 쓰나요?</summary><p>쉼표, 줄바꿈 또는 띄어쓰기로 구분합니다. 이름에 공백을 포함하려면 쉼표 또는 줄바꿈을 쓰세요. 민수*2처럼 쓰면 두 번 참가합니다. 최대 20명까지 가능합니다.</p></details><details><summary>소리 크기를 바꿀 수 있나요?</summary><p>스피커 버튼을 누르면 배경음악과 효과음을 조절하거나 전체 음소거를 할 수 있습니다. 모바일 경기 중에는 더보기에서도 열 수 있습니다.</p></details><footer><button id="backToGame">게임으로 돌아가기 ↑</button><a href="../">게임 목록</a><button id="privacy">개인정보 안내</button></footer><small>© 2026 한판내기. All rights reserved.</small></section>
-<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 이전 명단 불러오기를 위해 마지막으로 경기한 명단을 이 브라우저에 저장하며 아레나·코인·러닝머신이 함께 씁니다. 명단 칸이 빈 상태에서 초기화를 한 번 더 누르거나 브라우저 사이트 데이터를 삭제하면 지워집니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages는 페이지 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
+<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 이전 명단 불러오기를 위해 마지막으로 경기한 명단을 이 브라우저에 저장하며 아레나·코인·러닝머신이 함께 씁니다. 명단 칸이 빈 상태에서 초기화를 한 번 더 누르거나 브라우저 사이트 데이터를 삭제하면 지워집니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
     <p>카카오톡 공유 버튼을 누르면 그때 카카오 SDK를 불러와 결과 문구(참가자 이름 포함)와 링크를 카카오(카카오톡)로 전달합니다. 카카오의 정책이 적용됩니다.</p>
     <p>후원(LinkTo) 및 건의하기(Google Forms)는 외부 서비스로 이동합니다. 해당 서비스의 정책이 적용되며, 건의 내용에 이름·연락처·계좌번호 등 개인정보를 입력하지 마세요.</p><p>음량과 통계 선택은 이 브라우저에 저장됩니다. 방문 통계 설정은 아레나와 공유하며 변경하면 페이지가 새로 열립니다.</p><button id="gaOpt">통계 설정</button></dialog>
 <dialog id="audio" aria-label="소리 설정"><div class="row"><h2>소리 설정</h2><button type="button" id="closeaudio" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><label for="vol0">배경음악 <output id="o0"></output></label><input type="range" id="vol0" min="0" max="100"><label for="vol1">효과음 <output id="o1"></output></label><input type="range" id="vol1" min="0" max="100"><button id="mute">전체 음소거</button></dialog>
@@ -591,6 +592,7 @@ function advance(s){
 }
 // END_ENGINE
 const canvas=$('game'), pen=canvas.getContext('2d'), flat=matchMedia('(prefers-reduced-motion: reduce)');
+const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 let g=pen,W=0,H=0,dpr=1,plate=null,geo={},spots=[],focusId=-1;
 const colors=['#ffd569','#72dfff','#ff937b','#8af5b2','#e8afff','#ff8dbb','#bacdff','#ffa865','#cdf86e','#fff2b7'];
 const kinds=['수박','바나나','계란','사과','오렌지','도넛','아보카도','레몬','딸기','햄버거','배구공','체리','당근','키위','캔 음료','복숭아'];
@@ -605,7 +607,7 @@ function dot(x,y,r,c){oval(x,y,r,r,c)}
 function ring(r,c,w=1,a=0,b=TAU){g.beginPath();g.arc(0,0,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()}
 function box(x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);fill(c)}
 function poly(c,...xy){g.beginPath();g.moveTo(xy[0],xy[1]);for(let i=2;i<xy.length;i+=2)g.lineTo(xy[i],xy[i+1]);g.closePath();fill(c)}
-function text(s,x,y,z,c='#fff',w=999){g.fillStyle=c;g.font='bold '+z+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,w)}
+function text(s,x,y,z,c='#fff',w=999){g.fillStyle=c;g.font='bold '+z+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(s,x,y,w)}
 const halos=new Map();
 function glow(x,y,r,c){
  if(r>240){dot(x,y,r,rad(x,y,r,c,'transparent'));return}
@@ -950,6 +952,7 @@ function mystery(r){
  text('?',0,0,w*.68,'#92ffec')
 }
 const tagText=new Map();
+document.fonts?.addEventListener?.('loadingdone',()=>tagText.clear());
 function tagSprite(name,size){
  const key=size+'|'+name;
  if(tagText.has(key))return tagText.get(key);
@@ -1003,7 +1006,7 @@ let duelMeterRace=null,duelMeterKey=-1,duelMeterPair=[];
 function plainLabels(all){
  // The centre follows the sprite, including its entrance and the duel zoom.
  const size=state.n>10||geo.short?11:W<540?12:14, h=size+4;
- g.font='bold '+size+'px system-ui,sans-serif';
+ g.font='bold '+size+'px '+FONT;
  for(const a of all){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7);
   const y=a.y-a.r-(COIN?2:4)-h/2;
@@ -1052,12 +1055,13 @@ function plainLabels(all){
   g.restore()
  }
 }
+let tagTurn={race:null,t:0,k:0,at:new Map()};
 function labels(all){
  if(phase!=='run'&&!(phase==='finish'&&COIN&&state.live.length===1))return plainLabels(all);
  const size=state.n>10||geo.short?11:W<540?12:14,h=size+4;
  const show=phase==='run'||(phase==='finish'&&COIN&&state.live.length===1);
  const gauge=show?5:0;
- g.font='bold '+size+'px system-ui,sans-serif';
+ g.font='bold '+size+'px '+FONT;
  const minW=show?42:16;
  for(const a of all){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7),sprite=tagSprite(name,size);
@@ -1065,11 +1069,24 @@ function labels(all){
   const y=a.y-a.r-(COIN?2:4)-(h+gauge)/2;
   a.label={x:a.x,y,w,h:h+gauge,name,sprite,callout:false}
  }
+ // With three or fewer coins, tags slide to the outer side of the hole so they never sit on their own coin.
+ const turn=state.t<tagTurn.t||state!==tagTurn.race?0:state.t-tagTurn.t;
+ if(state!==tagTurn.race)tagTurn={k:0,at:new Map()};
+ tagTurn={race:state,t:state.t,at:tagTurn.at,k:clamp(tagTurn.k+(all.length<=3?turn*2.5:-turn*2.5),0,1)};
+ if(tagTurn.k)for(const a of all){
+  const b=a.label,dx=a.x-W/2,dy=a.y-geo.Y,d=Math.hypot(dx,dy)||1;
+  const k=tagTurn.k*clamp((.68-d/geo.R)/.16,0,1);
+  if(!k)continue;
+  b.swung=true;
+  const from=-Math.PI/2,angle=Math.atan2(dy,dx),swing=from+k*Math.atan2(Math.sin(angle-from),Math.cos(angle-from));
+  b.x=clamp(a.x+Math.cos(swing)*(a.r+3+b.w/2),b.w/2+1,W-b.w/2-1);b.y=a.y+Math.sin(swing)*(a.r+2+b.h/2)
+ }
  const placed=[],overlap=(a,b)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+1&&Math.abs(a.y-b.y)<(a.h+b.h)/2+1;
  // Label positions are screen-space only. Prefer the exact sprite center.
  const order=all.slice().sort((a,b)=>a.label.y-b.label.y||a.p.id-b.p.id);
  for(const a of order){
   const b=a.label,ox=b.x,oy=b.y;
+  b.home=[ox,oy];
   let best=null,cost=Infinity;
   const consider=(x,y,w)=>{
    if(x-w/2<1||x+w/2>W-1||y-b.h/2<1||y+b.h/2>H-1)return;
@@ -1100,6 +1117,12 @@ function labels(all){
   else{b.x=clamp(ox,b.w/2+1,W-b.w/2-1);b.y=clamp(oy,b.h/2+1,H-b.h/2-1)}
   b.callout=Math.abs(b.x-ox)>.1||Math.abs(b.y-oy)>.1;
   placed.push(b);
+ }
+ // Glide between free spots instead of hopping while the last coins circle.
+ for(const a of all){
+  const b=a.label,at=tagTurn.at.get(a.p.id),x=b.x-b.home[0],y=b.y-b.home[1];
+  const ease=at&&tagTurn.k?1-Math.exp(-turn*24):1,shift=at?[at[0]+(x-at[0])*ease,at[1]+(y-at[1])*ease]:[x,y];
+  b.x=b.home[0]+shift[0];b.y=b.home[1]+shift[1];tagTurn.at.set(a.p.id,shift)
  }
  for(const {p,label:b,x,y,r,alpha=1} of all){
   if(!alpha)continue;
@@ -1295,7 +1318,7 @@ function commentary(s){
  return {words:(cue.kind==='final'?'결승 · ':'')+name,key:'event'+cue.t}
 }
 function caption(label,x,y,size,color,width){
- g.font='bold '+size+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
+ g.font='bold '+size+'px '+FONT;g.textAlign='center';g.textBaseline='alphabetic';
  const m=g.measureText(label),scale=Math.min(1,width/Math.max(1,m.width));
  g.fillStyle=color;
  g.fillText(label,x+(m.actualBoundingBoxLeft-m.actualBoundingBoxRight)*scale/2,y+(m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2,width)
@@ -1376,7 +1399,7 @@ function sceneHud(t){
  }
  if(!words)return;
  const topRow=geo.console||W>=900,y=short?23:topRow?39:78;
- g.font='bold 14px system-ui,sans-serif';
+ g.font='bold 14px '+FONT;
  const limit=short?W*.46:topRow?W-(geo.console?410:610):W-24;
  const w=Math.min(limit,Math.max(106,Math.ceil(g.measureText(words).width)+34));
  const accent=cue.accent||ACCENT;
@@ -1549,7 +1572,7 @@ function paint(t){
    }else text(result.winners.length+'명',0,0,36,ACCENT);
    g.restore();
    const y=H*.46+radius*1.16+32;
-   box(W*.12,y-19,W*.76,42,18,'#061120e6');text(shorten(result.who,22),W/2,y,19,'#fff',W*.7)
+   box(W*.12,y-19,W*.76,62,18,'#061120e6');text('당첨',W/2,y-3,13,ACCENT);text(shorten(result.who,22),W/2,y+21,23,'#fff',W*.7)
   }else{
    labels(live);
    if(phase==='run')sceneHud(gameTime);
@@ -1932,7 +1955,7 @@ function catchFrame(){
  ctx.beginPath();ctx.arc(cx,cy,Math.max(26,(a?.r??16)*480/side),0,TAU);
  ctx.strokeStyle=color(p);ctx.lineWidth=2.5;ctx.stroke();
  ctx.fillStyle='#061222ee';ctx.beginPath();ctx.roundRect(28,344,344,46,16);ctx.fill();
- ctx.fillStyle=color(p);ctx.textAlign='center';ctx.font='bold 25px system-ui';ctx.fillText(compactName(p.name,12),200,376,300);
+ ctx.fillStyle=color(p);ctx.textAlign='center';ctx.font='bold 25px '+FONT;ctx.fillText(compactName(p.name,12),200,376,300);
  clip.push(shot)
 }
 let replayFrame=0,replayTimer=0;
@@ -1981,7 +2004,7 @@ function revealWinner(){
  result.revealed=true;
  if(result.chime)fx('win');
  put('left','경기 종료');
- put('banner',!result.skipped&&recentDrops.length>1?dropSummary(recentDrops):'당첨 · '+result.who)
+ put('banner',!result.skipped&&recentDrops.length>1?dropSummary(recentDrops):'')
 }
 function showResult(){
  const a=result;if(!a||$('result').open)return;
@@ -2094,7 +2117,7 @@ function copyResult(a){
 function imageResult(a){
  const c=el('canvas');c.width=960;c.height=382+a.list.length*62;
  const p=c.getContext('2d');p.fillStyle='#0a1220';p.fillRect(0,0,c.width,c.height);
- function line(s,x,y,size,color,width=840,align='left'){p.textAlign=align;p.font='bold '+size+'px system-ui';p.fillStyle=color;p.fillText(s,x,y,width)}
+ function line(s,x,y,size,color,width=840,align='left'){p.textAlign=align;p.font='bold '+size+'px '+FONT;p.fillStyle=color;p.fillText(s,x,y,width)}
  line('한판내기   /   '+TITLE,52,64,26,ACCENT);
  line(a.title,52,130,39,'#fff',665);line(a.desc+' 당첨',52,186,27,'#bbc6d8',670);
  line(shorten(a.who,40),52,252,44,ACCENT,665);
