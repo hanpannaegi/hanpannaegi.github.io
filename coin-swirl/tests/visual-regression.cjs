@@ -44,7 +44,11 @@ const coin=url.includes('coin-swirl');
       const top=y-r, gap=top-a.y-a.h/2;
       const callout=a.callout||spots[i].radial!=null&&spots.filter(q=>q.p.grip).length>=2;
       if(!a.meter||a.meter.w<36||a.meter.h<4)issues.push('meter '+n);
-      if((!callout&&(Math.abs(a.x-x)>.01||gap<0||gap>10))||a.w<=0||a.h<=0)issues.push('detached '+n);
+      if(a.swung){
+       // The last three tags sit beside the coin, on the far side from the hole.
+       const away=Math.hypot(Math.max(0,Math.abs(a.x-x)-a.w/2),Math.max(0,Math.abs(a.y-y)-a.h/2));
+       if(spots.length>3||away>r+16&&!callout)issues.push('swung '+n);
+      }else if((!callout&&(Math.abs(a.x-x)>.01||gap<0||gap>10))||a.w<=0||a.h<=0)issues.push('detached '+n);
       if(a.x-a.w/2<0||a.x+a.w/2>W||a.y-a.h/2<0||a.y+a.h/2>H)issues.push('edge '+n);
       for(const {label:b} of spots.slice(i+1)){
        if(Math.abs(a.x-b.x)<(a.w+b.w)/2&&Math.abs(a.y-b.y)<(a.h+b.h)/2)issues.push('overlap '+n);
