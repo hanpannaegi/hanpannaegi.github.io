@@ -90,7 +90,7 @@ dialog .row{margin:0 0 14px}dialog h2{font-size:19px}dialog p{font-size:14px;lin
  .bottom{font-size:13px;bottom:max(22px,env(safe-area-inset-bottom))}.focus{font-size:16px}
  .toast{bottom:auto;top:7px;padding:6px 14px;font-size:13px}.chips{max-height:68px}
 }
-@media(max-height:530px){
+@media(max-height:530px) and (min-width:541px){
  aside{inset:0 auto 0 0;width:min(410px,62%);max-height:100dvh;border-radius:0}.brand{padding:5px 12px}.brand .eyebrow{display:none}
  .launch{padding:6px 14px}
  .bottom{font-size:12px;padding:6px 10px;bottom:6px}.focus{top:6px;font-size:13px;max-width:50%}
@@ -98,7 +98,7 @@ dialog .row{margin:0 0 14px}dialog h2{font-size:19px}dialog p{font-size:14px;lin
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 #status button{font-size:13px;min-height:32px;color:var(--gold);background:transparent;border:none}
-@media(max-height:530px){.toast{top:auto;bottom:10px;left:77%;max-width:40%}}
+@media(max-height:530px) and (min-width:541px){.toast{top:auto;bottom:10px;left:77%;max-width:40%}}
 
 #pairs{margin-top:7px}
 #result[open]{display:flex;flex-direction:column;max-height:94dvh;width:min(490px,95vw)}
@@ -115,7 +115,7 @@ dialog .row{margin:0 0 14px}dialog h2{font-size:19px}dialog p{font-size:14px;lin
 #skip{flex:none;color:#081222;background:var(--gold);font-size:13px;min-height:40px}
 .stage:has(#pinned:not([hidden])) .bottom{display:none}
 @media(max-height:782px){.hero{padding-bottom:6px}#result .row{padding-block:7px}.line{padding-block:4px}.actions{padding-block:8px}}
-@media(max-height:530px){
+@media(max-height:530px) and (min-width:541px){
  #result[open]{width:min(745px,97vw);display:grid;grid-template-columns:minmax(170px,39%) 1fr;grid-template-rows:auto minmax(0,1fr) auto;max-height:96dvh;height:96dvh}
  #result .row,.actions{grid-column:1/-1}
  .actions{grid-template-columns:repeat(4,1fr);padding:6px 10px;gap:4px}
@@ -131,7 +131,7 @@ dialog .row{margin:0 0 14px}dialog h2{font-size:19px}dialog p{font-size:14px;lin
  #winner{font-size:22px}
 }
 @media(max-width:380px){.line{padding-inline:6px;grid-template-columns:68px minmax(0,1fr) auto;font-size:12px}#order{padding-inline:9px}}
-@media(max-width:620px) and (max-height:530px){.actions button svg{display:none}.line small{display:none}}
+@media(max-width:620px) and (max-height:530px) and (min-width:541px){.actions button svg{display:none}.line small{display:none}}
 
 .app{position:relative}
 .brand{padding-inline:14px;flex:none}
@@ -160,7 +160,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 .caffeine:hover span{text-decoration:underline}
 #resultSupport{flex:none;grid-column:1/-1;min-height:50px;padding:10px 4px;border-top:1px solid #344158;font-weight:500;font-size:14px}
 @media(prefers-reduced-motion:reduce){.caffeine svg,.caffeine span{animation:none}}
-@media(max-height:530px){
+@media(max-height:530px) and (min-width:541px){
  #result[open]{grid-template-rows:auto minmax(0,1fr) auto auto}
  #resultSupport{padding:3px;min-height:35px;font-size:13px}
 }
@@ -201,7 +201,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
  .app:not(.expanded) #openSettings{left:12px;top:59px}
 }
 @media(max-width:375px){.logo i{display:none}.top{gap:3px}.tag,.timer{padding:8px}.timer svg{display:none}.controls .icon{width:34px}}
-@media(max-height:510px){.top>div{flex-direction:column;align-items:flex-end}.top{align-items:flex-start}.timer{padding:5px 10px}.tag{max-width:116px}}
+@media(max-height:510px) and (min-width:541px){.top>div{flex-direction:column;align-items:flex-end}.top{align-items:flex-start}.timer{padding:5px 10px}.tag{max-width:116px}}
 #guide{width:min(900px,100%);margin:auto;padding:55px 22px 36px;line-height:1.75}
 #guide h2{font-size:clamp(22px,4vw,28px);scroll-margin-top:28px;outline:none}
 #guide p{color:#bbcbe0;margin-top:7px}
@@ -234,20 +234,21 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 #skipReplay{position:absolute;right:6px;top:5px;font-size:12px;background:#081326e6;min-height:32px;padding:5px 10px}
 #highlight{font-size:12px;min-height:32px;padding:4px 9px;margin-left:auto;color:var(--gold)}
 @media(max-height:780px){.settings-card{padding:8px;margin-bottom:8px}.card-head{margin-bottom:6px}.course select{padding-block:6px}}
-@media(max-height:530px){.settings-card{padding:7px 9px;margin-bottom:6px}.card-head{min-height:26px;margin-bottom:5px}}
+@media(max-height:530px) and (min-width:541px){.settings-card{padding:7px 9px;margin-bottom:6px}.card-head{min-height:26px;margin-bottom:5px}}
 @media(max-width:380px){#setup{padding-inline:10px}.settings-card{padding-inline:8px}.settings-card .tools{gap:4px}}
 @media(max-width:880px),(max-height:530px){#setup #links{margin-inline:-14px}}
 @media(max-width:380px){#setup #links{margin-inline:-10px}}
 .chips i{width:18px!important;height:18px!important;display:grid;place-items:center;flex:none}.chips i svg{width:100%;height:100%;display:block}
 #gl,#game{position:absolute;inset:0}#gl{z-index:0}#game{z-index:1}.stage>:not(canvas){z-index:2}
-#banner{transition:opacity .18s}#banner.gone{opacity:0}
+#quickStart.cta{background:linear-gradient(100deg,var(--gold),color-mix(in srgb,var(--gold) 82%,#fff));color:#101626;min-height:58px;padding:12px 26px;font-size:18px}
+#warning:not(:empty){display:block;margin:5px 1px 1px}#banner{transition:opacity .18s}#banner.gone{opacity:0}
 #photo{width:112px;height:112px;border-radius:50%;margin:2px auto 0;display:block;border:2px solid var(--gold);box-shadow:0 0 26px rgba(var(--rgb),.3)}
 #soundBtn[data-muted=false] .sound-cross{display:none}#clip{width:min(100%,56dvh)!important}#moment .row button{min-height:36px}
 .chips i:not(:empty):not(:has(svg)){width:auto;height:auto;border-radius:0;font-style:normal;font-size:15px;line-height:1}.line{grid-template-columns:92px minmax(0,1fr) auto}.sheet{display:contents}
 @media(max-width:380px){.line{grid-template-columns:82px minmax(0,1fr) auto}}
-@media(max-height:530px){#photo{display:none}.expanded #quickStart,.expanded #banner,.expanded .top{display:none}.expanded #shade{display:none}}
+@media(max-height:530px) and (min-width:541px){#photo{display:none}.expanded #quickStart,.expanded #banner,.expanded .top{display:none}.expanded #shade{display:none}}
 /* 휴대폰 첫 화면: 위에는 게임, 아래에는 설정 */
-@media(max-width:880px) and (min-height:531px){
+@media(max-width:880px) and (min-height:531px),(max-width:540px){
  .expanded #shade{display:none}
  aside{position:static;display:contents!important}
  .app:not(.expanded) .brand,.app:not(.expanded) .sheet{display:none}
@@ -258,6 +259,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
  .settings-card{padding:9px 10px;margin-bottom:8px}.card-head{margin-bottom:6px}textarea{height:58px;min-height:46px}
  .launch{padding:9px 14px max(12px,env(safe-area-inset-bottom));background:#0c1423}
 }
+@media(max-width:540px) and (max-height:530px){.sheet{max-height:calc(100dvh - 58px)}.launch{padding-block:6px}.launch .primary,#start{min-height:44px}}
 </style><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"코인 소용돌이","url":"https://hanpannaegi.github.io/coin-swirl/","inLanguage":"ko-KR","description":"이름만 넣고 2~20명이 즐기는 무료 커피 내기 게임. 구멍에 걸린 동전이 빠질 듯 버티다 살아나요. 마지막 동전, 첫 낙하, 원하는 순서로 당첨자를 뽑고 같은 경기를 링크로 보내세요.","applicationCategory":"GameApplication","operatingSystem":"Web","image":"https://hanpannaegi.github.io/coin-swirl/og-image.png","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":20},"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script></head>
 <body><main class="app expanded" id="app" tabindex="-1">
 <div id="shade"></div>
@@ -287,7 +289,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <dialog id="preview" aria-label="결과 이미지"><div class="row"><h2>결과 이미지</h2><button type="button" id="closepreview" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>저장되지 않으면 이미지를 길게 누르거나 우클릭하세요.</p><img id="picture" alt="게임 결과" style="display:block;width:100%"></dialog>
 <dialog id="abort" aria-label="경기를 중단할까요?"><div class="row"><h2>경기를 중단할까요?</h2><button type="button" id="closeabort" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>현재 경기 결과는 저장되지 않습니다.</p><div class="tools"><button id="back">계속하기</button><button id="leave">중단하기</button></div></dialog>
 <dialog id="result" aria-label="게임 결과"><div class="row"><h2>게임 결과</h2><button type="button" id="highlight" hidden>결정적 순간 ↻</button><button type="button" id="closeresult" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="hero"><canvas id="photo" width="312" height="312" hidden aria-hidden="true"></canvas><b id="prize"></b><div id="winner"></div><em id="feat"></em><small id="duration"></small></div><div id="order"></div><div class="actions"><button type="button" id="again" class="primary" aria-label="다시 하기" title="다시 하기"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>다시 하기</button><button type="button" id="kakao" class="k" aria-label="카카오톡 공유" title="카카오톡 공유"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M5 18C-3 13 1 3 12 3C26 3 26 19 12 19H10L5 22Z"/></svg>카카오톡 공유</button><button type="button" id="copy" class="secondary" aria-label="결과 복사" title="결과 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M8 8H20V21H8ZM4 16V3H15"/></svg>결과 복사</button><button type="button" id="save" class="secondary" aria-label="이미지 저장" title="이미지 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg>이미지 저장</button><button type="button" id="remap"></button><small id="status" role="status"></small></div><nav class="cross" id="cross" aria-label="같은 멤버로 다른 게임"></nav><a class="caffeine" id="resultSupport" href="https://link2.my/@arenaroyale" target="_blank" rel="noopener noreferrer" title="후원 페이지(외부)로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg><span>재밌었다면 개발자 카페인 충전해주기</span><small aria-hidden="true">↗</small></a></dialog>
-<script src="coin3d.js?v=1224"></script>
+<script src="coin3d.js?v=1224b"></script>
 <script>
 'use strict';
 const COIN=true, MAX_PLAYERS=20, TITLE='코인 소용돌이', GAME='coin', ACCENT='#ffbf51', EN='COIN SWIRL', SITE_URL='https://hanpannaegi.github.io/coin-swirl/';
@@ -370,7 +372,11 @@ const EMOJI=['🍉','🍌','🍓','🥤','🥚','🍩','🍊','🍔','🥑','�
 const color=p=>colors[p.id%colors.length];
 const shorten=(s,n)=>[...s].length>n?[...s].slice(0,n).join('')+'…':s;
 let W=0,H=0,dpr=1,view=null,inset=0,spots=[],focusId=-1,viewClock=0,hero=null,heat=0,center=[0,0],lineY=0;
-let quality=clamp(Number(read('hanpannaegi.quality','0'))||0,0,2);
+// 화질 단계(0 좋음 ~ 2 가벼움). 2주가 지나면 다시 처음부터 맞춘다
+let quality=(v=>v[1]&&Date.now()-v[1]>12096e5?0:clamp(Number(v[0])||0,0,2))(read('hanpannaegi.view','0').split(','));
+const keepQuality=()=>keep('hanpannaegi.view',quality+','+Date.now());
+// 단계마다 해상도를 낮추고, 아주 큰 화면은 그릴 점의 수를 제한한다
+const fineness=()=>Math.min(Math.min(1.75,devicePixelRatio||1)*[1,.8,.62][quality],Math.sqrt(2.5e6/(W*H)));
 const lite=()=>quality>1;
 function box(x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill()}
 function caption(label,x,y,size,c,width=999,weight='bold'){g.font=weight+' '+size+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillStyle=c;g.fillText(label,x,y+size*.04,width)}
@@ -384,7 +390,7 @@ glc.addEventListener('webglcontextrestored',()=>{openView();resize();view?.forge
 function resize(){
  W=canvas.clientWidth;H=canvas.clientHeight;if(!W||!H)return;
  dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
- view?.resize(W,H,Math.min([1.75,1.25,1][quality],devicePixelRatio||1));tagAt.clear()
+ view?.resize(W,H,fineness());tagAt.clear()
 }
 // 이름표: 평소에는 머리 위, 구멍·벨트 끝에서는 바깥쪽으로 비켜난다. 자리는 부드럽게 옮긴다.
 const tagAt=new Map(),widths=new Map();
@@ -404,7 +410,7 @@ function tags(list,d){
    if(oy<ox){const s=a.y<=b.y?-1:1;a.y+=s*oy/2;b.y-=s*oy/2}else{const s=a.x<=b.x?-1:1;a.x+=s*ox/2;b.x-=s*ox/2}}
   if(!moved)break}
  for(const a of list){
-  const b=a.label;b.x=clamp(b.x,b.w/2+4,W-b.w/2-4);b.y=clamp(b.y,b.h/2+top,H-b.h/2-62);
+  const b=a.label;b.x=clamp(b.x,b.w/2+4,W-b.w/2-4);b.y=clamp(b.y,b.h/2+(W>=640&&H>=510&&b.x>150&&b.x<W-300?4:top),H-b.h/2-62);
   const at=tagAt.get(a.p.id),ox=b.x-a.x,oy=b.y-a.y,k=at?1-Math.exp(-d*11):1,sx=at?at[0]+(ox-at[0])*k:ox,sy=at?at[1]+(oy-at[1])*k:oy;tagAt.set(a.p.id,[sx,sy]);b.x=clamp(a.x+sx,b.w/2+4,W-b.w/2-4);b.y=a.y+sy;
   const c=color(a.p),warn=(a.warn??!!a.p.grip)||!COIN&&state.n>8&&state.hearts&&a.p.hearts===1&&!state.out.length,pick=a.p.id===focusId;
   box(b.x-b.w/2,b.y-b.h/2,b.w,b.h,b.h/2,warn?'#4a0f1ce8':'#070d1cd2');g.strokeStyle=warn?'#ff7a63':c+(pick?'ff':'aa');g.lineWidth=pick?2.2:1.2;g.stroke();
@@ -431,8 +437,9 @@ function drawNews(){
  for(const [words,dy,s,c,w] of [[news.title,0,size,news.accent,'900'],[news.sub,size*.95,small?14.5:18,'#f2f6ff','bold']]){g.font=w+' '+s+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.strokeStyle='#050914e0';g.lineWidth=s*.26;g.strokeText(words,0,dy,side?W*.3:W-36);g.fillStyle=c;g.fillText(words,0,dy,side?W*.3:W-36)}
  g.restore()
 }
-const panelWidth=()=>$('app').classList.contains('expanded')&&narrow.matches&&H<531?$('panel').offsetWidth:0;
-function sheetHeight(){if(!$('app').classList.contains('expanded')||!narrow.matches||H<531)return 0;return document.querySelector('.sheet').offsetHeight}
+const sideways=matchMedia('(max-height:530px) and (min-width:541px)');
+const panelWidth=()=>$('app').classList.contains('expanded')&&narrow.matches&&sideways.matches?$('panel').offsetWidth:0;
+function sheetHeight(){if(!$('app').classList.contains('expanded')||!narrow.matches||sideways.matches)return 0;return document.querySelector('.sheet').offsetHeight}
 function paint(d=0,snap=false){
  if(!W||!H||!state)return;
  const t=phase==='finish'?elapsed-entered:elapsed,holding=phase==='run'&&firstFinishAt!==null,cut=result?.cut??0;
@@ -642,7 +649,7 @@ function detail(){
 }
 function summary(){return mode==='rank'&&ranks.length>2?ranks.length+'개 순서':detail()}
 function refresh(){
- recallUI();
+ recallUI();fitRoster();
  const raw=clean(roster.value),entries=rosterEntries(raw),invalid=entries.some(x=>!Number.isSafeInteger(x.count)||x.count<1);
  const n=entries.reduce((a,b)=>a+b.count,0);
  names=raw?parsePlayers(raw).slice(0,MAX_PLAYERS):sample.slice();
@@ -666,7 +673,7 @@ function refresh(){
  $('duel').hidden=true;
  if(phase!=='idle')return;
  state=HP.createRace(shown.length?shown:sample,makeRng(7,names.length),{board:board.value==='alt'?'alt':'base',draw:drawMode()});
- view?.forget();updateButtons();$('launchSum').textContent=(shared?'공유받은 경기 그대로 · ':'')+$('launchSum').textContent;if(shared){$('start').innerHTML=icons.play+'경기 보기';$('quickStart').innerHTML=$('start').innerHTML}paint(0,true)
+ view?.forget();updateButtons();$('launchSum').textContent=(shared?'공유받은 경기 그대로 · ':'')+$('launchSum').textContent;$('quickStart').classList.toggle('cta',!!shared);if(shared){$('start').innerHTML=icons.play+'경기 보기';$('quickStart').innerHTML=$('start').innerHTML;$('banner').textContent='친구가 보낸 경기예요. 그대로 다시 볼 수 있어요.'}paint(0,true)
 }
 let settingsPause=false;
 function expand(open){
@@ -801,12 +808,17 @@ function hud(){
  // 규칙 한 줄은 처음에만 보여 주고 비켜 준다
  $('banner').classList.toggle('gone',s>=7||!COIN&&news!=null&&viewClock<news.until)
 }
-// 느린 기기에서는 해상도 → 빛 번짐 순서로 낮춘다. 다음 방문에도 기억한다.
-let mixer=null,slowFor=0,frameCount=0,idleFor=0,idleGap=0;
+// 명단이 길어지면 입력칸도 함께 늘린다. 자판이 올라와 화면이 낮아지면 입력칸이 보이도록 설정 창을 옮긴다
+function fitRoster(){roster.style.height='';if(roster.scrollHeight>roster.clientHeight+2)roster.style.height=Math.min(innerHeight<560?92:148,roster.scrollHeight+2)+'px'}
+addEventListener('resize',()=>{if(document.activeElement!==roster)return;const f=$('setup'),a=roster.getBoundingClientRect(),b=f.getBoundingClientRect();if(a.top<b.top+30||a.bottom>b.bottom)f.scrollTop+=a.top-b.top-38});
+// 느린 기기에서는 해상도를 낮춘다. 낮춰도 빨라지지 않으면(저전력 모드처럼 화면 속도가 묶인 경우) 되돌리고 더 건드리지 않는다.
+let trial=0,capped=false;let mixer=null,slowFor=0,frameCount=0,idleFor=0,idleGap=0;
 for(const k of ['pointerdown','pointermove','keydown'])addEventListener(k,()=>{idleFor=0},{passive:true});
 function watchSpeed(sec){
- if(quality>1||!view||sec>.5)return;slowFor+=sec;frameCount++;if(slowFor<2.2)return;
- if(frameCount/slowFor<41){quality++;keep('hanpannaegi.quality',quality);resize()}slowFor=0;frameCount=0
+ if(capped||!view||sec>.5)return;slowFor+=sec;frameCount++;if(slowFor<2.2)return;
+ const fps=frameCount/slowFor;slowFor=frameCount=0;
+ if(trial){const gain=fps/trial;trial=0;if(gain<1.15){quality--;capped=true;keepQuality();resize();return}}
+ if(fps<48&&quality<2){trial=fps;quality++;keepQuality();resize()}
 }
 function frame(ms){
  const sec=Math.max(0,(ms-last)/1000),delta=Math.min(.1,sec);last=ms;
@@ -1076,5 +1088,5 @@ resultBox.onpointerdown=e=>{backdropDown=outside(e)};
 resultBox.onclick=e=>{if(backdropDown&&outside(e))resultBox.close();backdropDown=false};
 narrow.onchange=()=>{if(document.documentElement.classList.contains('full'))exitFull();foldDesktop(false);expand(phase==='idle');updateButtons()};
 openView();new ResizeObserver(()=>{resize();paint(0,true)}).observe(canvas);
-resize();refresh();volumes();expand(true);document.fonts?.ready.then(()=>{view?.forget();if(phase==='idle')paint(0,true)});last=performance.now();requestAnimationFrame(frame);
+resize();refresh();volumes();expand(!(shared&&narrow.matches));document.fonts?.ready.then(()=>{view?.forget();if(phase==='idle')paint(0,true)});last=performance.now();requestAnimationFrame(frame);
 </script></body></html>
