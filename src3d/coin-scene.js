@@ -158,13 +158,13 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  for(let i=0;i<16;i++){const g=new THREE.Group(),b=new THREE.Mesh(pinGeo,gold),c=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:'#27406a',metalness:.35,roughness:.35,emissive:'#22c8ff',emissiveIntensity:.12})),r=new THREE.Mesh(new THREE.TorusGeometry(.21,.022,8,32),led('#5fc4e6',.9));b.position.y=.17;c.position.y=.33;r.rotation.x=Math.PI/2;r.position.y=.3;b.castShadow=true;g.add(b,c,r);g.visible=false;rig.add(g);pins.push({g,cap:c,ring:r,s:0})}
  const sparks=new Sparks(900);rig.add(sparks.mesh);
  // 카메라
- const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,lowTo=0,drawn=0,pit=0,jolt=0;const quake={at:-9,end:-9,n:0,x:0,y:0,turn:0,lx:1,lz:0},THUMP=[[0,1,.62],[.46,.8,.88],[.94,.62,1.12]];
+ const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,lowTo=0,drawn=0,pit=0,jolt=0;const quake={at:-9,end:-9,n:3,x:0,y:0,turn:0,lx:1,lz:0},THUMP=[[0,1,.62],[.46,.8,.88],[.94,.62,1.12]];
  const WHITE=new THREE.Color('#fff'),c1=new THREE.Color,c2=new THREE.Color,v1=new V,v2=new V,v3=new V,v4=new V,q1=new THREE.Quaternion,m1=new THREE.Matrix4;
  let cover=0,head=0,left=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
  function reset(state){race=state;seen=hits=0;hero=null;tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode=''}while(coins.length<state.n)makeCoin();
   for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*COIN;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
-  for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,x:0});gale.at=-9;warp=flash=pit=jolt=0;TH=0}
+  for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,n:3,x:0});gale.at=-9;warp=flash=pit=jolt=0;TH=0}
  // 물리 좌표를 화면 속 자리로. TH는 결승에서 두 동전이 좌우로 마주 보이도록 돌리는 각이다
  const spot={x:0,z:0,r:0,ox:1,oz:0},at=(x,y)=>{const r=Math.max(1e-4,Math.hypot(x,y)),k=rho(r);spot.ox=(x*tc-y*ts)/r;spot.oz=(x*ts+y*tc)/r;spot.x=spot.ox*k;spot.z=spot.oz*k*S;spot.r=r;return spot};
  const pinHue=(s,G)=>s.board!=='alt'||G<(s.charged??-1)?'#ff8ac8':'#8ff0ff';
@@ -241,6 +241,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   {const tx=(s.tiltX||0)*tc-(s.tiltY||0)*ts,tz=(s.tiltX||0)*ts+(s.tiltY||0)*tc,m=Math.hypot(tx,tz);
    // 지진은 화면이 아니라 판이 '쿵, 쿵, 쿵' 세 번 튄다. 그때마다 틈이 더 벌어지고 돌이 튀어 오른다
    if(m>.05){quake.lx=tx/m;quake.lz=tz/m}jolt=0;
+   if(s.closing||phase==='finish'){quake.n=3;quake.end=Math.min(quake.end,G);for(const o of RK)o.l=Math.min(o.l,.25)}
    if(!calm&&!idle){const age=G-quake.at;while(quake.n<3&&age>=THUMP[quake.n][0]){const [,k]=THUMP[quake.n++];toss(lite?5:Math.round(6+7*k),k,quake.lx,quake.lz);wave(0,.05,0,.9,4.05,.5,'#7a3a14')}
     for(const [at,k] of THUMP)if(age>=at&&age<at+.7)jolt=Math.max(jolt,k*Math.exp(-(age-at)*7.5));
     quake.y=damp(quake.y,quake.n?THUMP[quake.n-1][2]:.2,11,d)}

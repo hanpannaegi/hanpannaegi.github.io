@@ -253,7 +253,7 @@ export function createTreadScene(canvas){
   const out=[];for(const a of spots){v1.copy(a.c.root.position);const y0=v1.y;v1.y=y0+1.52*H;const top=project(v1,{});v1.y=y0+.7*H;const o=project(v1,{});let ty2=null;if(a.hang){v1.y=y0-.12*H;ty2=project(v1,{}).y+13}out.push({p:a.p,x:o.x,y:o.y,r:o.y-top.y,tagY:ty2,warn:a.warn})}
   const hc=hero>=0?cast[hero]:null,hp=hc?project(v1.copy(hc.root.position).setY(hc.root.position.y+.80*H),{}):null;
   v1.set(0,.6,-3.2);const cc=project(v1,{}),cy=cc.y;v1.set(0,1.16-Math.min(W*.60,3.3)*.19,-LZ-.3);const under=project(v1,{}).y+30;
-  return {spots:out,hero:hp&&{x:hp.x,y:hp.y,r:.75*H*hp.k,show:t-I.cut},heat,center:[cc.x,cy],lineY:under}
+  return {spots:out,hero:hp&&{x:hp.x,y:hp.y,r:.75*H*hp.k,show:t-I.cut},heat,center:[cc.x,cy],lineY:under,wide:!tall}
  }
  return {draw,resize,renderer,get race(){return race},post,eye,forget(){race=null}}
 }
