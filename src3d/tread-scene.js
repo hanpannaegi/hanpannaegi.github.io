@@ -1,4 +1,4 @@
-import {THREE,canvasTex,Post,studio,Sparks,damp,ease,outBack} from './gfx.js';
+import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,damp,ease,outBack} from './gfx.js';
 import {makeCharacter,setMood,limb,TINT} from './tread-cast.js';
 import {fast} from './tread-engine.js';
 // L은 가로 폭과 몸 크기의 기준, LZ는 화면에 그리는 벨트 길이다. 세로 화면에서는 더 길게 그려 화면을 채운다
@@ -82,12 +82,13 @@ export function createTreadScene(canvas){
   else{const cupM=std({color:'#ff9ecb',roughness:.25,emissive:'#ff5fa8',emissiveIntensity:.35}),b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.15,.46,20),cupM),c=new THREE.Mesh(new THREE.SphereGeometry(.21,18,12),std({color:'#fff6fb',roughness:.6})),s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,8),std({color:'#3fe0ff',emissive:'#1fb6e0',emissiveIntensity:.6}));b.position.y=.24;c.position.y=.48;c.scale.y=.7;s.position.set(.07,.72,0);s.rotation.z=-.3;b.castShadow=true;g.add(b,c,s)}
   scene.add(g);return g
  }
+ const drop=g=>{scene.remove(g);g.traverse(o=>o.geometry?.dispose())};
  // ---- 상태
  const cast=[],eye={az:0,el:.62,dist:18,tx:0,ty:-1,tz:-1.5,shake:0,fov:32};
- let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',close=0;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
- function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?12:10;if(z!==LZ){LZ=z;if(rig){build(W/L)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=h*dpr*1.75}
+ let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',close=0,drawn=0,spare;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
+ function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?12:8.4;if(z!==LZ){LZ=z;if(rig){build(W/L)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=h*dpr*1.75}
  function reset(s){
-  const same=race&&race.n===s.n;race=s;seen=hits=0;flash=0;sparks.clear();for(const d of D)d.l=0;for(const g of props.values())scene.remove(g);props.clear();for(const r of rings){r.t=9;r.m.visible=false}
+  const same=race&&race.n===s.n;race=s;seen=hits=0;flash=0;sparks.clear();for(const d of D)d.l=0;for(const g of props.values())drop(g);props.clear();for(const r of rings){r.t=9;r.m.visible=false}
   if(!rig||Math.abs(W-s.width*L)>.01)build(s.width);
   while(cast.length<s.n){const c=makeCharacter(cast.length%16);scene.add(c.root);cast.push(c)}
   cast.forEach((c,i)=>{c.root.visible=i<s.n;c.yaw=0;c.fall=null;c.wet=0;c.foam.visible=false;c.look=0;c.sq=0;c.sqv=0;c.airY=0;c.root.scale.setScalar(s.r*L/.46*.98)})
@@ -110,7 +111,7 @@ export function createTreadScene(canvas){
   const pit=(o.pitch||0)-(o.show??1)*eye.el*.86*Math.max(0,Math.cos(o.yaw));o.pitch=pit;c.lean.rotation.set(pit,o.spin||0,o.roll||0);
   // 공중제비는 발이 아니라 몸 가운데를 축으로 돈다
   let ax=0,ay=0,az=0;if(o.flip){v1.set(0,.76,0).applyEuler(c.lean.rotation);ax=-v1.x;ay=.76-v1.y;az=-v1.z}c.lean.position.set(ax,ay,az);c.body.position.y=.76+bob;c.body.scale.set(1+sq*.5,1-sq,1+sq*.5);c.body.rotation.set(0,Math.sin(ph)*.10*run,Math.sin(ph)*.07*run);
-  for(let i=0;i<2;i++){const s=i?1:-1,q=ph+(i?Math.PI:0);let fx=s*.19,fy=.09+Math.max(0,Math.sin(q))*.26*run,fz=Math.cos(q)*.30*run,hx=s*.60,hy=.66+Math.cos(q)*.08*run,hz=-Math.cos(q)*.26*run+.08;
+  for(let i=0;i<2;i++){const s=i?1:-1,q=ph+(i?Math.PI:0);let fx=s*.19,fy=.09+Math.max(0,Math.sin(q))*.26*run,fz=Math.cos(q)*.30*run,sx=c.sh[i],hx=s*.60+(sx-s*.40)*.6,hy=.66+Math.cos(q)*.08*run,hz=-Math.cos(q)*.26*run+.08;
    if(o.kick){fy=.02+Math.sin(ph*1.7+i*2.4)*.10;fz=.05+Math.cos(ph*1.7+i*2.4)*.22}
    if(arms>0){const wv=Math.sin(ph*1.3+i*1.9);hx=hx*(1-arms)+s*(.52+.10*wv)*arms;hy=hy*(1-arms)+(1.34+.12*wv)*arms;hz=hz*(1-arms)+.05*arms}
    if(o.hands){[hx,hy,hz]=o.hands[i];v1.set(hx,hy,hz)}
@@ -118,7 +119,7 @@ export function createTreadScene(canvas){
    if(o.roll||o.pitch||o.spin){v1.set(hx,hy,hz);if(!o.hands)v1.applyEuler(c.lean.rotation);hx=v1.x;hy=v1.y;hz=v1.z;v1.set(fx,fy,fz).applyEuler(c.lean.rotation);fx=v1.x;fy=v1.y;fz=v1.z}
    hx+=ax;hy+=ay;hz+=az;fx+=ax;fy+=ay;fz+=az;
    c.hands[i].position.set(hx,hy,hz);c.feet[i].position.set(fx,fy,fz);c.feet[i].rotation.set((o.pitch||0)+(run?-.5*Math.max(0,Math.cos(q)):0),0,o.roll||0);
-   v1.set(s*.40,.76+bob,0).applyEuler(c.lean.rotation);limb(c.arms[i],v1.x+ax,v1.y+ay,v1.z+az,hx,hy,hz);v1.set(s*.16,.42+bob,0).applyEuler(c.lean.rotation);limb(c.legs[i],v1.x+ax,v1.y+ay,v1.z+az,fx,fy+.02,fz)}
+   v1.set(sx,.76+bob,0).applyEuler(c.lean.rotation);limb(c.arms[i],v1.x+ax,v1.y+ay,v1.z+az,hx,hy,hz);v1.set(s*.16,.42+bob,0).applyEuler(c.lean.rotation);limb(c.legs[i],v1.x+ax,v1.y+ay,v1.z+az,fx,fy+.02,fz)}
  }
  const turn=(c,to,k,d)=>{let e=to-c.yaw;e-=TAU*Math.round(e/TAU);c.yaw+=e*(1-Math.exp(-k*d))};
  function draw(I){
@@ -154,7 +155,7 @@ export function createTreadScene(canvas){
   const alive=new Set;for(const o of s.things){alive.add(o.id);let g=props.get(o.id);if(!g){g=makeProp(o);props.set(o.id,g);g.born=clock}const x=o.x*L,z=zAt(o.y),k=Math.min(1,(clock-g.born)/.22);g.position.set(x,0,z);
    if(z>0){const f=z;g.position.set(x,-f*f*1.6,Math.min(z,.3)+f*.6)}
    if(g.spin)g.spin.rotation.x=o.roll*LZ*LP/.25;else g.rotation.y=o.kind==='shake'?clock*2.4:o.id;const b=o.kind==='log'?1:o.kind==='peel'?1.2:1.25+.08*Math.sin(clock*7);g.scale.setScalar(b*outBack(k));if(o.kind==='shake')g.position.y+=.08+.06*Math.sin(clock*5)}
-  for(const [id,g] of props)if(!alive.has(id)){scene.remove(g);props.delete(id)}
+  for(const [id,g] of props)if(!alive.has(id)){drop(g);props.delete(id)}
   // ---- 캐릭터
   const loser=s.draw==='first'&&(I.hold||fin)&&s.out.length?s.out[0]:null,many=win&&I.winner==null&&I.winners?.length>1,rest=many?s.out.filter(p=>I.winners.includes(p.id)):loser?[...live,...s.out].filter((p,i,a)=>p!==loser&&a.indexOf(p)===i).sort((a,b)=>a.x-b.x||a.id-b.id):[],lostAt=loser?cast[loser.id].fall?.at??-9:-9;
   const spots=[],all=[...live,...s.out.filter(p=>!live.includes(p))],hero=win&&I.winner!=null?I.winner:-1,H=s.r*L/.46*.98;
@@ -211,7 +212,7 @@ export function createTreadScene(canvas){
   sparks.step(d);
   // ---- 카메라: 떨어지는 끝과 커피잔 뒤에서 본다. 위험할수록 다가간다
   const tall=aspect<.85,idleTop=idle&&cover>.1,reach=clamp(Math.max(0,...live.filter(p=>!p.dip).map(p=>1-p.y)),0,1);
-  let el=tall?.72:.76,az=idle?Math.sin(clock*.23)*.16:0,tx=0,ty=tall?-1:-1.4,tz=tall?-4.85:-4.7,w=W/2+.72,h=tall?7.15:6.97,k=2.4;
+  let el=tall?.72:.76,az=idle?Math.sin(clock*.23)*.16:0,tx=0,ty=tall?-1:-1.3,tz=tall?-4.85:-3.95,w=W/2+.72,h=tall?7.15:6.15,k=2.4;
   if(idleTop){el=.36;ty=.25;tz=-1.9;w=W/2+.25;h=2.15}
   else if(idle){el=.42;ty=tall?-.45:-.05;tz=tall?-1.0:-1.6;h=tall?5.2:4.15}
   if(intro){const f=ease((t-I.turn+.9)/1.3);el=.34+(el-.34)*f;ty=.35+(ty-.35)*f;tz=-4.2+(tz+4.2)*f;w=(W/2+.5)+(w-W/2-.5)*f;h=2.9+(h-2.9)*f;k=7}
@@ -236,7 +237,7 @@ export function createTreadScene(canvas){
   cam.fov=eye.fov;cam.position.set(eye.tx+Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,eye.tz+Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(eye.tx+sx*.4,eye.ty+sy*.4,eye.tz);if(cover>.002||head>.001||I.left)cam.setViewOffset(Wd,Hh,-(I.left||0)/2,(cover-head)*Hh/2,Wd,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();back.position.copy(cam.position);
   flash=Math.max(0,flash-d*(1.2+flash*4));const m=post.mix.uniforms;m.warp.value=0;{const o=project(v1.set(tx,-.6,0));m.mid.value.set(o.x/Wd,1-o.y/Hh)}m.flash.value=calm?0:flash*.55;m.tint.value.copy(flashC);m.dark.value=.52+.22*heat*(key2?1:.4);m.glow.value=.30+.10*heat;
   hemi.intensity=.95-.25*(key2?heat:0);key.intensity=2.1-.35*(key2?heat:0);
-  if(!I.skip)post.render(scene,cam);
+  if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6){if(drawn===7)spare=['log','peel','shake'].map(kind=>{const g=makeProp({kind});g.visible=false;return g});prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.forEach(drop)}}
   const out=[];for(const a of spots){v1.copy(a.c.root.position);const y0=v1.y;v1.y=y0+1.52*H;const top=project(v1,{});v1.y=y0+.7*H;const o=project(v1,{});let ty2=null;if(a.hang){v1.y=y0-.12*H;ty2=project(v1,{}).y+13}out.push({p:a.p,x:o.x,y:o.y,r:o.y-top.y,tagY:ty2,warn:a.warn})}
   const hc=hero>=0?cast[hero]:null,hp=hc?project(v1.copy(hc.root.position).setY(hc.root.position.y+.80*H),{}):null;
   v1.set(0,.6,-3.2);const cc=project(v1,{}),cy=cc.y;v1.set(0,1.16-W*.19*.82,-LZ-.3);const under=project(v1,{}).y+30;

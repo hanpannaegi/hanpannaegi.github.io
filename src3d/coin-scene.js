@@ -1,4 +1,4 @@
-import {THREE,canvasTex,Post,studio,Sparks,damp,ease,outBack} from './gfx.js';
+import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,damp,ease,outBack} from './gfx.js';
 import {rim,pinSet,RIM0,RIM1} from './coin-engine.js';
 const R=4,A=.10,LED=.32,HOLE=.2,LY=-1.9,K=-LY/(1/(LED+A)-1/(1+A)),TAU=Math.PI*2,FLOOR=-7.35;
 // 물리의 반지름(0~1)을 화면의 반지름으로 옮긴다. 가운데를 넓혀, 구멍이 동전보다 넉넉히 크고 매달린 동전끼리 겹치지 않는다
@@ -42,20 +42,16 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   if(!glow){const f=g.createLinearGradient(0,h,0,0);[['#1b2546',0],['#1a2444',.15],['#111a35',.19],['#0f1731',.36],['#131c3b',.64],['#1a2550',1]].forEach(([c,k])=>f.addColorStop(k,c));g.fillStyle=f;g.fillRect(0,0,w,h);for(let i=0;i<h;i+=2){g.fillStyle=i%6?'#ffffff03':'#00000014';g.fillRect(0,i,w,1)}}
   else{g.fillStyle='#000';g.fillRect(0,0,w,h);for(const [v,c,t] of [[.955,'#3a62c4',2],[.72,'#1f3a7c',1.4],[.47,'#1a3066',1.3]]){g.fillStyle=c;g.fillRect(0,Y(v)-t/2,w,t)}}
  };
- const wallMat=new THREE.MeshStandardMaterial({metalness:.15,roughness:.72,side:THREE.DoubleSide,map:canvasTex(256,1024,skin(false)),emissive:'#fff',emissiveMap:canvasTex(64,1024,skin(true)),emissiveIntensity:.8,envMapIntensity:.08});
+ // 화면을 가득 채우는 면이라 계산이 가벼운 무광 재질을 쓴다
+ const wallMat=new THREE.MeshLambertMaterial({color:'#e2e4ec',side:THREE.DoubleSide,map:canvasTex(256,1024,skin(false)),emissive:'#fff',emissiveMap:canvasTex(64,1024,skin(true)),emissiveIntensity:.8});
+ // 무광 재질에 없는 은은한 윤기를 한 줄로 더한다
+ const sheen=m=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','outgoingLight+=vec3(.0235,.0232,.0295)*(.42+.72*clamp(normal.z,0.,1.));\n#include <opaque_fragment>')};return m};sheen(wallMat);
  const funnel=new THREE.Mesh(wall,wallMat);funnel.receiveShadow=true;bowl.add(funnel);
  // 구멍 턱: 구멍이 넓어질 때 안쪽 가장자리가 매끈하게 물러난다
  const LA=128,LT=[0,.4,1],lipGeo=new THREE.BufferGeometry(),lipV=new Float32Array((LA+1)*LT.length*3),lipN=new Float32Array(lipV.length),lipI=[];
  for(let j=0,k=0;j<LT.length;j++)for(let i=0;i<=LA;i++,k+=3){const a=i/LA*TAU,m=slopeAt(.2),l=Math.hypot(1,m);lipN[k]=-Math.cos(a)*m/l;lipN[k+1]=1/l;lipN[k+2]=-Math.sin(a)*m/l;if(j&&i<LA){const q=j*(LA+1)+i,b=q-LA-1;lipI.push(b,b+1,q,q,b+1,q+1)}}
  lipGeo.setAttribute('position',new THREE.BufferAttribute(lipV,3).setUsage(THREE.DynamicDrawUsage));lipGeo.setAttribute('normal',new THREE.BufferAttribute(lipN,3));lipGeo.setIndex(lipI);
- const plate=new THREE.Mesh(lipGeo,new THREE.MeshStandardMaterial({color:'#1b2546',metalness:.15,roughness:.72,side:THREE.DoubleSide,envMapIntensity:.08}));plate.receiveShadow=true;plate.frustumCulled=false;bowl.add(plate);
- // 소용돌이 빛무늬: 안쪽으로 빨려 들어가는 방향만 희미하게 알려 준다
- const swirlTex=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.lineCap='round';
-  for(let a=0;a<6;a++)for(let s=-1;s<2;s++){g.beginPath();for(let i=0;i<=60;i++){const v=i/60,x=(a/6+s+.62*Math.pow(1-v,1.7))*w,y=h*(1-v);i?g.lineTo(x,y):g.moveTo(x,y)}
-   g.strokeStyle='#ffffff';g.shadowColor='#ffffff';g.shadowBlur=14;g.globalAlpha=.7;g.lineWidth=4;g.stroke()}
-  g.globalAlpha=1;g.globalCompositeOperation='multiply';const f=g.createLinearGradient(0,0,0,h);[['#000',0],['#999',.12],['#ccc',.55],['#777',.8],['#000',1]].forEach(([c,k])=>f.addColorStop(k,c));g.fillStyle=f;g.fillRect(0,0,w,h)});
- const swirl=new THREE.Mesh(wall,new THREE.MeshBasicMaterial({map:swirlTex,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,color:'#4a72d8'}));
- swirl.position.y=.014;bowl.add(swirl);
+ const plate=new THREE.Mesh(lipGeo,sheen(new THREE.MeshLambertMaterial({color:'#182140',side:THREE.DoubleSide})));plate.receiveShadow=true;plate.frustumCulled=false;bowl.add(plate);
  const gold=new THREE.MeshStandardMaterial({color:'#8fa3cf',metalness:.9,roughness:.38,envMapIntensity:.8}),dark=new THREE.MeshStandardMaterial({color:'#18224a',metalness:.35,roughness:.62,envMapIntensity:.35}),led=(c,k=1.35)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)});
  const torus=(r,t,y,m,seg=120)=>{const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,14,seg),m);o.rotation.x=Math.PI/2;o.position.y=y;bowl.add(o);return o};
  torus(4.12,.11,.03,dark).receiveShadow=true;torus(4.44,.12,-.08,dark);
@@ -133,7 +129,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  for(let i=0;i<16;i++){const g=new THREE.Group(),b=new THREE.Mesh(pinGeo,gold),c=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:'#27406a',metalness:.35,roughness:.35,emissive:'#22c8ff',emissiveIntensity:.12})),r=new THREE.Mesh(new THREE.TorusGeometry(.21,.022,8,32),led('#5fc4e6',.9));b.position.y=.17;c.position.y=.33;r.rotation.x=Math.PI/2;r.position.y=.3;b.castShadow=true;g.add(b,c,r);g.visible=false;rig.add(g);pins.push({g,cap:c,s:0})}
  const sparks=new Sparks(900);rig.add(sparks.mesh);
  // 카메라
- const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,reach=1,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,pull=0,lowTo=0;
+ const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,reach=1,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,pull=0,lowTo=0,drawn=0;
  const WHITE=new THREE.Color('#fff'),c1=new THREE.Color,c2=new THREE.Color,v1=new V,v2=new V,v3=new V,v4=new V,q1=new THREE.Quaternion,m1=new THREE.Matrix4;
  let cover=0,head=0,left=0,quakeView=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
@@ -217,7 +213,6 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   c2.set('#ff7a2e');if(glow>.02&&I.winner!=null&&coins[I.winner])c2.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
   lip.material.color.set('#5f7fd6').lerp(c2,clamp(heat*1.5-.2+open,0,1)).multiplyScalar(.75+.45*heat+.35*open);
   line.material.color.set('#2c4180').lerp(c2,clamp(heat*1.3-.3,0,.7)).multiplyScalar(.62+.10*heat);hell.color.copy(c2);hell.intensity=.3+.9*heat+.6*open;
-  swirl.rotation.y-=d*(.22+heat*1.1+open*1.2);swirl.material.opacity=calm?.03:.05+.05*heat+.05*open;
   shaftTex.offset.y+=d*(.35+heat*1.4);shaft.material.color.set('#0e1730').lerp(c2,clamp(heat*.5+open*.4,0,1)*.16);wallMat.emissiveIntensity=.8-.3*heat;
   rimLed.material.color.set('#3a66d2').multiplyScalar(.62-.25*heat);if(glow>.02&&I.winner!=null&&coins[I.winner])rimLed.material.color.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
   // 위에서 내려다볼 때는 유리관이 구멍 속에 비쳐 보이지 않게 한다
@@ -291,7 +286,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   back.position.copy(cam.position);
   flash=Math.max(0,flash-d*(1.2+flash*4));warp=damp(warp,open*.04,5,d);const u=post.mix.uniforms,c0=project(v1.set(0,-3,0));u.mid.value.set(c0.x/W,1-c0.y/Hh);u.warp.value=calm?0:warp;u.flash.value=calm?0:flash*.55;u.tint.value.copy(flashC);u.dark.value=.42+.16*heat*(duel?1:.5);u.glow.value=.16+.05*heat+.22*glow;
   hemi.intensity=.75-.15*(duel?heat:0);key.intensity=270-40*(duel?heat:0);
-  if(!I.skip)post.render(scene,cam);
+  if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6)prime(post,scene,cam,drawn-7)}
   const out=[];for(const a of spots){if(a.skip)continue;const o=project(a.c.g.position,{});out.push({p:a.p,x:o.x,y:o.y,r:a.c.size*o.k,lift:0})}
   const hp=hero?project(coins[hero.id].g.position,{}):null;
   const mid=project(v1.set(0,heightAt(.1),0),{});

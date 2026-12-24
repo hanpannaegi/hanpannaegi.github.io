@@ -23,15 +23,24 @@ export class Post{
     float g=smoothstep(.28,.98,length(e*vec2(1.,1.08))*1.25);c*=1.-g*dark;c+=tint*flash*(.14+1.5*exp(-l*l*7.));c=aces(c);
     c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));
     float n=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(n-.5)/255.*1.6,1.);}`,
-   {a:{value:null},b:{value:null},glow:{value:.8},dark:{value:.62},flash:{value:0},warp:{value:0},time:{value:0},aspect:{value:1},mid:{value:new THREE.Vector2(.5,.5)},tint:{value:new THREE.Color('#fff')}})
+   {a:{value:null},b:{value:null},glow:{value:.8},dark:{value:.62},flash:{value:0},warp:{value:0},time:{value:0},aspect:{value:1},mid:{value:new THREE.Vector2(.5,.5)},tint:{value:new THREE.Color('#fff')}});
+  // 계단 현상은 다중 샘플 대신 완성된 화면에서 한 번에 다듬는다. 내장 그래픽에서는 다중 샘플이 전체 시간의 절반을 넘었다
+  this.aa=pass(`uniform sampler2D a;uniform vec2 px;const vec3 L=vec3(.299,.587,.114);
+   void main(){vec3 m=texture2D(a,v).rgb;float M=dot(m,L),A=dot(texture2D(a,v-px).rgb,L),B=dot(texture2D(a,v+vec2(px.x,-px.y)).rgb,L),C=dot(texture2D(a,v+vec2(-px.x,px.y)).rgb,L),D=dot(texture2D(a,v+px).rgb,L);
+    float lo=min(M,min(min(A,B),min(C,D))),hi=max(M,max(max(A,B),max(C,D)));
+    float n=max(max(A,B),max(C,D)),k=min(min(A,B),min(C,D));
+    // 고른 면과, 혼자 떠 있는 작은 불꽃은 건드리지 않는다
+    if(hi-lo<max(.035,hi*.11)||n-k<.3*(hi-lo)){gl_FragColor=vec4(m,1.);return;}
+    vec2 d=vec2((C+D)-(A+B),(A+C)-(B+D));float r=max((A+B+C+D)*.03125,.0078125);d=clamp(d/(min(abs(d.x),abs(d.y))+r),-8.,8.)*px;
+    vec3 p=.5*(texture2D(a,v-d*.1666667).rgb+texture2D(a,v+d*.1666667).rgb),q=p*.5+.25*(texture2D(a,v-d*.5).rgb+texture2D(a,v+d*.5).rgb);float l=dot(q,L);gl_FragColor=vec4(l<lo||l>hi?p:q,1.);}`,{a:{value:null},px:{value:new THREE.Vector2}})
  }
  size(w,h){
   this.free();const x0=this.r.extensions,o={type:x0.has('EXT_color_buffer_half_float')||x0.has('EXT_color_buffer_float')?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-  this.main=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:true,samples:this.samples??4});this.d=[];this.u=[];
+  this.main=new THREE.WebGLRenderTarget(w,h,{...o,depthBuffer:true,samples:0});this.flat=new THREE.WebGLRenderTarget(w,h,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false});this.aa.uniforms.px.value.set(1/w,1/h);this.d=[];this.u=[];
   let x=w,y=h;for(let i=0;i<5;i++){x=Math.max(2,x>>1);y=Math.max(2,y>>1);this.d.push(new THREE.WebGLRenderTarget(x,y,o));if(i<4)this.u.push(new THREE.WebGLRenderTarget(x,y,o))}
   this.mix.uniforms.aspect.value=w/h
  }
- free(){this.main?.dispose();for(const t of [...this.d||[],...this.u||[]])t.dispose()}
+ free(){this.main?.dispose();this.flat?.dispose();for(const t of [...this.d||[],...this.u||[]])t.dispose()}
  run(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.scene,this.cam)}
  render(scene,camera){
   const r=this.r;r.setRenderTarget(this.main);r.clear();r.render(scene,camera);
@@ -43,8 +52,14 @@ export class Post{
    this.mix.uniforms.b.value=low.texture
   }
   const m=this.mix.uniforms;m.a.value=this.main.texture;const g=m.glow.value;if(!this.on)m.glow.value=0;
-  this.run(this.mix,null);m.glow.value=g
+  this.run(this.mix,this.flat);m.glow.value=g;this.aa.uniforms.a.value=this.flat.texture;this.run(this.aa,null)
  }
+}
+// 처음 나타나는 효과가 경기 도중에 준비되느라 화면이 멈칫하지 않도록, 숨어 있는 것까지 대기 화면에서 몇 개씩 나눠 미리 그려 둔다
+export const PRIME=8;
+export function prime(post,scene,cam,step){
+ const was=[];let k=0;scene.traverse(o=>{if(o.isLight)return;was.push([o,o.visible,o.frustumCulled]);o.visible=!o.material||k++%PRIME===step;o.frustumCulled=false});
+ post.r.setRenderTarget(post.main);post.r.render(scene,cam);for(const [o,v,f] of was){o.visible=v;o.frustumCulled=f}
 }
 // 빛 띠를 세운 작은 방을 찍어 금속에 비칠 환경을 만든다
 export function studio(renderer,strips,base='#0a1226'){

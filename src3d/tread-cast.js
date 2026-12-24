@@ -87,14 +87,16 @@ function parts(){
 }
 export function makeCharacter(kind){
  const K=parts(),root=new THREE.Group(),lean=new THREE.Group(),body=new THREE.Group(),face=new THREE.Group();root.add(lean);lean.add(body);
- const [fy,fz,fs,special]=BUILD[kind](body);body.traverse(o=>{if(o.isMesh)o.castShadow=true});body.add(face);face.position.set(0,fy,fz);face.scale.setScalar(fs);
+ const [fy,fz,fs,special]=BUILD[kind](body);body.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh)o.castShadow=true});body.add(face);face.position.set(0,fy,fz);face.scale.setScalar(fs);
  const eyes=[],pupils=[],brows=[],spins=[];
  for(const s of [-1,1]){const e=mesh(K.eye,K.white,s*.155,.10,-.012),p=mesh(K.pupil,K.ink,0,0,.042),g=mesh(K.glint,K.shine,.024,.03,.028),b=mesh(K.brow,K.ink,s*.155,.27,.02),q=mesh(K.disc,K.spin,s*.155,.10,.055);b.rotation.z=Math.PI/2;p.add(g);e.add(p);q.visible=false;face.add(e,b,q);eyes.push(e);pupils.push(p);brows.push(b);spins.push(q)}
  const mouth=mesh(K.MG[0],K.mm,0,special==='hole'?-.36:-.13,special==='hole'?-.10:.035);if(special==='hole')mouth.scale.setScalar(1.1);face.add(mouth);
  const skin=std({color:new THREE.Color(TINT[kind]).multiplyScalar(.78)}),shoeMat=std({color:'#fff',roughness:.35}),hands=[],feet=[],arms=[],legs=[];
  for(let i=0;i<2;i++){const h=mesh(K.hand,K.white),f=mesh(K.shoe,shoeMat),a=new THREE.Mesh(K.limb,skin),l=new THREE.Mesh(K.limb,skin);f.castShadow=true;root.add(h,f,a,l);hands.push(h);feet.push(f);arms.push(a);legs.push(l)}
  const foam=new THREE.Group();for(const [x,y,z,r] of [[0,0,0,.2],[.16,-.05,.04,.13],[-.16,-.04,.05,.14],[.04,.10,.02,.12],[-.03,-.02,.17,.12]])foam.add(mesh(new THREE.SphereGeometry(r,14,10),K.foam,x,y,z));foam.position.y=.50;foam.visible=false;body.add(foam);
- return {kind,root,lean,body,face,eyes,pupils,brows,spins,mouth,mouthBase:special==='hole'?1.1:1,hands,feet,arms,legs,foam,tint:new THREE.Color(TINT[kind]),mood:null,shoeMat}
+ // 어깨 자리. 휘었거나 가는 몸은 몸통에 붙도록 안쪽에 단다(바나나, 당근)
+ const sh=kind===1?[-.44,.02]:kind===14?[-.29,.29]:[-.40,.40];
+ return {kind,sh,root,lean,body,face,eyes,pupils,brows,spins,mouth,mouthBase:special==='hole'?1.1:1,hands,feet,arms,legs,foam,tint:new THREE.Color(TINT[kind]),mood:null,shoeMat}
 }
 const lerp=(a,b,k)=>a+(b-a)*k;
 // 표정을 부드럽게 바꾼다. look은 눈동자가 향하는 방향
