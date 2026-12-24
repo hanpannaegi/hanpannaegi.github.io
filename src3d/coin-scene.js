@@ -1,5 +1,7 @@
 import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,damp,ease,outBack} from './gfx.js';
 import {rim,pinSet,RIM0,RIM1} from './coin-engine.js';
+// 동전을 그리는 크기(판 지름 대비). 판이 넓어 보이도록 부딪히는 크기에 가깝게 줄였다
+const COIN=1.85;
 const R=4,A=.10,LED=.32,HOLE=.2,LY=-1.9,K=-LY/(1/(LED+A)-1/(1+A)),TAU=Math.PI*2,FLOOR=-7.35;
 // 물리의 반지름(0~1)을 화면의 반지름으로 옮긴다. 가운데를 넓혀, 구멍이 동전보다 넉넉히 크고 매달린 동전끼리 겹치지 않는다
 const C0=.15,rho=r=>R*(C0+(1-C0)*r);
@@ -88,15 +90,42 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  const flare=(map,c)=>new THREE.MeshBasicMaterial({map,color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
  const waves=[];for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),flare(ringTex,'#8fe6ff'));m.rotation.x=-Math.PI/2;m.visible=false;bowl.add(m);waves.push({m,t:9,d:1})}
  function wave(x,y,z,from,to,d,c){const w=waves.sort((a,b)=>b.t/b.d-a.t/a.d)[0];Object.assign(w,{t:0,d,from,to});w.m.position.set(x,y,z/S);w.m.material.color.set(c);w.m.visible=true}
- // 동전이 그릇을 자기 색으로 살짝 비추는 빛, 그리고 구멍에서 바깥으로 부는 역풍 줄기
+ // 지진 때 구멍에서 가장자리로 번지는 틈. R은 틈, G는 갈라지는 순서, B는 둘레로 번지는 빛
+ const crackTex=canvasTex(512,512,(g,w)=>{
+  const h=w/2,seg=[];let q=7;const rnd=()=>(q=(q*16807)%2147483647)/2147483647;
+  const grow=(a,r,end,wide,deep)=>{let x=Math.cos(a)*r,y=Math.sin(a)*r;while(r<end){const step=.05+.06*rnd(),b=a+(rnd()-.5)*.62*Math.min(1,.4/r+.35);r+=step;const X=Math.cos(b)*r,Y=Math.sin(b)*r;seg.push([x,y,X,Y,wide*(1-.62*r),r]);x=X;y=Y;a+=(b-a)*.72;if(deep&&rnd()<.34)grow(a+(rnd()<.5?-1:1)*(.26+.3*rnd())/Math.max(.5,r),r,Math.min(1,r+.16+.34*rnd()),wide*.62,0)}};
+  for(let i=0;i<8;i++)grow((i+.5*rnd())/8*TAU,.30,.99,1.15,1);
+  const lay=(blur,k,col)=>{const c=document.createElement('canvas');c.width=c.height=w;const o=c.getContext('2d');o.fillStyle='#000';o.fillRect(0,0,w,w);if(blur)o.filter='blur('+blur+'px)';o.lineCap='round';for(const [x,y,X,Y,t,r] of seg){o.strokeStyle=col(r);o.lineWidth=Math.max(1,t*k);o.beginPath();o.moveTo(h+x*h,h+y*h);o.lineTo(h+X*h,h+Y*h);o.stroke()}return o.getImageData(0,0,w,w).data};
+  const core=lay(.6,5.2,()=>'#fff'),glow=lay(9,15,()=>'#fff'),d=g.createImageData(w,w);
+  for(let i=0;i<w*w;i++){const x=(i%w-h)/h,y=((i/w|0)-h)/h;d.data[i*4]=core[i*4];d.data[i*4+1]=Math.min(255,Math.hypot(x,y)*255);d.data[i*4+2]=glow[i*4];d.data[i*4+3]=255}g.putImageData(d,0,0)},false);
+ // 동전이 그릇을 자기 색으로 살짝 비추는 빛, 그리고 사건이 판 위에 남기는 무늬(지진의 틈, 블랙홀의 소용돌이)
  const LN=16,glowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
-  uniforms:{n:{value:0},P:{value:Array.from({length:LN},()=>new THREE.Vector4)},C:{value:Array.from({length:LN},()=>new THREE.Color(0,0,0))},hole:{value:new THREE.Color},hr:{value:.9},S:{value:1},gust:{value:-1},turn:{value:0},tilt:{value:new V},time:{value:0}},
+  uniforms:{n:{value:0},P:{value:Array.from({length:LN},()=>new THREE.Vector4)},C:{value:Array.from({length:LN},()=>new THREE.Color(0,0,0))},hole:{value:new THREE.Color},hr:{value:.9},S:{value:1},pit:{value:0},quake:{value:new THREE.Vector4},low:{value:new THREE.Vector2},crackMap:{value:crackTex},time:{value:0}},
   vertexShader:'varying vec3 w;void main(){w=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'#define N '+LN+'\nvarying vec3 w;uniform int n;uniform vec4 P[N];uniform vec3 C[N];uniform vec3 hole;uniform float hr,S,gust,turn,time;uniform vec3 tilt;void main(){vec3 s=vec3(0.);for(int i=0;i<N;i++){if(i>=n)break;vec3 d=w-P[i].xyz;d.z*=S;s+=C[i]*exp(-dot(d,d)/(P[i].w*P[i].w));}float L=length(w.xz),r=max(L-hr,0.);s+=hole*exp(-r*3.2);'
-   +'if(gust>=0.){float a=(atan(w.z,w.x)+turn-r*.22)*22./6.28318,id=floor(a),c=abs(fract(a)-.5),h=fract(sin(id*91.7)*4375.5),head=gust*(3.9+1.5*h)-.15,len=.9+.8*h,q=smoothstep(head-len,head,r)*step(r,head);float wide=.20*(.35+.65*smoothstep(0.,2.6,r));s+=vec3(.55,.80,1.)*q*smoothstep(wide,wide*.3,c)*(1.-smoothstep(.62,1.,gust))*.62;}'
-   +'if(tilt.z>.02){float u=dot(w.xz,tilt.xy),v=dot(w.xz,vec2(-tilt.y,tilt.x)),q=fract((u+abs(v)*.8)*.58-time*1.5),b=smoothstep(.0,.15,q)*smoothstep(.20,.17,q)*smoothstep(1.35,1.1,abs(v));s+=vec3(1.,.70,.34)*b*tilt.z*smoothstep(3.95,3.3,L)*step(hr,L)*.34;}'
+  fragmentShader:'#define N '+LN+'\nvarying vec3 w;uniform int n;uniform vec4 P[N];uniform vec3 C[N];uniform vec3 hole;uniform float hr,S,pit,time;uniform vec4 quake;uniform vec2 low;uniform sampler2D crackMap;void main(){vec3 s=vec3(0.);for(int i=0;i<N;i++){if(i>=n)break;vec3 d=w-P[i].xyz;d.z*=S;s+=C[i]*exp(-dot(d,d)/(P[i].w*P[i].w));}float L=length(w.xz),r=max(L-hr,0.);s+=hole*exp(-r*3.2);'
+   // quake: x 밝기, y 번진 정도, z 돌린 각, w 쿵 하는 순간의 세기
+   +'if(quake.x>.01){float c=cos(quake.z),k=sin(quake.z);vec2 p=vec2(w.x*c-w.z*k,w.x*k+w.z*c)/8.3+.5;vec3 m=textureLod(crackMap,p,0.).rgb;float on=smoothstep(m.g-.02,m.g+.10,quake.y),side=.62+.38*dot(normalize(w.xz+1e-4),low),flick=.88+.12*sin(time*23.+L*5.);'
+   +'s+=(vec3(1.,.60,.22)*m.r*(.80+.5*quake.w)+vec3(1.,.22,.04)*m.b*(.30+.85*quake.w))*on*side*flick*quake.x;}'
+   // 블랙홀: 구멍으로 감겨 들어가는 보랏빛 소용돌이
+   +'if(pit>.01){float a=atan(w.z,w.x),q=log(max(L,.2)),v=sin(3.*a+q*7.5+time*8.5),u=sin(5.*a+q*12.+time*13.),f=smoothstep(3.7,hr+.15,L);s+=(mix(vec3(.24,.09,.85),vec3(.95,.38,1.),f)*pow(.5+.5*v,3.)*f*(1.15-.75*f)*.62+vec3(1.,.72,1.)*pow(.5+.5*u,9.)*f*(1.-.7*f)*.62+vec3(.80,.45,1.)*exp(-max(L-hr,0.)*7.)*.55)*pit;}'
    +'gl_FragColor=vec4(s,1.);}'});
  for(const m of [new THREE.Mesh(wall,glowMat),new THREE.Mesh(lipGeo,glowMat)]){m.position.y=.02;m.renderOrder=1;m.frustumCulled=false;bowl.add(m)}
+ // 역풍: 구멍에서 솟아 휘돌며 퍼지는 바람 줄기. 줄기마다 출발 시각과 높이가 다르다
+ const GN=20,GS=26,gale=(()=>{
+  const P=[],I=[];for(let i=0;i<GN;i++)for(let k=0;k<=GS;k++)for(const e of [-1,1]){P.push(k/GS,e,i);if(k<GS&&e<0){const q=(i*(GS+1)+k)*2;I.push(q,q+1,q+2,q+2,q+1,q+3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,uniforms:{f:{value:0},S:{value:1},turn:{value:0}},
+   vertexShader:'uniform float f,S,turn;varying vec2 q;varying float a;float rnd(float x){return fract(sin(x*91.7)*4375.5);}float H(float r){return r>='+LED.toFixed(3)+'?-'+K.toFixed(4)+'*(1./(r+'+A.toFixed(3)+')-1./'+(1+A).toFixed(3)+'):'+LY.toFixed(3)+'-('+LED.toFixed(3)+'-r)*.6;}'
+    +'void main(){float i=position.z,h1=rnd(i+1.),h2=rnd(i+37.),p=clamp((f*1.45-h1*.42),0.,1.),u=position.x,g=clamp(p*1.22-(1.-u)*(.20+.16*h2),0.,1.),r=mix(.13,1.02,g),R=4.*(.15+.85*r),an=turn+i*2.399+g*(2.3+1.2*h2)+f*.9;'
+    +'float up=.10+sin(g*3.1416)*(.35+1.5*h2),wd=(.09+.15*h2)*sin(u*3.1416)*(.5+r);vec3 v=vec3(cos(an)*(R+position.y*wd*.8),H(r)+up+position.y*wd*.8,sin(an)*(R+position.y*wd*.8)*S);q=vec2(u,position.y);a=smoothstep(0.,.12,p)*(1.-smoothstep(.72,1.,p))*(.35+.65*u);gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}',
+   fragmentShader:'varying vec2 q;varying float a;void main(){float e=1.-abs(q.y);gl_FragColor=vec4(mix(vec3(.30,.62,1.),vec3(.92,.98,1.),e*q.x)*e*e*a*1.15,1.);}'}));m.frustumCulled=false;m.visible=false;rig.add(m);return m})();
+ // 지진: 판에서 튀어 올라 낮은 쪽으로 굴러가는 돌 조각
+ const RN=34,rocks=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:'#3f4358',roughness:.95,metalness:0,flatShading:true,emissive:'#ff4a10',emissiveIntensity:.10,envMapIntensity:.4}),RN),RK=Array.from({length:RN},()=>({l:0,x:0,y:0,z:0,u:0,v:0,w:0,s:.1,a:0,b:0}));rocks.frustumCulled=false;rocks.castShadow=true;rig.add(rocks);let ri=0;
+ function toss(n,power,lx,lz){for(let i=0;i<n;i++){const o=RK[ri++%RN],a=Math.random()*TAU,r=1.35+Math.random()*2.3;Object.assign(o,{l:1.5+Math.random()*.6,x:Math.cos(a)*r,z:Math.sin(a)*r,y:heightAt((r/R-C0)/(1-C0))+.05,u:(Math.random()-.5)*1.6+lx*.8,w:(Math.random()-.5)*1.6+lz*.8,v:(2.2+Math.random()*2.6)*power,s:.075+Math.random()*.11,a:Math.random()*6,b:3+Math.random()*9})}}
+ function rubble(d,lx,lz,m){
+  for(let i=0;i<RN;i++){const o=RK[i];if(o.l>0){o.l-=d;o.v-=15*d;o.u+=lx*m*3.4*d;o.w+=lz*m*3.4*d;o.x+=o.u*d;o.y+=o.v*d;o.z+=o.w*d;o.a+=o.b*d;const r=Math.hypot(o.x,o.z),q=(r/R-C0)/(1-C0),y=q>1?-9:q<rim(race)?-9:heightAt(q)+o.s*.7;if(o.y<y&&y>-8){o.y=y;o.v=Math.abs(o.v)>1.4?-o.v*.38:0;o.u*=.90;o.w*=.90}if(q>1.02&&o.y<.12){o.y=.12;o.u*=.6;o.w*=.6}}
+   const k=o.l>0?o.s*Math.min(1,o.l*3):0;M.compose(v1.set(o.x,o.y,o.z*S),q1.setFromAxisAngle(v2.set(.6,.48,.64),o.a),v3.setScalar(k));rocks.setMatrixAt(i,M)}rocks.instanceMatrix.needsUpdate=true;rocks.visible=RK.some(o=>o.l>0)
+ }
  const fallLight=new THREE.PointLight('#fff',0,9,1.5);rig.add(fallLight);
  // 동전
  const E=new THREE.LatheGeometry([[0,.5],[.80,.5],[.83,.62],[.955,.62],[1,.42],[1,-.42],[.955,-.62],[.83,-.62],[.80,-.5],[0,-.5]].map(p=>new THREE.Vector2(p[0],p[1]*.15)),56);
@@ -126,18 +155,19 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  }
  // 범퍼
  const pinGeo=new THREE.CylinderGeometry(.17,.21,.34,28),capGeo=new THREE.SphereGeometry(.2,24,12,0,TAU,0,Math.PI/2),pins=[];
- for(let i=0;i<16;i++){const g=new THREE.Group(),b=new THREE.Mesh(pinGeo,gold),c=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:'#27406a',metalness:.35,roughness:.35,emissive:'#22c8ff',emissiveIntensity:.12})),r=new THREE.Mesh(new THREE.TorusGeometry(.21,.022,8,32),led('#5fc4e6',.9));b.position.y=.17;c.position.y=.33;r.rotation.x=Math.PI/2;r.position.y=.3;b.castShadow=true;g.add(b,c,r);g.visible=false;rig.add(g);pins.push({g,cap:c,s:0})}
+ for(let i=0;i<16;i++){const g=new THREE.Group(),b=new THREE.Mesh(pinGeo,gold),c=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:'#27406a',metalness:.35,roughness:.35,emissive:'#22c8ff',emissiveIntensity:.12})),r=new THREE.Mesh(new THREE.TorusGeometry(.21,.022,8,32),led('#5fc4e6',.9));b.position.y=.17;c.position.y=.33;r.rotation.x=Math.PI/2;r.position.y=.3;b.castShadow=true;g.add(b,c,r);g.visible=false;rig.add(g);pins.push({g,cap:c,ring:r,s:0})}
  const sparks=new Sparks(900);rig.add(sparks.mesh);
  // 카메라
- const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,reach=1,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,pull=0,lowTo=0,drawn=0;
+ const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,lowTo=0,drawn=0,pit=0,jolt=0;const quake={at:-9,end:-9,n:0,x:0,y:0,turn:0,lx:1,lz:0},THUMP=[[0,1,.62],[.46,.8,.88],[.94,.62,1.12]];
  const WHITE=new THREE.Color('#fff'),c1=new THREE.Color,c2=new THREE.Color,v1=new V,v2=new V,v3=new V,v4=new V,q1=new THREE.Quaternion,m1=new THREE.Matrix4;
- let cover=0,head=0,left=0,quakeView=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
+ let cover=0,head=0,left=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
  function reset(state){race=state;seen=hits=0;hero=null;tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode=''}while(coins.length<state.n)makeCoin();
-  for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*2.15;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
-  for(const w of waves){w.t=9;w.m.visible=false}warp=flash=pull=0;TH=0}
+  for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*COIN;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
+  for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,x:0});gale.at=-9;warp=flash=pit=jolt=0;TH=0}
  // 물리 좌표를 화면 속 자리로. TH는 결승에서 두 동전이 좌우로 마주 보이도록 돌리는 각이다
  const spot={x:0,z:0,r:0,ox:1,oz:0},at=(x,y)=>{const r=Math.max(1e-4,Math.hypot(x,y)),k=rho(r);spot.ox=(x*tc-y*ts)/r;spot.oz=(x*ts+y*tc)/r;spot.x=spot.ox*k;spot.z=spot.oz*k*S;spot.r=r;return spot};
+ const pinHue=(s,G)=>s.board!=='alt'||G<(s.charged??-1)?'#ff8ac8':'#8ff0ff';
  const tray=k=>{const a=k*2.399+.6,r=.42+.98*Math.sqrt((k%14)/14);return [Math.cos(a)*r,Math.sin(a)*r]};
  // 동전을 벽에 세워 굴린다. 어느 자리에서도 문양이 카메라 쪽으로 보이도록 눕는 방향을 고른다.
  function place(c,x,y,o){
@@ -192,25 +222,35 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const calm=I.calm,G=I.game??s.t,live=s.live,idle=phase==='idle';spin+=idle?d*.42:0;
   // 새로 일어난 일에 반응
   if(!idle)for(;seen<s.cues.length;seen++){const c=s.cues[seen],p=[...s.live,...s.out].find(q=>q.id===c.id);cueAt=clock;
-   if(c.kind==='drop'){const o=coins[c.id];tumble.set(c.id,{at:clock,from:o.g.position.clone(),q:o.g.quaternion.clone(),k:s.out.findIndex(q=>q.id===c.id),land:0});eye.shake=Math.max(eye.shake,.14);sparks.burst(0,heightAt(.1)-.2,0,18,3.6,o.color,.13,.7,7,.8)}
-   if(c.kind==='save'&&p){eye.shake=.12;const o=coins[c.id];wave(o.pos.x,o.pos.y,o.pos.z,.2,1.9,.5,'#9dffd6');sparks.burst(o.pos.x,o.pos.y,o.pos.z,18,4,c1.set('#a8ffdd'),.12,.7,5,.8)}
+   if(c.kind==='drop'){const o=coins[c.id];tumble.set(c.id,{at:clock,from:o.g.position.clone(),q:o.g.quaternion.clone(),k:s.out.findIndex(q=>q.id===c.id),land:0});sparks.burst(0,heightAt(.1)-.2,0,18,3.6,o.color,.13,.7,7,.8)}
+   if(c.kind==='save'&&p){const o=coins[c.id];wave(o.pos.x,o.pos.y,o.pos.z,.2,1.9,.5,'#9dffd6');sparks.burst(o.pos.x,o.pos.y,o.pos.z,18,4,c1.set('#a8ffdd'),.12,.7,5,.8)}
    if(c.kind==='slip'&&p){const o=coins[c.id];sparks.burst(o.pos.x,o.pos.y-.1,o.pos.z,5,2.6,c1.set('#ffb061'),.09,.4,10,.5)}
-   if(c.kind==='event'){pull=c.type==='hole'?.4:1;if(c.type==='gust')for(let i=0;i<2;i++)wave(0,heightAt(.2)+.1+i*.15,0,.6,4.6,.62+i*.16,'#9fdcff');if(c.type==='tilt')eye.shake=Math.max(eye.shake,.30)}
-   if(c.kind==='final'){pull=1;eye.shake=.16;wave(0,heightAt(.2)+.2,0,.6,4.8,.8,'#9fb8ff')}
-   if(c.kind==='close'){eye.shake=.26}
+   if(c.kind==='event'){
+    if(c.type==='gust'){gale.at=c.t;gale.material.uniforms.turn.value=Math.random()*TAU;wave(0,.05,0,.6,4.05,.7,'#9fdcff')}
+    if(c.type==='tilt')Object.assign(quake,{at:c.t,end:s.event?.type==='tilt'?s.event.end:c.t+1.9,n:0,y:.2,turn:Math.random()*TAU});
+    if(c.type==='hole')wave(0,.05,0,4,.8,.6,'#b58cff')}
+   if(c.kind==='close')wave(0,.05,0,4,.8,.6,'#b58cff');
+   if(c.kind==='final')wave(0,.05,0,.6,4.05,.8,'#9fb8ff')
   }
-  for(const h of s.hits)if(!idle&&h.t>hits){hits=h.t;const q=at(h.x,h.y),X=q.x,Z=q.z,y=heightAt(q.r)+.3;if(h.kind==='pin'){const a=pinSet(s)?.findIndex(q=>q.x===h.x&&q.y===h.y);if(a>=0&&pins[a])pins[a].hit=clock;wave(X,y,Z,.15,.9,.3,'#8ff0ff')}
-   if(!calm)sparks.burst(X,y,Z,h.kind==='pin'?8:Math.min(10,3+h.power*9|0),2.4+h.power*2,c1.set(h.kind==='pin'?'#8ff0ff':'#c9d6ff'),.085,.35,9,.5)}
+  for(const h of s.hits)if(!idle&&h.t>hits){hits=h.t;const q=at(h.x,h.y),X=q.x,Z=q.z,y=heightAt(q.r)+.3;if(h.kind==='pin'){const a=pinSet(s)?.findIndex(q=>q.x===h.x&&q.y===h.y);if(a>=0&&pins[a])pins[a].hit=clock;wave(X,y,Z,.15,1.0,.3,pinHue(s,G))}
+   if(!calm)sparks.burst(X,y,Z,h.kind==='pin'?8:Math.min(10,3+h.power*9|0),2.4+h.power*2,c1.set(h.kind==='pin'?pinHue(s,G):'#c9d6ff'),.085,.35,9,.5)}
   // 기계 움직임
   const danger=idle?0:Math.max(0,...live.map(p=>p.grip?1-.4*clamp(p.grip.b,0,1):clamp((.32-Math.hypot(p.x,p.y))/.2,0,.55)));
   heat=damp(heat,danger,5,d);
   const wide=aspect<.8&&!(idle&&cover>.1)?1.24:1;S=d===0||I.snap?wide:damp(S,wide,3.2,d);bowl.scale.z=S;
-  {const tx=(s.tiltX||0)*tc-(s.tiltY||0)*ts,tz=(s.tiltX||0)*ts+(s.tiltY||0)*tc,m=Math.hypot(tx,tz),quake=!calm&&s.event?.type==='tilt'?Math.max(0,1-(G-s.event.at)/.55):0;
-   rig.rotation.x=damp(rig.rotation.x,tz*.098,16,d);rig.rotation.z=damp(rig.rotation.z,-tx*.098,16,d);rig.position.set(Math.sin(clock*71)*.09*quake,Math.sin(clock*83)*.05*quake,Math.cos(clock*63)*.09*quake);rig.updateMatrixWorld();
-   glowMat.uniforms.tilt.value.set(tx/(m||1),tz/(m||1),calm?0:clamp(m/2,0,1));glowMat.uniforms.time.value=clock;if(s.event?.type==='tilt')pull=Math.max(pull,.75);
+  {const tx=(s.tiltX||0)*tc-(s.tiltY||0)*ts,tz=(s.tiltX||0)*ts+(s.tiltY||0)*tc,m=Math.hypot(tx,tz);
+   // 지진은 화면이 아니라 판이 '쿵, 쿵, 쿵' 세 번 튄다. 그때마다 틈이 더 벌어지고 돌이 튀어 오른다
+   if(m>.05){quake.lx=tx/m;quake.lz=tz/m}jolt=0;
+   if(!calm&&!idle){const age=G-quake.at;while(quake.n<3&&age>=THUMP[quake.n][0]){const [,k]=THUMP[quake.n++];toss(lite?5:Math.round(6+7*k),k,quake.lx,quake.lz);wave(0,.05,0,.9,4.05,.5,'#7a3a14')}
+    for(const [at,k] of THUMP)if(age>=at&&age<at+.7)jolt=Math.max(jolt,k*Math.exp(-(age-at)*7.5));
+    quake.y=damp(quake.y,quake.n?THUMP[quake.n-1][2]:.2,11,d)}
+   quake.x=damp(quake.x,!calm&&!idle&&G>=quake.at&&G<quake.end?1:0,G<quake.end?14:3.4,d);glowMat.uniforms.quake.value.set(quake.x,quake.y,quake.turn,jolt);glowMat.uniforms.low.value.set(quake.lx,quake.lz);rubble(d,quake.lx,quake.lz,m);
+
+   rig.rotation.x=damp(rig.rotation.x,tz*.098,16,d);rig.rotation.z=damp(rig.rotation.z,-tx*.098,16,d);rig.position.set(Math.sin(clock*47)*.05*jolt,-.20*jolt*Math.abs(Math.cos(clock*26)),Math.cos(clock*41)*.05*jolt);rig.updateMatrixWorld();
+   glowMat.uniforms.time.value=clock;
    if(m>.2)lowTo=Math.atan2(tz,tx);lowRim.rotation.z=lowTo-TAU*.17;lowRim.material.opacity=damp(lowRim.material.opacity,clamp(m/1.6,0,1)*.9,12,d);lowRim.visible=lowRim.material.opacity>.02}
-  const open=idle?0:s.iris,win=phase==='finish'&&t>=I.cut?1:0;glow=damp(glow,win,4,d);setLip(open);pull=Math.max(0,pull-d*.9);
-  c2.set('#ff7a2e');if(glow>.02&&I.winner!=null&&coins[I.winner])c2.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
+  const open=idle?0:s.iris,win=phase==='finish'&&t>=I.cut?1:0;glow=damp(glow,win,4,d);setLip(open);pit=damp(pit,win||idle?0:s.event?.type==='hole'?1:open>.02?.62:0,4.5,d);glowMat.uniforms.pit.value=pit;
+  c2.set('#ff7a2e').lerp(c1.set('#a86bff'),Math.min(1,pit*1.2));if(glow>.02&&I.winner!=null&&coins[I.winner])c2.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
   lip.material.color.set('#5f7fd6').lerp(c2,clamp(heat*1.5-.2+open,0,1)).multiplyScalar(.75+.45*heat+.35*open);
   line.material.color.set('#2c4180').lerp(c2,clamp(heat*1.3-.3,0,.7)).multiplyScalar(.62+.10*heat);hell.color.copy(c2);hell.intensity=.3+.9*heat+.6*open;
   shaftTex.offset.y+=d*(.35+heat*1.4);shaft.material.color.set('#0e1730').lerp(c2,clamp(heat*.5+open*.4,0,1)*.16);wallMat.emissiveIntensity=.8-.3*heat;
@@ -220,9 +260,10 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   pad=Math.max(0,pad-d*1.1);hoops.forEach((h,i)=>{let k=pad*.7;for(const [id,f] of tumble){const y=coins[id].g.position.y;if(!f.land)k=Math.max(k,1-Math.abs(y-h.position.y)*.9),k>.2&&padC.copy(coins[id].color)}h.material.color.set('#24376e').multiplyScalar(side).lerp(padC,clamp(k*1.4,0,1)).multiplyScalar(1+1.2*k)});baseLed.material.color.set('#3a5aa8').lerp(padC,Math.max(pad,glow*.8)).multiplyScalar(.8+pad+glow*.5);
   beams.visible=glow>.02;beams.children.forEach((b,i)=>{b.rotation.z=Math.sin(clock*(.22+i*.05)+i*1.7)*.42;b.material.opacity=.34*glow;b.material.color.copy(I.winner!=null&&coins[I.winner]?c1.copy(coins[I.winner].color).lerp(WHITE,i%2?.55:.1):WHITE).multiplyScalar(1.3)});
   for(const w of waves){if(w.t>w.d){w.m.visible=false;continue}w.t+=d;const f=w.t/w.d,k=w.from+(w.to-w.from)*(1-(1-f)**3);w.m.scale.setScalar(k);w.m.material.opacity=(1-f)*(1-f)*.45}
-  glowMat.uniforms.gust.value=!calm&&s.event?.type==='gust'?clamp((G-s.event.at)/.85,0,1):-1;glowMat.uniforms.S.value=S;
-  if(open>.05&&open<.95&&!calm)for(let i=0;i<2;i++){const a=Math.random()*TAU,w=rho(rim(s));sparks.add(Math.cos(a)*w,heightAt(rim(s))+.02,Math.sin(a)*w*S,-Math.cos(a)*1.2,-.4,-Math.sin(a)*1.2,c1.set('#8fa4d6').multiplyScalar(.6),.07,.5,9,.4)}
-  const set=pinSet(s)||[];pins.forEach((p,i)=>{const a=set[i],want=a?1:0;p.s=damp(p.s,want,want?13:18,d);if(a){const q=at(a.x,a.y),sl=slopeAt(q.r);p.g.position.set(q.x,heightAt(q.r)-.02,q.z);v1.set(-q.ox*sl,1,-q.oz*sl/S).normalize();p.g.quaternion.setFromUnitVectors(v2.set(0,1,0),v1)}p.g.visible=p.s>.02;const f=clamp(1-(clock-(p.hit??-9))/.22,0,1),k=s.board==='alt'?.80:1.0;p.g.scale.set(k*(1+f*.35),k*p.s*(1-f*.2),k*(1+f*.35));p.cap.material.emissiveIntensity=.12+f*2.2;p.cap.material.emissive.set(G<(s.charged??-1)&&s.board==='alt'?'#ff8a2a':'#22c8ff')});
+  {const f=(G-gale.at)/1.25;gale.visible=!calm&&!idle&&f>=0&&f<1;gale.material.uniforms.f.value=f;gale.material.uniforms.S.value=S}glowMat.uniforms.S.value=S;
+  // 블랙홀로 감겨 들어가는 빛 부스러기
+  if(pit>.3&&!calm)for(let i=0;i<(lite?1:3);i++){const a=Math.random()*TAU,r=.42+.40*Math.random(),w=rho(r),k=2.2+1.6*Math.random();sparks.add(Math.cos(a)*w,heightAt(r)+.08,Math.sin(a)*w*S,-Math.cos(a)*k-Math.sin(a)*2.6,-slopeAt(r)*k*.8,(-Math.sin(a)*k+Math.cos(a)*2.6)*S,c1.set(i%2?'#c79bff':'#ff9bf0').multiplyScalar(pit),.10,.5,1.5,.3)}
+  const set=pinSet(s)||[];pins.forEach((p,i)=>{const a=set[i],late=s.board!=='alt'&&s.event?.type==='pins'&&G-s.event.at<i*.09,want=a&&!late?1:0,was=p.s;if(want){p.up=Math.min(1,(p.up||0)+d/.34);p.s=calm?1:outBack(p.up)}else{p.up=0;p.s=damp(p.s,0,18,d)}if(a){const q=at(a.x,a.y),sl=slopeAt(q.r);p.g.position.set(q.x,heightAt(q.r)-.02,q.z);v1.set(-q.ox*sl,1,-q.oz*sl/S).normalize();p.g.quaternion.setFromUnitVectors(v2.set(0,1,0),v1);if(want&&was<.02&&p.s>=.02&&!idle&&s.board!=='alt'){wave(q.x,heightAt(q.r)+.25,q.z,.2,1.5,.45,'#ff7ac0');if(!calm)sparks.burst(q.x,heightAt(q.r)+.3,q.z,12,3.2,c1.set('#ff8ac8'),.10,.45,9,1)}}p.g.visible=p.s>.02;const f=clamp(1-(clock-(p.hit??-9))/.22,0,1),k=s.board==='alt'?.80:1.15;p.g.scale.set(k*(1+f*.35),k*p.s*(1-f*.2),k*(1+f*.35));const hot=s.board!=='alt'||G<(s.charged??-1);p.cap.material.emissiveIntensity=(hot?.55:.12)+f*2.2;p.cap.material.emissive.set(hot?'#ff3f9e':'#22c8ff');p.ring.material.color.set(hot?'#ff8ac8':'#5fc4e6').multiplyScalar(1+f)});
   // 동전
   let lights=0;const spots=[];for(const c of coins)c.seen=false;
   // 결승에서 매달린 동전은 왼쪽과 오른쪽에 놓이게 판을 천천히 돌려 본다
@@ -232,6 +273,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
    const c=coins[p.id];c.seen=true;const x=p.x,y=p.y;
    const o={roll:idle?-spin*13+p.slot:p.roll*.62,lean:.85};
    if(p.air){o.mode='air'+p.air.at;const f=clamp((G-p.air.at)/(p.air.end-p.air.at),0,1);o.lift=Math.sin(f*Math.PI)*p.air.high*2.1;if(!calm)o.flip=f*TAU*(p.id%2?1:-1)*(p.air.high>.9?2:1)}
+   if(jolt>.05&&!p.air)o.lift=.34*jolt*Math.abs(Math.sin(clock*17+p.id*1.9));
    if(phase==='intro'&&!calm){const f=clamp((t-.05-.55*p.slot/s.n)/.52,0,1);o.lift=(1-f*f)*7;o.flip=(1-f)*9;o.scale=f>0?1:0;if(f>=1&&!c.in){c.in=1;{const q=at(x,y);sparks.burst(q.x,.3,q.z,8,2.6,c.color,.10,.45)}}}else c.in=0;
    if(hero&&hero.id===p.id){spots.push({p,skip:true});continue}
    if(p.grip&&!idle)cling(c,p,clock,calm);else place(c,x,y,o);{const i=lights++;if(i<LN){const k=(I.focus===p.id?.26:p.grip?.05:.11)*(1-.6*clamp((o.lift||0)/3,0,1));glowMat.uniforms.P.value[i].set(c.pos.x,c.pos.y-c.size*.4,c.pos.z/S,c.size*1.5);glowMat.uniforms.C.value[i].copy(c.color).multiplyScalar(k)}}
@@ -243,7 +285,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
    if(!f){if(p.survivor)place(c,p.x,p.y,{roll:p.roll*.6,lean:.8});continue}
    const a=clock-f.at,[tx,tz]=tray(f.k),y0=f.from.y,fallT=.62;
    if(a<fallT&&!calm){const k=a/fallT,e=k*k,m=Math.min(1,a/.14);c.g.position.set(f.from.x*(1-m)+Math.sin(a*19)*.22*m,y0+(FLOOR+c.size*.4-y0)*e,f.from.z*(1-m)+Math.cos(a*23)*.22*m);c.g.quaternion.copy(f.q);q1.setFromAxisAngle(v1.set(.7,.2,.69),a*17);c.g.quaternion.premultiply(q1);if(k>.25&&Math.random()<.7)sparks.add(c.g.position.x,c.g.position.y+.3,c.g.position.z,0,1,0,c.color,.13,.3,0,2)}
-   else{const b=calm?9:a-fallT;if(!f.land){f.land=1;pad=1;padC.copy(c.color);if(!calm){sparks.burst(0,FLOOR+.2,0,26,3.6,c.color,.14,.6,9,.8);wave(0,FLOOR+.05,0,.3,2,.5,'#ffd27a')}}
+   else{const b=calm?9:a-fallT;if(!f.land){f.land=1;pad=1;if(I.hold||phase==='finish')eye.shake=.24;padC.copy(c.color);if(!calm){sparks.burst(0,FLOOR+.2,0,26,3.6,c.color,.14,.6,9,.8);wave(0,FLOOR+.05,0,.3,2,.5,'#ffd27a')}}
     const h=Math.max(0,Math.abs(Math.cos(Math.min(b*5.2,TAU*.75)))*Math.exp(-b*4.5))*1.1,k=ease(b/.5);c.g.position.set(tx*k,FLOOR+c.size*.12+.03*(f.k%3)+h,tz*k);q1.setFromAxisAngle(v1.set(Math.cos(f.k*2.1),0,Math.sin(f.k*2.1)),(1-k)*7+.12);c.g.quaternion.setFromAxisAngle(v2.set(0,1,0),f.k*1.9);c.g.quaternion.premultiply(q1)}
    c.pos.copy(c.g.position);c.g.scale.setScalar(c.size);c.g.visible=true
   }
@@ -264,12 +306,11 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   }
   sparks.step(d);
   // 카메라: 사람이 줄수록, 위험할수록 구멍으로 파고든다
-  const tall=aspect<.8,duel=!idle&&s.duel!=null&&s.n>1&&!hero,both=duel&&live.length===2&&live.every(p=>p.grip),low=idle?0:Math.min(...live.map(p=>Math.hypot(p.x,p.y)),1);
+  const tall=aspect<.8,duel=!idle&&s.duel!=null&&s.n>1&&!hero;
   const idleTop=idle&&cover>.1;let el=idleTop?.86:tall?1.02:.88,az=idle&&!tall?.35+Math.sin(clock*.12)*.35:.05*Math.sin(clock*.21),ty=idleTop?-1.05:tall?-1.05:-.74,w=4.42,h=idleTop?3.95:4.22,k=2.2;
   if(phase==='intro'){const f=ease(t/1.5);el=1.25+(el-1.25)*f;az=1.3*(1-f);w=4.9;k=9}
-  if(phase==='run'){el+=.10*heat;const z=1-.10*heat;w*=z;h*=z}
-  {let m=0;for(const p of live)m=Math.max(m,p.air?Math.max(p.air.to,p.air.from,Math.hypot(p.x,p.y)):Math.hypot(p.x,p.y));const quake=!calm&&s.event?.type==='tilt';quakeView=damp(quakeView,quake?1:0,5,d);if(quake)k=4;const want=phase==='run'&&live.length?clamp(m*1.02+.18+.3*pull,quake?.95:.68,1):1;reach=I.snap?want:damp(reach,want,want>reach?5:1.3,d);w*=reach;h*=reach;ty-=(1-reach)*1.2}
-  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1),n=both?1:heat;el=el+(1.06-el)*f;ty=ty+(-1.55-.35*n-ty)*f;w=w+((3.5-.85*n+1.0*Math.min(1,pull*1.6)+.7*quakeView)-w)*f;h=w*.86;k=s.event?.type==='tilt'?4:2.6}
+  // 경기 중에는 판 전체를 한 자리에서 보여 준다. 사람 수나 위험에 따라 당겼다 풀었다 하지 않고, 결승에서 한 번만 다가간다
+  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1);el+=(1.04-el)*f;ty+=(-1.35-ty)*f;w+=((s.n>2?3.85:4.15)-w)*f;h+=(w*.96-h)*f;k=2.2}
   const lost=tumble.size&&!hero?Math.max(...[...tumble.values()].map(f=>f.at)):-9,decisive=!hero&&(phase==='finish'||I.hold);
   if(decisive&&clock-lost<1.5&&!calm){el=.34;ty=-5.0;w=2.9;h=3.4;k=6.5;az=.25}
   if(many){el=.30;ty=2.4;w=2.75;h=3.4;az=0;k=5}
@@ -284,7 +325,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   eye.shake=Math.max(0,eye.shake-d*.75);const q=calm||lite?0:eye.shake,sx=Math.sin(clock*61)*q*.5,sy=Math.cos(clock*53)*q*.5;
   cam.fov=eye.fov;cam.position.set(Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(sx*.4,eye.ty+sy*.4,0);cam.rotateZ(eye.roll);if(cover>.002||left)cam.setViewOffset(W,Hh,-left*W/2,(cover-head)*Hh/2,W,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();
   back.position.copy(cam.position);
-  flash=Math.max(0,flash-d*(1.2+flash*4));warp=damp(warp,open*.04,5,d);const u=post.mix.uniforms,c0=project(v1.set(0,-3,0));u.mid.value.set(c0.x/W,1-c0.y/Hh);u.warp.value=calm?0:warp;u.flash.value=calm?0:flash*.55;u.tint.value.copy(flashC);u.dark.value=.42+.16*heat*(duel?1:.5);u.glow.value=.16+.05*heat+.22*glow;
+  flash=Math.max(0,flash-d*(1.2+flash*4));warp=damp(warp,pit*.055,5,d);const u=post.mix.uniforms,c0=project(v1.set(0,-3,0));u.mid.value.set(c0.x/W,1-c0.y/Hh);u.warp.value=calm?0:warp;u.flash.value=calm?0:flash*.55;u.tint.value.copy(flashC);u.dark.value=.42+.16*heat*(duel?1:.5);u.glow.value=.16+.05*heat+.22*glow;
   hemi.intensity=.75-.15*(duel?heat:0);key.intensity=270-40*(duel?heat:0);
   if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6)prime(post,scene,cam,drawn-7)}
   const out=[];for(const a of spots){if(a.skip)continue;const o=project(a.c.g.position,{});out.push({p:a.p,x:o.x,y:o.y,r:a.c.size*o.k,lift:0})}
