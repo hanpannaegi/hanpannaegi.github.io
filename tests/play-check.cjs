@@ -16,7 +16,7 @@ for(const g of ['coin-swirl/','treadmill-run/']){console.log('== '+g);
  ok('경기 종료 → 대기',await p.evaluate(()=>phase==='idle'));
  await p.click('#start');await p.evaluate(()=>__run(()=>phase==='result'));const A=await p.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),link:result.link,t:result.t,photo:!!result.photo,scene:!!result.scene,clip:result.clip.length}));
  ok('결과 창 열림',await p.evaluate(()=>document.querySelector('#result').open),A.who+' '+A.t.toFixed(1)+'초');ok('당첨 사진·장면·되감기',A.photo&&A.scene&&A.clip>6,A.clip+'장');
- const q=await open(b,g,A.link.split('#')[1]);const txt=await q.evaluate(()=>[document.querySelector('#launchSum').textContent,document.querySelector('#start').textContent]);await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));const B=await q.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),t:result.t,title:document.querySelector('#prize').textContent}));
+ const q=await open(b,g,A.link.split('#')[1]);const txt=await q.evaluate(()=>[document.querySelector('#launchSum').textContent,document.querySelector('#start').textContent]);await q.click('#quickStart');await q.evaluate(()=>__run(()=>phase==='result'));const B=await q.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),t:result.t,title:document.querySelector('#prize').textContent}));
  ok('공유 링크로 같은 경기 재현',A.who===B.who&&A.list.join()===B.list.join(),txt.join(' / ')+' / '+B.title);ok('재현 페이지 오류 없음',!q.errs.length,q.errs[0]||'');
  const again=await q.evaluate(()=>{document.querySelector('#again,#replay,#restart')?.click();return [phase,[...document.querySelectorAll('#result button')].map(b=>b.id+':'+b.textContent.trim())]});console.log('   결과 버튼',JSON.stringify(again));
  await q.context().close();
