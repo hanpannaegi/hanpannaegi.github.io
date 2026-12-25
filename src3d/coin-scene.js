@@ -162,22 +162,35 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  const WHITE=new THREE.Color('#fff'),c1=new THREE.Color,c2=new THREE.Color,v1=new V,v2=new V,v3=new V,v4=new V,q1=new THREE.Quaternion,m1=new THREE.Matrix4;
  let cover=0,head=0,left=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
- function reset(state){race=state;seen=hits=0;hero=null;tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode=''}while(coins.length<state.n)makeCoin();
+ function reset(state){race=state;seen=hits=0;hero=null;tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode='';c.lastAt=undefined}while(coins.length<state.n)makeCoin();
   for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*COIN;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
   for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,n:3,x:0});gale.at=-9;warp=flash=pit=jolt=0;TH=0}
  // 물리 좌표를 화면 속 자리로. TH는 결승에서 두 동전이 좌우로 마주 보이도록 돌리는 각이다
  const spot={x:0,z:0,r:0,ox:1,oz:0},at=(x,y)=>{const r=Math.max(1e-4,Math.hypot(x,y)),k=rho(r);spot.ox=(x*tc-y*ts)/r;spot.oz=(x*ts+y*tc)/r;spot.x=spot.ox*k;spot.z=spot.oz*k*S;spot.r=r;return spot};
  const pinHue=(s,G)=>s.board!=='alt'||G<(s.charged??-1)?'#ff8ac8':'#8ff0ff';
  const tray=k=>{const a=k*2.399+.6,r=.42+.98*Math.sqrt((k%14)/14);return [Math.cos(a)*r,Math.sin(a)*r]};
+ // 실제로는 떨어져 있는데 그림이 커서 포개져 보이는 동전들을 살짝 벌려 놓는다. 판정에는 쓰지 않는다
+ const CX=[];
+ function spread(live,s,d){
+  let n=0;for(const p of live){const o=CX[n]||(CX[n]={}),q=at(p.x,p.y),k=rho(q.r);n++;o.p=p;o.x=o.x0=q.ox*k;o.z=o.z0=q.oz*k;o.a=coins[p.id].size;o.fix=!!p.grip;o.air=!!p.air}
+  for(let t=0;t<4;t++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=CX[i],b=CX[j];if(a.air||b.air||a.fix&&b.fix)continue;const x=b.x-a.x,z=b.z-a.z,l=Math.hypot(x,z),want=(a.a+b.a)*.94;if(l>=want||l<1e-3)continue;
+   // 구멍에 걸린 동전 곁을 지날 때는 바깥쪽으로 비켜 지나간다
+   if(a.fix||b.fix){const f=a.fix?a:b,o=a.fix?b:a,m=Math.hypot(o.x0,o.z0)||1,ux=o.x0/m,uz=o.z0/m,rx=o.x-f.x,rz=o.z-f.z,ra=rx*ux+rz*uz,ta=rx*uz-rz*ux,need=Math.sqrt(Math.max(0,want*want-ta*ta))-ra;if(need>0){o.x+=ux*need;o.z+=uz*need}continue}
+   const g=(want-l)*Math.min(1,l/(want*.4))*.3/l;a.x-=x*g;a.z-=z*g;b.x+=x*g;b.z+=z*g}
+  const lo=rho(rim(s))+.10,hi=rho(.97);
+  for(let i=0;i<n;i++){const o=CX[i],c=coins[o.p.id];let dx=0,dz=0;if(!o.fix&&!o.air){const l=Math.hypot(o.x,o.z)||1,m=Math.hypot(o.x0,o.z0),k=clamp(l,Math.min(m,lo),hi)/l;dx=o.x*k-o.x0;dz=o.z*k-o.z0}c.dx=damp(c.dx||0,dx,16,d);c.dz=damp(c.dz||0,dz,16,d)}
+ }
+ function nudge(c,q){const x=q.x+c.dx,z=q.z/S+c.dz,k=Math.hypot(x,z)||1;q.ox=x/k;q.oz=z/k;q.x=x;q.z=z*S;q.r=(k/R-C0)/(1-C0)}
  // 동전을 벽에 세워 굴린다. 어느 자리에서도 문양이 카메라 쪽으로 보이도록 눕는 방향을 고른다.
  function place(c,x,y,o){
-  const q=at(x,y),r=q.r,ix=-q.ox,iz=-q.oz,sl=slopeAt(r);
+  const q=at(x,y);if(c.dx||c.dz)nudge(c,q);const r=q.r,ix=-q.ox,iz=-q.oz,e=c.size/(R*(1-C0)),r0=Math.max(RIM0,r-e),r1=Math.min(1,r+e),sl=(heightAt(r1)-heightAt(r0))/((r1-r0)*R*(1-C0));
   // 꼬리는 판 위에 붙여 그리고, 구멍 둘레에서는 지워 겨루는 자리를 비워 둔다
   (c.way||={x:0,y:0,z:0,k:1}).x=q.x;c.way.y=heightAt(r)+.05;c.way.z=q.z;c.way.k=clamp((r-.33)/.12,0,1)*(o.lift>.3?0:1);
   const see=ix*Math.sin(eye.az)+iz*Math.cos(eye.az),h=see*.9-.55*(1-see*see);
   v3.set(ix*h,.8,iz*h).normalize();v2.set(iz,0,-ix);v1.crossVectors(v3,v2).normalize();
-  if(v1.x*ix*sl+v1.y+v1.z*iz*sl/S<0)v1.negate();
-  c.pos.set(q.x+v1.x*c.size,heightAt(r)+(o.lift||0)+v1.y*c.size,q.z+v1.z*c.size);
+  // 동전의 가운데를 늘 제자리 위에 두고 기운 만큼만 판에서 띄운다. 기우는 쪽이 바뀌어도 자리가 튀지 않는다
+  v4.set(ix*sl,1,iz*sl/S).normalize();const up=c.size*(Math.sqrt(v1.dot(v4)**2+.006)+.08);
+  c.pos.set(q.x+v4.x*up,heightAt(r)+(o.lift||0)+v4.y*up,q.z+v4.z*up);
   const cr=Math.cos(o.roll),sr=Math.sin(o.roll);v4.copy(v2).multiplyScalar(cr).addScaledVector(v1,sr);v1.crossVectors(v4,v3);
   m1.makeBasis(v4,v3,v1);c.g.quaternion.setFromRotationMatrix(m1);
   if(o.flip){q1.setFromAxisAngle(v2.set(iz,0,-ix).normalize(),o.flip);c.g.quaternion.premultiply(q1)}
@@ -201,9 +214,14 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  }
  // 구르기·매달리기·날기가 바뀌는 순간에는 앞 자세에서 부드럽게 이어 준다
  function settle(c,mode){
-  if(c.mode!==mode){if(c.mode&&c.g.visible){c.from=(c.from||new V).copy(c.last);c.turn=(c.turn||new THREE.Quaternion).copy(c.quat);c.since=clock}else c.since=-9;c.mode=mode}
-  const k=ease((clock-c.since)/.24);if(k<1){c.pos.lerpVectors(c.from,c.pos,k);q1.copy(c.g.quaternion);c.g.quaternion.copy(c.turn).slerp(q1,k)}
-  (c.last||=new V).copy(c.pos);(c.quat||=new THREE.Quaternion).copy(c.g.quaternion);c.g.position.copy(c.pos);c.g.visible=true;
+  if(c.mode!==mode){
+   if(c.mode&&c.g.visible){c.from=(c.from||new V).copy(c.last);c.turn=(c.turn||new THREE.Quaternion).copy(c.quat);c.push=(c.push||new V).copy(c.vel||c.pos.clone().set(0,0,0));c.since=c.lastAt??clock}else c.since=-9;
+   c.mode=mode
+  }
+  // 움직이던 빠르기를 이어받아, 자세가 바뀌는 순간에 멈칫하지 않는다
+  const age=clock-c.since,k=ease(age/.24);if(k<1){c.from.addScaledVector(c.push,clock-(c.lastAt??clock));c.push.multiplyScalar(Math.exp(-4.4*(clock-(c.lastAt??clock))));c.pos.lerpVectors(c.from,c.pos,k);q1.copy(c.g.quaternion);c.g.quaternion.copy(c.turn).slerp(q1,k)}
+  const gap=clock-(c.lastAt??clock);c.vel||=new V;if(gap>.001&&gap<.12)c.vel.subVectors(c.pos,c.last).divideScalar(gap);else if(gap>=.12)c.vel.set(0,0,0);
+  (c.last||=new V).copy(c.pos);c.lastAt=clock;(c.quat||=new THREE.Quaternion).copy(c.g.quaternion);c.g.position.copy(c.pos);c.g.visible=true;
   const up=sunk(c,lipAt);if(up>0){c.pos.y+=up;c.g.position.y+=up}
  }
  function tail(c,on,d){
@@ -215,6 +233,8 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   c.tail.geometry.attributes.position.needsUpdate=c.tail.geometry.attributes.color.needsUpdate=true
  }
  const project=(v,o={})=>{v4.copy(v).applyMatrix4(rig.matrixWorld);const z=v2.copy(v4).applyMatrix4(cam.matrixWorldInverse).z;v4.project(cam);o.x=(v4.x*.5+.5)*W;o.y=(-v4.y*.5+.5)*Hh;o.k=Hh/(2*Math.tan(cam.fov*Math.PI/360)*-z);return o};
+ // 위쪽 당첨 카드 아래로 내려오려면 얼마나 낮춰야 하는지
+ const below=(v,r,top)=>{const o=project(v);return Math.max(0,(top||0)-(o.y-r*o.k))/o.k};
  // in: {state,phase,t,time,winner,quick}. time은 장면 시간(초), t는 단계가 시작된 뒤 흐른 시간
  function draw(I){
   const {state:s,phase,t}=I;if(s!==race)reset(s);
@@ -270,6 +290,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   // 결승에서 매달린 동전은 왼쪽과 오른쪽에 놓이게 판을 천천히 돌려 본다
   if(idle)TH=spin;else if(s.duel!=null&&phase==='run'){const h=live.filter(p=>p.grip);if(h.length){let e=-Math.atan2(h[0].y,h[0].x)-TH;e-=Math.PI*Math.round(e/Math.PI);TH+=e*(I.snap?1:1-Math.exp(-3.4*d))}}
   tc=Math.cos(TH);ts=Math.sin(TH);
+  if(!idle&&phase!=='intro')spread(live,s,d);else for(const c of coins)c.dx=c.dz=0;
   for(const p of live){
    const c=coins[p.id];c.seen=true;const x=p.x,y=p.y;
    const o={roll:idle?-spin*13+p.slot:p.roll*.62,lean:.85};
@@ -292,7 +313,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   }
   // 여러 명 당첨: 당첨 동전을 나란히 띄운다
   const many=phase==='finish'&&t>=I.cut&&I.winner==null&&I.winners?.length>1?I.winners:null;
-  if(many){const per=Math.min(many.length,aspect<.8?3:5),sz=Math.min(.95,2.3/per);many.forEach((id,i)=>{const c=coins[id];c.seen=true;const q=c.show??={at:clock,x:c.g.position.x,y:c.g.position.y,z:c.g.position.z},row=Math.floor(i/per),m=Math.min(per,many.length-row*per),e=calm?1:outBack(clamp((clock-q.at-.08*i)/.7,0,1)),X=(i%per-(m-1)/2)*sz*2.25,Y=3.9-row*sz*2.25;c.g.visible=true;tail(c,false,d);c.g.position.set(q.x+(X-q.x)*e,q.y+(Y-q.y)*e+Math.sin(clock*2+i)*.05,q.z+(.4-q.z)*e);c.g.scale.setScalar(c.size+(sz-c.size)*Math.min(1,e));m1.lookAt(v1.setFromMatrixPosition(cam.matrixWorld),v2.copy(c.g.position),v4.set(0,1,0));q1.setFromRotationMatrix(m1);q1.multiply(new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),Math.PI/2)).multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1),calm?0:(1-e)*9+Math.sin(clock*1.4+i)*.2));c.g.quaternion.copy(q1)})}else for(const c of coins)c.show=null;
+  if(many){const per=Math.min(many.length,aspect<.8?3:5),sz=Math.min(.95,2.3/per),drop=below(v1.set(0,3.9,.4),sz,I.top);many.forEach((id,i)=>{const c=coins[id];c.seen=true;const q=c.show??={at:clock,x:c.g.position.x,y:c.g.position.y,z:c.g.position.z},row=Math.floor(i/per),m=Math.min(per,many.length-row*per),e=calm?1:outBack(clamp((clock-q.at-.08*i)/.7,0,1)),X=(i%per-(m-1)/2)*sz*2.25,Y=3.9-drop-row*sz*2.25;c.g.visible=true;tail(c,false,d);c.g.position.set(q.x+(X-q.x)*e,q.y+(Y-q.y)*e+Math.sin(clock*2+i)*.05,q.z+(.4-q.z)*e);c.g.scale.setScalar(c.size+(sz-c.size)*Math.min(1,e));m1.lookAt(v1.setFromMatrixPosition(cam.matrixWorld),v2.copy(c.g.position),v4.set(0,1,0));q1.setFromRotationMatrix(m1);q1.multiply(new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),Math.PI/2)).multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1),calm?0:(1-e)*9+Math.sin(clock*1.4+i)*.2));c.g.quaternion.copy(q1)})}else for(const c of coins)c.show=null;
   for(const c of coins)if(!c.seen&&c.id!==hero?.id){c.g.visible=c.tail.visible=false}
   glowMat.uniforms.n.value=Math.min(lights,LN);glowMat.uniforms.hole.value.copy(c2).multiplyScalar(.012+.045*heat+.02*open);glowMat.uniforms.hr.value=rho(rim(s));
   {let on=null;for(const [id,f] of tumble)if(clock-f.at<1.6)on=[id,f];if(on&&!hero&&!calm){const c=coins[on[0]];fallLight.position.copy(c.g.position);fallLight.position.y+=.3;fallLight.color.copy(c.color);fallLight.intensity=10*Math.min(1,(1.6-clock+on[1].at)*1.6)}else fallLight.intensity=0}
@@ -300,7 +321,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const show=phase==='finish'?t-I.cut:-1;
   if(show>=0&&I.winner!=null&&coins[I.winner]){
    const c=coins[I.winner];if(!hero){hero={id:I.winner,from:c.g.position.clone(),q:c.g.quaternion.clone(),low:c.g.position.y<-5};flash=.42;flashC.copy(c.color).lerp(WHITE,.4);eye.shake=.3;const y=hero.low?FLOOR:-1.5;sparks.burst(0,y,0,120,11,c1.copy(c.color).lerp(WHITE,.55),.18,1.6,8,1);sparks.burst(0,y,0,60,8,c.color,.22,1.5,7,1);for(let i=0;i<3;i++)wave(0,hero.low?FLOOR+.1:-.5+i*.3,0,.4,6,.9+i*.2,'#'+c.color.getHexString())}
-   const f=calm?1:clamp(show/.85,0,1),e=calm?1:outBack(f);v3.set(0,hero.low?-4.9:3.35,hero.low?2.6:.4);c.g.position.lerpVectors(hero.from,v3,e);c.g.position.y+=Math.sin(Math.min(1,f)*Math.PI)*1.1+Math.sin(clock*2.2)*.06;
+   const f=calm?1:clamp(show/.85,0,1),e=calm?1:outBack(f);v3.set(0,hero.low?-4.9:3.35,hero.low?2.6:.4);v3.y-=hero.drop=damp(hero.drop??=below(v3,1.55,I.top),below(v3,1.55,I.top),6,d);c.g.position.lerpVectors(hero.from,v3,e);c.g.position.y+=Math.sin(Math.min(1,f)*Math.PI)*1.1+Math.sin(clock*2.2)*.06;
    c.g.scale.setScalar(c.size+(1.55-c.size)*ease(f*1.1));c.g.visible=true;tail(c,false,d);
    m1.lookAt(v1.setFromMatrixPosition(cam.matrixWorld),v2.copy(c.g.position),v4.set(0,1,0));q1.setFromRotationMatrix(m1);const face=q1.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V(1,0,0),Math.PI/2)),turn=(1-ease(show/1.15))*TAU*3+Math.sin(clock*1.5)*.22*ease(show-1);face.multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,0,1),calm?0:turn));c.g.quaternion.copy(face);
    if(!calm&&!lite&&show<2.4)for(let i=0;i<3;i++)sparks.add((Math.random()-.5)*9,(hero.low?0:7)+Math.random()*2,(Math.random()-.5)*5,0,-1-Math.random()*2,0,c1.copy(c.color).lerp(WHITE,Math.random()*.9),.13+Math.random()*.1,1.8,2.2,.5)

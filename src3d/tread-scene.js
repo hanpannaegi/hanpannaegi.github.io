@@ -211,6 +211,9 @@ export function createTreadScene(canvas){
      if(near>.55&&!calm&&!I.lite&&Math.random()<.10)sparks.add(x+(Math.random()-.5)*.5,1.25*H,z,(Math.random()-.5)*2,2.2,.6,c1.set('#bfe9ff'),.10,.5,9,.5)
     }
    }
+   // 자세가 바뀌는 순간(매달리기·기어오르기)에 자리가 튀지 않도록, 직전 자리와의 차이를 짧게 풀어 준다
+   {const r=c.root.position,key=idle||intro||fin||p.position||c.fall?'':p.grip?'grip'+p.grip.at:p.climb?'climb'+p.climb.at:'run';if(key&&c.key&&key!==c.key&&c.seat){(c.gap??=new V).copy(c.seat).sub(r);c.gapAt=clock}else if(!key)c.gapAt=-9;c.key=key;
+    const k=1-ease((clock-(c.gapAt??-9))/.24);if(key&&k>0)r.addScaledVector(c.gap,k);(c.seat??=new V).copy(r)}
    setMood(c,mood,d||.5,lx*Math.cos(c.yaw),ly,clock);
    if(c.root.visible&&!p.position)spots.push({p,c,tagY,warn:!!p.grip||warn&&false,hang:!!p.grip})
   }
