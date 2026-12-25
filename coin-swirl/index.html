@@ -293,7 +293,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <dialog id="preview" aria-label="결과 이미지"><div class="row"><h2>결과 이미지</h2><button type="button" id="closepreview" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>저장되지 않으면 이미지를 길게 누르거나 우클릭하세요.</p><img id="picture" alt="게임 결과" style="display:block;width:100%"></dialog>
 <dialog id="abort" aria-label="경기를 중단할까요?"><div class="row"><h2>경기를 중단할까요?</h2><button type="button" id="closeabort" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>현재 경기 결과는 저장되지 않습니다.</p><div class="tools"><button id="back">계속하기</button><button id="leave">중단하기</button></div></dialog>
 <dialog id="result" aria-label="게임 결과"><div class="row"><h2>게임 결과</h2><button type="button" id="highlight" hidden>결정적 순간 ↻</button><button type="button" id="closeresult" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="hero"><canvas id="photo" width="312" height="312" hidden aria-hidden="true"></canvas><b id="prize"></b><div id="winner"></div><em id="feat"></em><small id="duration"></small></div><div id="order"></div><div class="actions"><button type="button" id="again" class="primary" aria-label="다시 하기" title="다시 하기"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>다시 하기</button><button type="button" id="kakao" class="k" aria-label="카카오톡 공유" title="카카오톡 공유"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M5 18C-3 13 1 3 12 3C26 3 26 19 12 19H10L5 22Z"/></svg>카카오톡 공유</button><button type="button" id="copy" class="secondary" aria-label="결과 복사" title="결과 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M8 8H20V21H8ZM4 16V3H15"/></svg>결과 복사</button><button type="button" id="save" class="secondary" aria-label="이미지 저장" title="이미지 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg>이미지 저장</button><button type="button" id="remap"></button><small id="status" role="status"></small></div><nav class="cross" id="cross" aria-label="같은 멤버로 다른 게임"></nav><a class="caffeine" id="resultSupport" href="https://link2.my/@arenaroyale" target="_blank" rel="noopener noreferrer" title="후원 페이지(외부)로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg><span>재밌었다면 개발자 카페인 충전해주기</span><small aria-hidden="true">↗</small></a></dialog>
-<script src="coin3d.js?v=1224d"></script>
+<script src="coin3d.js?v=1225a"></script>
 <script>
 'use strict';
 const COIN=true, MAX_PLAYERS=20, TITLE='코인 소용돌이', GAME='coin', ACCENT='#ffbf51', EN='COIN SWIRL', SITE_URL='https://hanpannaegi.github.io/coin-swirl/';
@@ -484,7 +484,7 @@ function sheetHeight(){if(!$('app').classList.contains('expanded')||!narrow.matc
 function paint(d=0,snap=false){
  if(!W||!H||!state)return;
  const t=phase==='finish'?elapsed-entered:elapsed,holding=phase==='run'&&firstFinishAt!==null,cut=result?.cut??0;
- const input={state,phase,t,time:viewClock,game:state.t+(phase==='finish'?t:holding?elapsed-firstFinishAt:0),winner:phase==='finish'&&result&&result.winners.length===1?result.winners[0].id:null,winners:phase==='finish'&&result?result.winners.map(p=>p.id):[],cut,lite:lite(),calm:flat.matches,hold:holding,focus:focusId,snap,font:FONT,turn:introTime()-.95,who:result&&result.winners.length===1?compactName(result.who,8):'',inset:sheetHeight(),left:panelWidth(),board:board.value,mode};
+ const input={state,phase,t,time:viewClock,game:state.t+(phase==='finish'?t:holding?elapsed-firstFinishAt:0),winner:phase==='finish'&&result&&result.winners.length===1?result.winners[0].id:null,winners:phase==='finish'&&result?result.winners.map(p=>p.id):[],cut,lite:lite(),calm:flat.matches,hold:holding,focus:focusId,snap,font:FONT,turn:introTime()-.95,who:result&&result.winners.length===1?compactName(result.who,8):'',inset:sheetHeight(),left:panelWidth(),board:board.value,mode,top:W>H*1.5&&result?.winners.length===1?0:Math.max(97,result?.winners.length>1?H*.13:0)+clamp(W*.105,36,60)+42};
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
  let r;
  if(view){r=view.draw(input);spots=r.spots;heat=r.heat;hero=r.hero;if(r.center)center=r.center;lineY=r.lineY||0;aside=!!r.wide}
@@ -495,7 +495,7 @@ function paint(d=0,snap=false){
  if(phase==='intro'){const n=3-Math.floor(t*3/introTime());if(n>0){const f=(t*3/introTime())%1;g.save();g.translate(center[0]||W/2,(center[1]||H/2)-(COIN?0:6));const k=1.35-.35*Math.min(1,f*4);g.scale(k,k);g.globalAlpha=1-Math.max(0,f-.7)/.3;g.shadowColor='#000';g.shadowBlur=18;caption(String(n),0,0,54,'#fff',99,'900');g.restore()}}
  if(showing&&result){
   const k=clamp((t-cut-.42)/.22,0,1);
-  if(k>0){const one=result.winners.length===1,size=clamp(W*.105,36,60);g.font='900 '+size+'px '+FONT;const wide=Math.min(W*.92,Math.max(g.measureText(shorten(result.who,one?20:26)).width+60,170)),side=one&&hero&&W>H*(COIN?1.5:1.1),x=side?Math.min(W-wide/2-16,hero.x+hero.r+wide/2+40):W/2,low=one&&hero?hero.y+hero.r+54:0,y=side?Math.min(H-110,hero.y-14):one&&hero?low<=H-size-34||hero.y-hero.r-size<H*.3?Math.min(H-size-46,low):hero.y-hero.r-size-44:H*(COIN?.62:.5);g.save();g.translate(x,y);g.globalAlpha=k;const z=1+.5*(1-k)**2;g.scale(z,z);
+  if(k>0){const one=result.winners.length===1,size=clamp(W*.105,36,60);g.font='900 '+size+'px '+FONT;const wide=Math.min(W*.92,Math.max(g.measureText(shorten(result.who,one?20:26)).width+60,170)),side=one&&hero&&W>H*(COIN?1.5:1.1),x=side?Math.min(W-wide/2-16,hero.x+hero.r+wide/2+40):W/2,low=one&&hero?hero.y+hero.r+54:0,y=side?Math.min(H-110,hero.y-14):COIN?Math.max(97,one&&hero?hero.y-hero.r-size-43:H*.13):one&&hero?low<=H-size-34||hero.y-hero.r-size<H*.3?Math.min(H-size-46,low):hero.y-hero.r-size-44:H*.5;g.save();g.translate(x,y);g.globalAlpha=k;const z=1+.5*(1-k)**2;g.scale(z,z);
    g.font='900 '+size+'px '+FONT;const who=shorten(result.who,one?20:26),w=wide;box(-w/2,-31,w,size+58,26,'#060c1ce6');g.strokeStyle=ACCENT;g.lineWidth=2;g.stroke();
    caption(result.winners.length>1?result.winners.length+'명 당첨':'당첨',0,-9,16,ACCENT);caption(who,0,size*.5+12,size,'#fff',w-36,'900');g.restore()}
  }
@@ -649,7 +649,7 @@ function chosen(){return mode==='first'?[1]:mode==='last'?[names.length]:ranks}
 // Replay the same random draws. Only the presentation clock changes.
 // ---------- 결과 문구 ----------
 // 첫 사람에서 끝나는 경기는 나머지의 순위를 매기지 않고 그 순간 남아 있던 모습 그대로 적는다
-const when=p=>p.rest?p.rest.hearts?'하트 '+p.rest.hearts+'개':'':p.survivor?'생존':p.shown.toFixed(1)+'초';
+const when=(p,a)=>p.rest?p.rest.hearts?'하트 '+p.rest.hearts+'개':'':!COIN&&a.mode==='first'&&!p.survivor?'하트 0개 · '+p.shown.toFixed(1)+'초':p.survivor?'생존':p.shown.toFixed(1)+'초';
 function describe(p,total){return p.rest?'생존':p.position===total&&!p.survivor?(COIN?'마지막 낙하':'마지막 탈락'):orderText(p.position,total)}
 function compactName(s,n){
  if([...s].length<=n)return s;
@@ -739,7 +739,7 @@ function updateButtons(){
  $('stage').classList.toggle('resume',paused&&manualPause&&!settingsPause);
  const label=paused?'계속하기':'일시정지';$('pause').setAttribute('aria-label',label);$('pause').title=label;
 }
-const introTime=()=>flat.matches?.5:COIN?1.9:2.3,CUT=()=>flat.matches?.15:COIN?.95:1.35,SHOW=()=>flat.matches?.9:2.35,HOLD=()=>flat.matches?.3:COIN?1.2:1.5;
+const introTime=()=>flat.matches?.5:COIN?1.9:2.3,CUT=()=>flat.matches?.15:COIN?.95:1.35,SHOW=()=>flat.matches?COIN?.9:2.2:COIN?2.35:4,HOLD=()=>flat.matches?.3:COIN?1.2:1.5;
 const shownTime=()=>Math.max(0,elapsed-introTime());
 function start(){
  if(phase!=='idle'||!ok)return;
@@ -880,7 +880,7 @@ function frame(ms){
     acc+=delta*(flat.matches?1:pace(state));const from=state.cues.length;
     while(acc>=dt&&!state.done){const n=state.out.length;advance(state);acc-=dt;for(let i=n;i<state.out.length;i++)state.out[i].shown=shownTime();if(state.draw==='first'&&state.out.length)break}
     if(state.duel!=null&&duelShown===null)duelShown=shownTime();
-    if(state.draw==='first'&&state.out.length&&!state.done){firstFinishAt=elapsed;firstShown=shownTime();for(const p of state.live)p.rest={hearts:p.hearts||0,saves:p.saves}}
+    if(state.draw==='first'&&state.out.length){for(const p of [...state.live,...state.out])if(p.survivor||!p.position)p.rest={hearts:p.hearts||0,saves:p.saves};if(!state.done){firstFinishAt=elapsed;firstShown=shownTime()}}
     react(from);ambience(delta);hud();
     if(state.out.length>locked.length||from!==state.cues.length)updatePicks();
     if(!state.live.some(p=>p.id===focusId))focusId=-1;
@@ -917,7 +917,7 @@ function showResult(){
  put('duration',[a.winners.length===1?a.desc:a.winners.length+'명 당첨',a.t.toFixed(1)+'초 경기',a.skipped?'남은 장면 생략':'',tally(a)].filter(Boolean).join(' · '));
  const rows=a.list.map(p=>{
   const row=el('div');row.className='line'+(a.winners.includes(p)?' win':'');const label=el('div');label.append(el('b',mark(p.id)+p.name));const extra=rowNote(p,a);if(extra)label.append(el('small',' · '+extra));
-  row.append(el('strong',describe(p,total)),label,el('em',when(p)));return row
+  row.append(el('strong',describe(p,total)),label,el('em',when(p,a)));return row
  });
  $('order').replaceChildren(...rows);put('status','');put('feat',feature(a));
  const other=a.board==='random'?'':board.querySelector('option[value="'+(a.board==='base'?'alt':'base')+'"]').textContent;
@@ -935,7 +935,7 @@ function replayLink(a){
  const u=new URL(SHARE_URL);u.hash=new URLSearchParams({g:a.seed.map(x=>x.toString(36)).join('.')+'.'+RULE,n:a.names.join(','),m:a.picked,b:a.board,...(a.picked==='rank'?{r:a.ranks.join(',')}:{})});return u.href
 }
 function copyResult(a){
- return ['[한판내기] '+TITLE,a.desc+' 당첨: '+a.who,a.autoTail?'생존: '+a.list.filter(p=>p.rest).map(p=>p.name).join(', '):'순위: '+a.list.map(p=>p.name).join(' → '),'','이 경기 그대로 다시 보기: '+a.link].join('\n')
+ return ['[한판내기] '+TITLE,a.desc+' 당첨: '+a.who,a.list.some(p=>p.rest)?'생존: '+a.list.filter(p=>p.rest).map(p=>p.name).join(', '):'순위: '+a.list.map(p=>p.name).join(' → '),'','이 경기 그대로 다시 보기: '+a.link].join('\n')
 }
 function imageResult(a){
  const n=a.list.length,rows=Math.min(n,10),c=el('canvas');c.width=1080;const T=a.scene?590:0;c.height=T+1050+rows*64;
@@ -946,7 +946,7 @@ function imageResult(a){
  put('한판내기',60,92,38,'#fff','left',400,'900');put(TITLE,1020,92,32,ACCENT,'right',500);
  put(a.desc+' 당첨',540,T+800,36,ACCENT,'center');put(shorten(a.who,22),540,T+900,92,'#fff','center',960,'900');put(feature(a),540,T+956,32,'#c3d0ea','center');
  const off=Math.max(0,Math.min(n-rows,a.list.findIndex(v=>a.winners.includes(v))-rows+1));
- a.list.slice(off,off+rows).forEach((v,i)=>{const y=T+1036+i*64,w=a.winners.includes(v);p.fillStyle=w?ACCENT+'2b':'#ffffff0b';p.beginPath();p.roundRect(60,y-42,960,56,14);p.fill();put(describe(v,n),84,y,27,w?ACCENT:'#9fb0cf','left',220);put(v.name,320,y,30,w?ACCENT:'#eef3ff','left',470);put(when(v),996,y,26,w?ACCENT:'#9fb0cf','right',180)});
+ a.list.slice(off,off+rows).forEach((v,i)=>{const y=T+1036+i*64,w=a.winners.includes(v);p.fillStyle=w?ACCENT+'2b':'#ffffff0b';p.beginPath();p.roundRect(60,y-42,960,56,14);p.fill();put(describe(v,n),84,y,27,w?ACCENT:'#9fb0cf','left',220);put(v.name,320,y,30,w?ACCENT:'#eef3ff','left',470);put(when(v,a),996,y,26,w?ACCENT:'#9fb0cf','right',180)});
  put(SITE_URL.replace('https://',''),540,c.height-34,26,'#7f90b2','center');
  c.toBlob(blob=>{
   if(!blob){$('status').textContent='이미지를 만들 수 없습니다.';return}if(a!==result||!$('result').open)return;
