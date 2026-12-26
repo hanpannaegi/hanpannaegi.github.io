@@ -8,8 +8,6 @@ const BODY=.86;
 // 달리는 자리(y 0~1)를 벨트 위 깊이로. 맨 앞은 속도계와 이름표가 겹치지 않게 조금 띄운다
 const LP=.88,zAt=y=>LZ*((y-1)*LP-(1-LP)*Math.max(0,(.12-y)/.12)**2);
 const L=10,TAU=Math.PI*2,CUPY=-2.95,clamp=(v,a,b)=>v<a?a:v>b?b:v,V=THREE.Vector3,RR=.34;
-// 속도계 전광판에 뜨는 사건 이름
-const SIGN={log:['통나무','#ffcf9a'],peel:['바나나','#ffe45c'],rush:['급가속','#ff8a4a'],reverse:['역회전','#7ad4ff'],shake:['셰이크','#ff9ecb']};
 const std=o=>new THREE.MeshStandardMaterial(o);
 export const kmh=s=>4+Math.abs(s.belt)*13;
 export function createTreadScene(canvas){
@@ -100,17 +98,17 @@ export function createTreadScene(canvas){
  const stars=Array.from({length:5},()=>{const g=new THREE.Group();for(let i=0;i<4;i++)g.add(new THREE.Mesh(starGeo,starMat));g.visible=false;scene.add(g);return{g,id:-1,at:-9}});
  // ---- 상태
  const cast=[],eye={az:0,el:.62,dist:18,tx:0,ty:-1,tz:-1.5,shake:0,fov:32};
- let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',board=null,close=0,drawn=0,spare;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
+ let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',close=0,drawn=0,spare;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
  function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?17:14;if(z!==LZ){LZ=z;if(rig){build(W/L)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.75}
  function reset(s){
-  const same=race&&race.n===s.n;race=s;seen=hits=0;flash=0;board=null;sparks.clear();puffs.clear();for(const f of flying)drop(f.g);flying.length=0;for(const q of stars)q.g.visible=false;for(const d of D)d.l=0;for(const g of props.values())drop(g);props.clear();for(const r of rings){r.t=9;r.m.visible=false}
+  const same=race&&race.n===s.n;race=s;seen=hits=0;flash=0;sparks.clear();puffs.clear();for(const f of flying)drop(f.g);flying.length=0;for(const q of stars)q.g.visible=false;for(const d of D)d.l=0;for(const g of props.values())drop(g);props.clear();for(const r of rings){r.t=9;r.m.visible=false}
   if(!rig||Math.abs(W-s.width*L)>.01)build(s.width);
   while(cast.length<s.n){const c=makeCharacter(cast.length%16);scene.add(c.root);cast.push(c)}
   cast.forEach((c,i)=>{c.yaw=0;c.fall=null;c.wet=0;c.foam.visible=false;c.look=0;c.home=c.root.visible&&i<s.n&&Math.abs(c.root.position.y)<1.2&&c.root.position.z<.2?c.root.position.clone():null;c.slip='';c.in=0;c.sq=0;c.sqv=0;c.airY=0;c.root.visible=i<s.n;c.root.scale.setScalar(s.r*L/.46*BODY)})
  }
  function screenText(s,I){
-  const e=s.event?.type,sign=board&&clock<board.until&&I.phase==='run'?board:null,who=I.phase==='finish'&&I.t>=I.cut&&I.who,idle=I.phase==='idle'||I.phase==='intro',v=kmh(s),k=who||(idle?'0.0':v.toFixed(1)),top=s.final!=null||s.duel!=null&&s.n>2,key=k+(sign?sign.word:'')+top+idle;if(key===shown)return;shown=key;
-  const g=consoleCtx,w=512,h=192;g.textBaseline='middle';if(sign){g.fillStyle=sign.tone;g.fillRect(0,0,w,h);g.fillStyle='#0b1018';g.textAlign='center';g.font='900 150px '+I.font;g.fillText(sign.word,w/2,h/2+10,w-30);consoleTex.needsUpdate=true;return}g.fillStyle='#071018';g.fillRect(0,0,w,h);const hot=clamp((v-7)/9,0,1),col=idle?'#5df0d4':e==='reverse'?'#7ad4ff':hot>.66?'#ff6a3c':hot>.33?'#ffc14a':'#5df0d4';g.fillStyle=col;
+  const e=s.event?.type,who=I.phase==='finish'&&I.t>=I.cut&&I.who,idle=I.phase==='idle'||I.phase==='intro',v=kmh(s),k=who||(idle?'0.0':v.toFixed(1)),top=s.final!=null||s.duel!=null&&s.n>2,key=k+top+idle;if(key===shown)return;shown=key;
+  const g=consoleCtx,w=512,h=192;g.textBaseline='middle';g.fillStyle='#071018';g.fillRect(0,0,w,h);const hot=clamp((v-7)/9,0,1),col=idle?'#5df0d4':e==='reverse'?'#7ad4ff':hot>.66?'#ff6a3c':hot>.33?'#ffc14a':'#5df0d4';g.fillStyle=col;
   if(who&&aspect<.85){}else if(who){g.textAlign='center';g.fillStyle='#ffd27a';g.font='900 100px '+I.font;g.fillText(k,w/2,h/2+6,w-36)}
   else{
    g.textAlign='right';g.font='900 128px '+I.font;g.fillText(k,330,h/2+8);g.textAlign='left';g.font='800 40px '+I.font;g.globalAlpha=.85;g.fillText('km/h',348,132);g.globalAlpha=1;
@@ -150,8 +148,7 @@ export function createTreadScene(canvas){
    if(c.kind==='slip'){const r=o.root.position;sparks.burst(r.x,.1,.25,9,2.6,c1.set('#ffd0a0'),.10,.4,9,.4)}
    if(c.kind==='trip'){o.sqv=c.by==='log'?9:4;o.slip=c.by;if(!calm){const q=stars.sort((a,b)=>a.at-b.at)[0];q.id=p.id;q.at=clock;if(c.by==='peel')kick(o.root.position.x,o.root.position.z)}const r=o.root.position;sparks.burst(r.x,.6,r.z,16,3.6,c1.set(c.by==='peel'?'#ffe14d':'#ffd0a0'),.14,.5,8,.8)}
    if(c.kind==='dash'){const r=o.root.position;sparks.burst(r.x,.6,r.z,30,4.6,c1.set('#ff9ecb'),.15,.7,5,.8);ring(r.x,.03,r.z,1.6,.45,'#ff9ecb')}
-   if(c.kind==='event'){board={word:SIGN[c.type][0],tone:SIGN[c.type][1],until:clock+1.4};flash=.05;flashC.set({log:'#ffcf9a',peel:'#ffe97a',rush:'#ff8a4a',reverse:'#7ad4ff',shake:'#ff9ecb'}[c.type])}
-   if(c.kind==='final'){flash=.12;flashC.set('#ffb48a')}
+   if(c.kind==='event'){flash=.05;flashC.set({log:'#ffcf9a',peel:'#ffe97a',rush:'#ff8a4a',reverse:'#7ad4ff',shake:'#ff9ecb'}[c.type])}
   }
   if(!idle)for(const h of s.hits)if(h.t>hits){hits=h.t;const x=h.x*L,z=zAt(h.y);
    if(h.kind==='bump'){for(const id of [h.a,h.b]){const o=cast[id];if(o)o.sqv=3.4}if(!calm)sparks.burst(x,.8,z,8+h.power*18|0,2.4,c1.set('#fff3cf'),.12,.35,6,.6)}
@@ -162,7 +159,7 @@ export function createTreadScene(canvas){
   if(idle)travel+=d*.30;else if(intro)travel+=d*.35*clamp((t-.9)/1.2,0,1);else if(!fin)travel=s.travel+(travel>s.travel+.9||travel<s.travel-.9?0:0);
   const go=idle||intro?travel:s.travel;rubber.offset.y=(go*LZ*LP/4)%1;belt.material.emissiveIntensity=.30+.22*(fast(s)||key2?1:0);screenText(s,I);
   c2.set(s.event?.type==='reverse'?'#3a9dff':fast(s)||key2?'#ff7a3a':'#2fd9bf').multiplyScalar(.62+.35*Math.sin(clock*(3+s.belt*9))*(fast(s)||key2?1:.12));for(const m of railLed)m.color.lerp(c2,1-Math.exp(-9*d));
-  scr.material.color.setScalar(board&&clock<board.until&&phase==='run'?.92:1.25);
+  scr.material.color.setScalar(1.25);
   edgeLed.material.color.set('#ff5a1e').multiplyScalar(.62+1.0*heat+(heat>.5?.3*Math.sin(clock*14):0));warm.intensity=3.2*heat;
   rimRing.material.color.set('#8fdfff').lerp(c1.set('#ff8a4a'),heat*.9).multiplyScalar(.55+.6*heat+.4*glow);
   {const f=flowMat.uniforms,e=!calm&&!idle&&!intro&&!fin?s.event?.type:'';f.T.value=clock;f.rush.value=damp(f.rush.value,e==='rush'||fast(s)&&!idle&&!intro&&!fin&&!calm?1:0,7,d);f.back.value=damp(f.back.value,e==='reverse'?1:0,9,d);flow.visible=f.rush.value+f.back.value>.02}

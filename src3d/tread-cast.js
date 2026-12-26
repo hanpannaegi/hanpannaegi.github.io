@@ -77,7 +77,7 @@ const spiral=()=>canvasTex(128,128,(g,w)=>{g.fillStyle='#fff';g.beginPath();g.ar
 // 표정: [눈 크기, 눈동자, 눈썹 높이, 눈썹 기울기, 입, 입 크기]
 export const MOOD={calm:[1.06,1.05,.03,-.05,0,1.1],brave:[1,1.05,0,.32,0,1.05],worry:[1.12,.85,.06,-.38,1,1.15],panic:[1.24,.60,.10,-.46,2,1.35],scream:[1.40,.42,.14,-.52,3,1.55],joy:[1.08,1.1,.08,-.12,4,1.45],dizzy:[1.2,0,.06,-.3,5,1.25]};
 let kit=null;
-function parts(){
+export function parts(){
  if(kit)return kit;LEAF=leafGeo();green=std({color:'#46b83d',roughness:.5,side:THREE.DoubleSide});brown=std({color:'#6d4420',roughness:.8});
  const mt=mouths(),mm=new THREE.MeshBasicMaterial({map:mt,transparent:true,depthWrite:false}),MG=[];for(let i=0;i<6;i++){const g=new THREE.PlaneGeometry(.30,.30),u=g.attributes.uv;for(let k=0;k<4;k++)u.setXY(k,(i%3+u.getX(k))/3,1-(Math.floor(i/3)+1-u.getY(k))/2);MG.push(g)}
  const eye=new THREE.SphereGeometry(.118,20,14);eye.scale(1,1.12,.42);const pupil=new THREE.SphereGeometry(.066,14,10);pupil.scale(1,1.1,.4);const glint=new THREE.SphereGeometry(.021,8,6);

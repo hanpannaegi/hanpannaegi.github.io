@@ -42,11 +42,33 @@ function sample(ac,name){
   case'pop':mode(0,300,.5,.12,800,.001,.02);air(0,.03,800,6000,.2);break;
   case'horn':for(const f of [220,277.2,329.6])mode(0,f,.24,.5,f,.02),mode(.0,f*2,.1,.45,f*2,.02);break;
   case'dash':air(0,1.1,200,2600,.42,.5,2);mode(0,70,.4,1.1,190,.2,.5);body(.02,70,.5,.4);break;
+  // 핀볼
+  case'bump':mode(0,190,.55,.13,92,.001,.02);crack(0,.22);ring(.002,1174.7,.17,.42);ring(.010,1760,.10,.34);air(0,.03,1800,9000,.18,.0005);break;
+  case'sling':mode(0,240,.5,.10,130,.001,.02);air(0,.07,900,7000,.3,.0006,.3);mode(0,1500,.12,.12,700,.001,.03);break;
+  case'flip':crack(0,.6);body(0,150,.7,.13);air(.004,.05,500,4200,.32,.0006);mode(.03,330,.2,.10,250);crack(.055,.22);break;
+  case'peg':coin(0,2637,.26,.14);air(0,.008,4000,12000,.12,.0004);break;
+  case'brick':crack(0,.55);scatter(.004,16,.26,2100,.20);body(0,170,.4,.12);air(.01,.22,500,5200,.24,.002,.25);break;
+  case'warp':mode(0,320,.26,.42,1900,.01,.13);mode(.02,480,.16,.44,2900,.01,.14);air(0,.4,700,7000,.18,.12,2.2);ring(.30,1567.98,.10,.5);break;
+  case'swap':mode(0,1320,.22,.30,440,.004,.10);mode(.02,440,.22,.34,1320,.004,.10);ring(.24,880,.13,.6);ring(.27,1318.5,.10,.5);air(0,.3,900,7000,.14,.05,.6);break;
+  case'burst':for(let i=0;i<7;i++)crack(i*.021+Math.abs(rnd())*.012,.34-.03*i);mode(0,1250,.3,.34,140,.002,.08);body(.01,72,.75,.5);air(0,.4,600,6500,.3,.003,.2);break;
+  case'latch':crack(0,.4);crack(.06,.5);body(.06,130,.5,.16);mode(.06,720,.14,.09,560);break;
+  case'goal':body(0,82,.55,.4);[783.99,987.77,1174.66,1567.98].forEach((f,i)=>ring(i*.062,f,.17,.75));coin(.19,2093,.12,.5);air(0,.3,900,6000,.14,.02,.4);break;
+  case'rocket':air(0,1.15,260,3600,.55,.10,.55);air(.02,1.1,70,500,.6,.06,.5);mode(0,120,.4,1.0,260,.05,.4);crack(0,.4);break;
+  case'chime':ring(0,1318.5,.16,.6);ring(.07,1760,.13,.6);break;
+  // 인형뽑기
+  case'motor':for(let i=0;i<9;i++)air(i*.052,.05,380+rnd()*60,1500,.17,.012,.8);mode(0,118,.20,.5,112,.03);mode(0,236,.12,.5,224,.03);mode(0,472,.05,.48,448,.03);break;
+  case'drop':mode(0,620,.24,.5,170,.01,.22);mode(0,1240,.08,.46,340,.01,.2);air(0,.46,400,3000,.12,.05,.5);break;
+  case'clunk':crack(0,.6);body(0,104,.8,.26);ring(.004,392,.12,.34);ring(.004,611,.08,.26);air(0,.07,300,2600,.3);break;
+  case'grab':crack(0,.42);ring(.0,740,.16,.3);mode(.02,540,.3,.12,1000,.002,.03);body(0,140,.45,.14);break;
+  case'miss':mode(0,520,.3,.16,390,.004,.05);mode(.15,392,.3,.34,208,.004,.12);mode(.15,784,.10,.3,416,.004,.12);break;
+  case'creak':for(let i=0;i<3;i++)mode(i*.11,520+i*46+rnd()*30,.16,.16,430+i*30,.02,.07);air(0,.34,1500,5200,.10,.05,.7);break;
+  case'giggle':for(let i=0;i<5;i++)mode(i*.075,880+(i%2?190:0)-i*24,.22,.065,1080+(i%2?150:0)-i*24,.004,.03);break;
+  case'spook':for(let i=0;i<4;i++)mode(i*.02,196*(1+i*.49),.18/(1+i*.4),1.1,139*(1+i*.49),.05,.5);air(0,1.1,90,900,.24,.25,.5);break;
   default:return null
  }
  const b=ac.createBuffer(1,used,rate),o=b.getChannelData(0);let dc=0,pk=.36;for(let i=0;i<used;i++){dc+=.004*(data[i]-dc);const v=Math.tanh(1.3*(data[i]-dc))*Math.min(1,(used-i-1)/180);o[i]=v;pk=Math.max(pk,Math.abs(v))}for(let i=0;i<used;i++)o[i]/=pk;return b
 }
-const LEVEL={clink:.13,clink2:.13,land:.34,tube:.3,slip:.34,gain:.2,save:.42,pin:.26,gust:.4,hole:.42,tilt:.42,final:.6,close:.46,heart:.52,count:.34,go:.5,boom:.62,win:.62,thud:.26,boing:.3,whoosh:.28,slide:.34,splash:.62,scream:.34,pop:.24,horn:.3,dash:.42,step:.045};
+const LEVEL={clink:.13,clink2:.13,land:.34,tube:.3,slip:.34,gain:.2,save:.42,pin:.26,gust:.4,hole:.42,tilt:.42,final:.6,close:.46,heart:.52,count:.34,go:.5,boom:.62,win:.62,thud:.26,boing:.3,whoosh:.28,slide:.34,splash:.62,scream:.34,pop:.24,horn:.3,dash:.42,step:.045,bump:.24,sling:.2,flip:.34,peg:.06,brick:.3,warp:.3,swap:.36,burst:.42,latch:.32,goal:.42,rocket:.44,chime:.2,motor:.16,drop:.24,clunk:.44,grab:.36,miss:.3,creak:.22,giggle:.13,spook:.3};
 export function createSound({base,track,volume}){
  let ac=null,bus,music,filter,comp,out,rec=null,loop=null,crowd=null;const cache=new Map(),last={},stems={},keep=[];let on=false,stage=-1,rate=1,parts=[],layers=[],origin=0,hush=0;
  const v=()=>volume();
