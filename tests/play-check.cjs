@@ -7,8 +7,10 @@ const b=await chromium.launch({channel:'chrome',args:GL}),nogl=await chromium.la
 const open=async(br,path,hash,o={})=>{const c=await br.newContext({viewport:o.size||{width:390,height:844},isMobile:!o.size,hasTouch:!o.size,serviceWorkers:'block',reducedMotion:o.calm?'reduce':'no-preference'});await c.route('**/*',r=>/^(http:\/\/127|data|blob)/.test(r.request().url())?r.continue():r.abort());const p=await c.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message+' '+(e.stack||'').split('\n')[1]));
  await p.addInitScript(()=>{let now=1000,Q=[],id=0;performance.now=()=>now;window.requestAnimationFrame=f=>{Q.push([++id,f]);return id};window.cancelAnimationFrame=i=>{Q=Q.filter(x=>x[0]!==i)};window.__force=1;window.__step=(ms,n=1)=>{for(let k=0;k<n;k++){now+=ms;const c=Q;Q=[];for(const [,f] of c)f(now)}};window.__run=(f,max=5000)=>{let n=0;while(n++<max){__step(33.33);if(f())return true}return false}});
  await p.goto(base+path+(hash?'#'+hash:''));await p.waitForTimeout(500);await p.evaluate(()=>{const d=view?.draw;if(d)view.draw=I=>d({...I,skip:window.__force});__step(33,3)});return p};
-for(const g of ['coin-swirl/','treadmill-run/']){console.log('== '+g);
+// 몇 개만 확인하려면 GAMES=neon-pinball/,claw-escape/ 처럼 준다
+for(const g of (process.env.GAMES||'coin-swirl/,treadmill-run/,neon-pinball/,claw-escape/').split(',')){console.log('== '+g);
  let p=await open(b,g,'n=민수,지우,아영,찬민,준호');
+ const mix=await p.evaluate(()=>{const v=()=>document.querySelector('#participantsInput').value,a=v(),o=new Set;for(let i=0;i<12;i++){document.querySelector('#mix').click();o.add(v().replace(/\s/g,''))}const same=x=>x.split(',').sort().join();return [o.size,[...o].every(x=>same(x)===same(a))]});ok('섞기 단추: 순서만 바뀌고 명단은 그대로',mix[0]>4&&mix[1],mix[0]+'가지')
  await p.click('#start');await p.evaluate(()=>__run(()=>phase==='run'&&shownTime()>2));
  await p.click('#pause');let t0=await p.evaluate(()=>state.t);await p.evaluate(()=>__step(33,30));ok('일시정지 중 경기 멈춤',await p.evaluate(t=>paused&&state.t===t,t0));
  await p.click('#pause');await p.evaluate(()=>__step(33,10));ok('다시 진행',await p.evaluate(t=>!paused&&state.t>t,t0));
@@ -21,7 +23,7 @@ for(const g of ['coin-swirl/','treadmill-run/']){console.log('== '+g);
  const again=await q.evaluate(()=>{document.querySelector('#again,#replay,#restart')?.click();return [phase,[...document.querySelectorAll('#result button')].map(b=>b.id+':'+b.textContent.trim())]});console.log('   결과 버튼',JSON.stringify(again));
  await q.context().close();
  await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click()});ok('다시 하기 → 새 경기',await p.evaluate(()=>phase==='intro'&&!shared));await p.evaluate(()=>__run(()=>phase==='result'));const C=await p.evaluate(()=>result.link);ok('새 경기는 다른 씨앗',C!==A.link);
- const bd=await p.evaluate(()=>board.value);await p.evaluate(()=>document.querySelector('#remap').click());ok('다른 경기장으로 한 판 더',await p.evaluate(b=>phase==='intro'&&board.value!==b,bd),await p.evaluate(()=>board.value));await p.evaluate(()=>__run(()=>phase==='result'));
+ if(await p.$('#remap')){const bd=await p.evaluate(()=>board.value);await p.evaluate(()=>document.querySelector('#remap').click());ok('다른 경기장으로 한 판 더',await p.evaluate(b=>phase==='intro'&&board.value!==b,bd),await p.evaluate(()=>board.value));await p.evaluate(()=>__run(()=>phase==='result'))}else ok('경기장이 하나뿐인 게임: 고르는 칸이 없음',await p.evaluate(()=>!document.querySelector('#board')&&!/ · [^·]* · /.test(document.querySelector('#launchSum').textContent)));
  // 메모리: 8판 반복
  const mem=async()=>p.evaluate(()=>{const i=view.renderer.info;gc?.();return [i.memory.geometries,i.memory.textures,i.programs?.length,Math.round(performance.memory.usedJSHeapSize/1e6)]});
  const m0=await mem();for(let i=0;i<8;i++){await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click();__run(()=>phase==='result')})}const m1=await mem();ok('8판 뒤에도 자원이 늘지 않음',m1[0]<=m0[0]+4&&m1[1]<=m0[1]+2&&m1[3]<m0[3]+25,'도형·무늬·프로그램·MB '+m0+' → '+m1);

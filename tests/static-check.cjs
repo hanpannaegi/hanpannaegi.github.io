@@ -1,6 +1,6 @@
-// 코인 소용돌이·러닝머신 서바이벌 페이지의 정적 검사: node tests/static-check.cjs
+// 3D 게임 네 페이지의 정적 검사: node tests/static-check.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-for(const [dir,js] of [['coin-swirl','coin3d.js'],['treadmill-run','tread3d.js']]){
+for(const [dir,js] of [['coin-swirl','coin3d.js'],['treadmill-run','tread3d.js'],['neon-pinball','pin3d.js'],['claw-escape','claw3d.js']]){
  const read=f=>fs.readFileSync(path.join(__dirname,'..',dir,f)),html=read('index.html').toString();
  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert(scripts.length>0);
  for(const [,body] of scripts)new Function(body);
