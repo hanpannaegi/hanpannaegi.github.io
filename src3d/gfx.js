@@ -99,6 +99,33 @@ export class Sparks{
  }
  clear(){this.life.fill(0);this.s.fill(0);this.geo.attributes.size.needsUpdate=true}
 }
+// 먼지와 구름: 빛나지 않고 배경을 살짝 가리며 부풀었다 사라진다
+export class Puffs{
+ constructor(n=180){
+  this.n=n;this.i=0;this.p=new Float32Array(n*3);this.c=new Float32Array(n*4);this.s=new Float32Array(n);this.v=new Float32Array(n*3);this.life=new Float32Array(n);this.max=new Float32Array(n).fill(1);this.z=new Float32Array(n);this.a=new Float32Array(n);
+  const g=this.geo=new THREE.BufferGeometry();
+  for(const [k,a,m] of [['position',this.p,3],['color',this.c,4],['size',this.s,1]]){const b=new THREE.BufferAttribute(a,m);b.setUsage(THREE.DynamicDrawUsage);g.setAttribute(k,b)}
+  this.mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{k:{value:600},m:{value:canvasTex(128,128,(g,w)=>{g.clearRect(0,0,w,w);let q=11;const r=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<46;i++){const a=r()*6.283,d=Math.sqrt(r())*w*.27,x=w/2+Math.cos(a)*d,y=w/2+Math.sin(a)*d,z=w*(.08+.13*r()),f=g.createRadialGradient(x,y,0,x,y,z);f.addColorStop(0,'rgba(255,255,255,.34)');f.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=f;g.fillRect(0,0,w,w)}},false)}},
+   vertexShader:'attribute float size;attribute vec4 color;varying vec4 c;uniform float k;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=size*k/-m.z;}',
+   fragmentShader:'varying vec4 c;uniform sampler2D m;void main(){float a=texture2D(m,gl_PointCoord).a*c.a;gl_FragColor=vec4(c.rgb*(1.15-.7*gl_PointCoord.y),a);}'});
+  this.mesh=new THREE.Points(g,this.mat);this.mesh.frustumCulled=false;this.mesh.renderOrder=2
+ }
+ add(x,y,z,vx,vy,vz,color,size,life,alpha=.5){
+  const i=this.i=(this.i+1)%this.n,j=i*3;this.p[j]=x;this.p[j+1]=y;this.p[j+2]=z;this.v[j]=vx;this.v[j+1]=vy;this.v[j+2]=vz;
+  this.c[i*4]=color.r;this.c[i*4+1]=color.g;this.c[i*4+2]=color.b;this.a[i]=alpha;this.z[i]=size;this.life[i]=this.max[i]=life
+ }
+ step(d){
+  if(d<=0)return;
+  for(let i=0;i<this.n;i++){
+   if(this.life[i]<=0){this.s[i]=0;continue}
+   const j=i*3,k=Math.exp(-2.6*d);this.life[i]-=d;const f=Math.max(0,this.life[i]/this.max[i]);
+   for(let q=0;q<3;q++){this.v[j+q]*=k;this.p[j+q]+=this.v[j+q]*d}
+   this.s[i]=this.z[i]*(.45+.85*(1-f*f));this.c[i*4+3]=this.a[i]*Math.min(1,f*1.7)*Math.min(1,(1-f)*9)
+  }
+  for(const k of ['position','color','size'])this.geo.attributes[k].needsUpdate=true
+ }
+ clear(){this.life.fill(0);this.s.fill(0);this.geo.attributes.size.needsUpdate=true}
+}
 export const damp=(a,b,k,d)=>a+(b-a)*(1-Math.exp(-k*d));
 export const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 export const outBack=t=>{t=t<0?0:t>1?1:t;const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
