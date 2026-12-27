@@ -10,7 +10,7 @@ for(const [dir,js] of [['coin-swirl','coin3d.js'],['treadmill-run','tread3d.js']
  const url=html.match(/rel="canonical" href="([^"]+)/)[1];
  assert(read('sitemap.xml').includes(url));assert(html.includes(url+'og-image.png'));
  const png=read('og-image.png');assert.equal(png.readUInt32BE(16),1200);assert.equal(png.readUInt32BE(20),630);
- for(const token of ['page_location:address.href','game:GAME','sha384-','당첨','URLSearchParams(location.hash'])assert(html.includes(token),token);
+ for(const token of ['page_location:address.href','game:GAME','sha384-','걸린 사람','URLSearchParams(location.hash'])assert(html.includes(token),token);
  const ids=[...html.split('<script')[0].matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,'중복 id');
  console.log('PASS',url)
 }
