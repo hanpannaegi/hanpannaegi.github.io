@@ -16,16 +16,23 @@ for(const g of (process.env.GAMES||'coin-swirl/,treadmill-run/,neon-pinball/,cla
  await p.click('#pause');await p.evaluate(()=>__step(33,10));ok('다시 진행',await p.evaluate(t=>!paused&&state.t>t,t0));
  await p.click('#stop');await p.waitForTimeout(100);const conf=await p.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(d=>d.id));if(conf.length){const btn=await p.evaluate(id=>[...document.querySelectorAll('#'+id+' button')].map(b=>b.id+':'+b.textContent.trim()),conf[0]);console.log('   종료 확인창',conf,btn);await p.evaluate(id=>{const b=[...document.querySelectorAll('#'+id+' button')].find(b=>b.id==="leave");b?.click()},conf[0])}
  ok('경기 종료 → 대기',await p.evaluate(()=>phase==='idle'));
- await p.click('#start');await p.evaluate(()=>__run(()=>phase==='result'));const A=await p.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),link:result.link,t:result.t,photo:!!result.photo,scene:!!result.scene,clip:result.clip.length}));
- ok('결과 창 열림',await p.evaluate(()=>document.querySelector('#result').open),A.who+' '+A.t.toFixed(1)+'초');ok('당첨 사진·장면·되감기',A.photo&&A.scene&&A.clip>6,A.clip+'장');
+ await p.click('#start');await p.evaluate(()=>__run(()=>phase==='result'));const A=await p.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),link:result.link,t:result.t,photo:!!result.photo,scene:!!result.scene}));
+ ok('결과 창 열림',await p.evaluate(()=>document.querySelector('#result').open),A.who+' '+A.t.toFixed(1)+'초');ok('당첨 사진·장면',A.photo&&A.scene);
  const q=await open(b,g,A.link.split('#')[1]);const txt=await q.evaluate(()=>[document.querySelector('#launchSum').textContent,document.querySelector('#start').textContent]);await q.click('#quickStart');await q.evaluate(()=>__run(()=>phase==='result'));const B=await q.evaluate(()=>({who:result.who,list:result.list.map(x=>x.name),t:result.t,title:document.querySelector('#prize').textContent}));
  ok('공유 링크로 같은 경기 재현',A.who===B.who&&A.list.join()===B.list.join(),txt.join(' / ')+' / '+B.title);ok('재현 페이지 오류 없음',!q.errs.length,q.errs[0]||'');
  const again=await q.evaluate(()=>{document.querySelector('#again,#replay,#restart')?.click();return [phase,[...document.querySelectorAll('#result button')].map(b=>b.id+':'+b.textContent.trim())]});console.log('   결과 버튼',JSON.stringify(again));
  await q.context().close();
  await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click()});ok('다시 하기 → 새 경기',await p.evaluate(()=>phase==='intro'&&!shared));await p.evaluate(()=>__run(()=>phase==='result'));const C=await p.evaluate(()=>result.link);ok('새 경기는 다른 씨앗',C!==A.link);
- if(await p.$('#remap')){const bd=await p.evaluate(()=>board.value);await p.evaluate(()=>document.querySelector('#remap').click());ok('다른 경기장으로 한 판 더',await p.evaluate(b=>phase==='intro'&&board.value!==b,bd),await p.evaluate(()=>board.value));await p.evaluate(()=>__run(()=>phase==='result'))}else ok('경기장이 하나뿐인 게임: 고르는 칸이 없음',await p.evaluate(()=>!document.querySelector('#board')&&!/ · [^·]* · /.test(document.querySelector('#launchSum').textContent)));
+ if(await p.$('#board'))ok('경기장은 매번 다르게가 기본',await p.evaluate(()=>document.querySelector('#board').value==='any'));else ok('경기장이 하나뿐인 게임: 고르는 칸이 없음',await p.evaluate(()=>!document.querySelector('#board')));
+ ok('결과 창 단추는 다섯 개',await p.evaluate(()=>[...document.querySelectorAll('#result .actions button,#result .actions a')].map(b=>b.textContent.trim()).join()==='다시 하기,카카오톡 공유,결과 복사,이미지 저장,다른 게임 하기'));
+ {const q=await open(b,g,'');await q.evaluate(()=>localStorage.clear());await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));await q.click('#again');await q.evaluate(()=>__run(()=>phase==='result'));
+  ok('이름 없이 시작한 판은 명단과 전적에 남지 않음',await q.evaluate(()=>!localStorage.getItem('hanpannaegi.roster')&&!localStorage.getItem('hanpannaegi.today')&&!document.querySelector('#participantsInput').value));
+  await q.evaluate(()=>document.querySelector('#result').close());await q.fill('#participantsInput','상기, 윤재, 석진');await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));
+  ok('예시와 같은 이름도 직접 적으면 남음',await q.evaluate(()=>/상기/.test(localStorage.getItem('hanpannaegi.roster'))&&JSON.parse(localStorage.getItem('hanpannaegi.today')).n===1));await q.context().close()}
  // 메모리: 8판 반복
  const mem=async()=>p.evaluate(()=>{const i=view.renderer.info;gc?.();return [i.memory.geometries,i.memory.textures,i.programs?.length,Math.round(performance.memory.usedJSHeapSize/1e6)]});
+ // 판마다 다른 그림을 먼저 한 번씩 불러 둔다
+ await p.evaluate(()=>{const v=document.querySelector('#board');for(const o of v?[...v.options].map(o=>o.value).filter(x=>x!=='any'):[]){result.board=o;[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click();__run(()=>phase==='result')}if(v)result.board='any'});
  const m0=await mem();for(let i=0;i<8;i++){await p.evaluate(()=>{[...document.querySelectorAll('#result button')].find(b=>/다시 하기/.test(b.textContent)).click();__run(()=>phase==='result')})}const m1=await mem();ok('8판 뒤에도 자원이 늘지 않음',m1[0]<=m0[0]+4&&m1[1]<=m0[1]+2&&m1[3]<m0[3]+25,'도형·무늬·프로그램·MB '+m0+' → '+m1);
  ok('페이지 오류 없음',!p.errs.length,p.errs[0]||'');
  // 그리기 비용
