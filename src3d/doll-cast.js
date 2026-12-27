@@ -25,7 +25,7 @@ class Plush{
  cone(c,x,y,z,r,h,k=1,rx=0,ry=0,rz=0){return this.add(CONE,c,x,y,z,r,h,r*k,rx,ry,rz)}
  thread(c,ax,ay,az,bx,by,bz,r=.012){const d=new V(bx-ax,by-ay,bz-az),l=d.length()||1e-4;qt.setFromUnitVectors(new V(0,1,0),d.multiplyScalar(1/l));eu.setFromQuaternion(qt);return this.add(CAP,c,(ax+bx)/2,(ay+by)/2,(az+bz)/2,r,l/2,r,eu.x,eu.y,eu.z)}
  tube(c,f,r,n=9){let a=f(0);for(let k=1;k<=n;k++){const b=f(k/n);const q=r(k/n);this.add(TINY,typeof c==='function'?c(k/n):c,b[0],b[1],b[2],q,q,q);const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];this.add(TINY,typeof c==='function'?c(k/n):c,m[0],m[1],m[2],q,q,q);a=b}return this}
- patch(c,rx,ry,[hx,hy,hz],oy,lift=.009,rings=3,seg=26){const g=new THREE.BufferGeometry(),p=[],n=[],u=[],id=[];for(let k=0;k<=rings;k++)for(let j=0;j<=seg;j++){const a=j/seg*TAU,q=k/rings,x=Math.cos(a)*rx*q,y=Math.sin(a)*ry*q,z=hz*Math.sqrt(Math.max(0,1-(x/hx)**2-(y/hy)**2));vv.set(x/hx/hx,y/hy/hy,z/hz/hz).normalize();p.push(x+vv.x*lift,oy+y+vv.y*lift,z+vv.z*lift);n.push(vv.x,vv.y,vv.z);u.push(x,y);if(k&&j){const e=k*(seg+1)+j,f=e-seg-1;id.push(f-1,e-1,e,f-1,e,f)}}
+ patch(c,rx,ry,[hx,hy,hz],oy,lift=.009,rings=FINE?3:2,seg=FINE?26:12){const g=new THREE.BufferGeometry(),p=[],n=[],u=[],id=[];for(let k=0;k<=rings;k++)for(let j=0;j<=seg;j++){const a=j/seg*TAU,q=k/rings,x=Math.cos(a)*rx*q,y=Math.sin(a)*ry*q,z=hz*Math.sqrt(Math.max(0,1-(x/hx)**2-(y/hy)**2));vv.set(x/hx/hx,y/hy/hy,z/hz/hz).normalize();p.push(x+vv.x*lift,oy+y+vv.y*lift,z+vv.z*lift);n.push(vv.x,vv.y,vv.z);u.push(x,y);if(k&&j){const e=k*(seg+1)+j,f=e-seg-1;id.push(f-1,e-1,e,f-1,e,f)}}
   g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(id);return this.add(g,c,0,0,0)}
  done(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setIndex(this.i);return g}
 }
@@ -42,7 +42,7 @@ function base(o,c,belly,{h=HR,torso=[.35,.31,.31],seam=true,ty=-.33}={}){
  // 옆구리에 달린 작은 상표
  o.add(TAG,(t,x,y)=>t.set(y>.1?'#ff5a78':WHITE),torso[0]*.93,ty-.12,-.10,.055,.085,.012,0,1.2,.35)
 }
-let TAG;
+let TAG,FINE=true;
 const ears=(o,c,inner,x,y,z,r,k=.62)=>{for(const s of [-1,1]){o.ball(c,s*x,y,z,r,r,r*k,0,s*.25,-s*.3);if(inner)o.add(DOME,inner,s*(x+.247*r*k*.80),y-.005,z+.97*r*k*.80,r*.64,r*.64,r*k*.26,0,s*.25,-s*.3)}};
 const points=(o,c,inner,x,y,z,r,h,tilt=.3,tip)=>{for(const s of [-1,1]){o.cone(tip?mix(c,tip,(a,b)=>(b-.12)*6):c,s*x,y,z,r,h,.55,-.05,s*.2,-s*tilt);if(inner)o.cone(inner,s*x*.99,y-h*.08,z+r*.30,r*.62,h*.68,.5,-.05,s*.2,-s*tilt)}};
 const muzzle=(o,c,y=.055,w=.165,h=.115,z=.40)=>{o.ball(c,-w*.36,y,z,w*.72,h,.105);o.ball(c,w*.36,y,z,w*.72,h,.105)};
@@ -69,6 +69,25 @@ const BUILD=[
  o=>{const w='#fff7ea';o.ball(mix('#ffd2ae','#e0a37f',(x,y)=>-y*.6),0,.145,.075,.385,.365,.375);o.ball(w,0,-.33,0,.36,.31,.32);for(let i=0;i<30;i++){const k=(i+.5)/30,y=1-1.55*k,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.39996,x=Math.cos(a)*r,z=Math.sin(a)*r;if(z>.28&&y<.62)continue;o.add(SML,w,x*.40,HY+.03+y*.37,z*.38-.03,.150,.140,.145)}for(let i=0;i<20;i++){const k=(i+.5)/20,y=1-2*k,r=Math.sqrt(1-y*y),a=i*2.39996;o.ball(w,Math.cos(a)*r*.30,-.33+y*.23,Math.sin(a)*r*.27,.115)}for(const s of [-1,1])o.ball('#ffc39b',s*.50,.19,.06,.155,.075,.065,0,s*.2,-s*.38);nose(o,.115,.445,.046,.032,'#e8798c');blush(o,.24,.085,'#ff9f9f');return[.195,.425,.88,{my:.015,mz:.462,arm:w,paw:'#6a5564'}]}, // 양
  o=>{base(o,'#93a7cc','#f0f4ff');for(const s of [-1,1]){o.ball('#93a7cc',s*.475,.42,-.02,.225,.215,.12,0,s*.2,0);for(let i=0;i<5;i++){const a=-.6+i*.5;o.ball('#a9bbdc',s*(.475+.20*Math.cos(a)),.42+.19*Math.sin(a),-.02,.075,.075,.07)}o.ball('#f7e3ee',s*.468,.405,.055,.140,.130,.075,0,s*.2,0)}o.ball('#2f2a3e',0,.125,.435,.078,.112,.062);o.dot('#ffffff',-.022,.185,.482,.016,.014,.010);blush(o,.31,.085,'#ff9fc0');return[.215,.425,.95,{my:-.035,mz:.462,arm:'#93a7cc',paw:'#f0f4ff'}]} // 코알라
 ];
+// 도형 한 벌. 경기장의 인형은 촘촘하게, 멀리 앉은 구경꾼은 성기게 굽는다
+const domeOf=(R,S)=>{const p=[],n=[],u=[],id=[];for(let k=0;k<=R;k++)for(let j=0;j<=S;j++){const a=j/S*TAU,q=k/R,x=Math.cos(a)*q,y=Math.sin(a)*q;p.push(x,y,1-q*q);vv.set(2*x,2*y,1).normalize();n.push(vv.x,vv.y,vv.z);u.push(x*.5+.5,y*.5+.5);if(k&&j){const e=k*(S+1)+j,f=e-S-1;id.push(f-1,e-1,e,f-1,e,f)}}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));o.setIndex(id);return o};
+const coneOf=(N,S)=>{const p=[];for(let i=0;i<=N;i++){const k=i/N;p.push(new THREE.Vector2(Math.pow(1-k,.82)*(1-.0*k)+.10*Math.sin(k*Math.PI),k-.5))}p.unshift(new THREE.Vector2(0,-.5));return new THREE.LatheGeometry(p,S)};
+const SETS={};
+function shapes(fine){
+ FINE=fine;const q=SETS[fine]??=fine?[unit(24,16),unit(14,9),unit(10,7),unit(8,5),unit(20,12),domeOf(3,22),coneOf(8,16),new THREE.CapsuleGeometry(1,1,2,6)]:[unit(12,8),unit(8,6),unit(6,4),unit(5,3),unit(11,7),domeOf(2,10),coneOf(4,8),new THREE.CapsuleGeometry(1,1,1,4)];
+ [BIG,MID,SML,TINY,SOFT,DOME,CONE,CAP]=q;TAG??=new THREE.BoxGeometry(2,2,2)
+}
+// 구경꾼용 인형: 눈, 입, 팔, 발까지 한 덩어리로 굽는다. arm은 어느 팔의 꼭짓점인지(-1 왼쪽, 1 오른쪽) 적어 둔 값이라 그릴 때 팔을 들 수 있다
+export function bake(kind){
+ shapes(false);const o=new Plush,[fy,fz,fs,X]=BUILD[kind](o),z=v=>fz+v*fs;
+ for(const s of [-1,1]){o.ball('#ffffff',s*.158*fs,fy+.10*fs,z(-.004),.125*fs,.14*fs,.055*fs);o.ball('#1a1220',s*.146*fs,fy+.112*fs,z(.034),.090*fs,.104*fs,.034*fs);o.dot('#ffffff',(s*.146+.030)*fs,fy+.152*fs,z(.066),.028*fs,.031*fs,.010*fs)}
+ // 활짝 웃는 입
+ for(let i=0;i<4;i++){const a=(i-1.5)*.62,b=a+.62,q=v=>[(X.mx||0)+Math.sin(v)*.075,(X.my??0)+.045-Math.cos(v)*.060];o.thread('#5a1526',...q(a-.0),(X.mz??.5)+.004,...q(b),(X.mz??.5)+.004,.013)}
+ for(const s of [-1,1]){o.ball(X.arm,s*.19,-.64,.05,.128,.106,.172);o.dot(X.paw,s*.19,-.63,.20,.07,.06,.03)}
+ const body=o.p.length/3;for(const s of [-1,1]){o.thread(X.arm,s*.30,-.20,.02,s*.47,-.47,.10,.074);o.ball(X.arm,s*.485,-.50,.11,.112,.112,.112)}
+ const n=o.p.length/3,arm=new Float32Array(n);for(let i=body;i<n;i++)arm[i]=i<body+(n-body)/2?-1:1;
+ const g=o.done();g.deleteAttribute('uv');g.setAttribute('arm',new THREE.BufferAttribute(arm,1));shapes(true);return g
+}
 // ---------- 보풀 천: 가장자리가 부옇게 밝아지고, 결이 살짝 보인다 ----------
 const fuzz=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float fz=1.-clamp(dot(normalize(vViewPosition),normal),0.,1.);outgoingLight+=diffuseColor.rgb*fz*fz*.66;\n#include <opaque_fragment>')};
 let cloth=null,handG,armG;const geoms=[],shoes=new Map;
@@ -76,7 +95,7 @@ function fabric(){
  if(cloth)return cloth;
  const map=canvasTex(256,256,(g,w)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,w);let q=7;const r=()=>(q=q*16807%2147483647)/2147483647;g.lineWidth=1.3;for(let i=0;i<2600;i++){const x=r()*w,y=r()*w,a=r()*TAU,l=3+r()*5,v=214+r()*41|0;g.strokeStyle=`rgb(${v},${v},${v})`;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}});map.wrapS=map.wrapT=THREE.RepeatWrapping;
  cloth=new THREE.MeshStandardMaterial({vertexColors:true,map,roughness:.96,metalness:0,envMapIntensity:.42});cloth.onBeforeCompile=fuzz;
- BIG=unit(24,16);MID=unit(14,9);SML=unit(10,7);TINY=unit(8,5);SOFT=unit(20,12);DOME=(()=>{const p=[],n=[],u=[],id=[],R=3,S=22;for(let k=0;k<=R;k++)for(let j=0;j<=S;j++){const a=j/S*TAU,q=k/R,x=Math.cos(a)*q,y=Math.sin(a)*q;p.push(x,y,1-q*q);vv.set(2*x,2*y,1).normalize();n.push(vv.x,vv.y,vv.z);u.push(x*.5+.5,y*.5+.5);if(k&&j){const e=k*(S+1)+j,f=e-S-1;id.push(f-1,e-1,e,f-1,e,f)}}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));o.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));o.setIndex(id);return o})();EYE=new THREE.SphereGeometry(.118,16,10);EYE.scale(1,1.12,.42);PUPIL=new THREE.SphereGeometry(.066,12,8);PUPIL.scale(1,1.1,.4);CONE=(()=>{const p=[];for(let i=0;i<=8;i++){const k=i/8;p.push(new THREE.Vector2(Math.pow(1-k,.82)*(1-.0*k)+.10*Math.sin(k*Math.PI),k-.5))}p.unshift(new THREE.Vector2(0,-.5));return new THREE.LatheGeometry(p,16)})();CAP=new THREE.CapsuleGeometry(1,1,2,6);TAG=new THREE.BoxGeometry(2,2,2);
+ shapes(true);EYE=new THREE.SphereGeometry(.118,16,10);EYE.scale(1,1.12,.42);PUPIL=new THREE.SphereGeometry(.066,12,8);PUPIL.scale(1,1.1,.4);
  // 손과 팔다리
  const tone=(k,g)=>{const n=g.attributes.position.count,c=new Float32Array(n*3).fill(k);g.setAttribute('color',new THREE.BufferAttribute(c,3));return g};
  handG=tone(1,new THREE.SphereGeometry(.118,14,9));armG=tone(1,new THREE.CylinderGeometry(.074,.074,1,12,1));

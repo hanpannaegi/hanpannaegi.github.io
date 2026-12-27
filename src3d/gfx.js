@@ -132,3 +132,14 @@ export class Puffs{
 export const damp=(a,b,k,d)=>a+(b-a)*(1-Math.exp(-k*d));
 export const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 export const outBack=t=>{t=t<0?0:t>1?1:t;const c=1.9;return 1+(c+1)*(t-1)**3+c*(t-1)**2};
+
+// 꼭 보여야 하는 점들이 화면 안에 꽉 차게 들어오는 카메라 자리를 구한다. free는 위아래로 쓸 수 있는 비율, pad는 [왼쪽, 오른쪽, 위, 아래] 여백(0~1)
+export function frame(P,{el,az,fov,aspect,free=1,pad=[.02,.02,.02,.02]}){
+ const t=Math.tan(fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(az),sa=Math.sin(az),w=[sa*ce,se,ca*ce],u=[ca,0,-sa],v=[-sa*se,ce,-ca*se],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],[L,Rr,T,B]=pad;
+ let c=[0,0,0],D=30;for(const p of P)for(let k=0;k<3;k++)c[k]+=p[k]/P.length;
+ for(let i=0;i<24;i++){
+  let x0=9,x1=-9,y0=9,y1=-9;for(const p of P){const q=[p[0]-c[0],p[1]-c[1],p[2]-c[2]],z=Math.max(.5,D-dot(q,w)),x=dot(q,u)/(z*t*aspect),y=dot(q,v)/(z*t*free);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const k=Math.max((x1-x0)/2/(1-L-Rr),(y1-y0)/2/(1-T-B)),mx=((x0+x1)/2-(L-Rr)*k)*D*t*aspect,my=((y0+y1)/2-(B-T)*k)*D*t*free;for(let j=0;j<3;j++)c[j]+=u[j]*mx+v[j]*my;D*=.35+.65*k
+ }
+ return{tx:c[0],ty:c[1],tz:c[2],dist:D}
+}

@@ -2,15 +2,16 @@
 // 중간에 모이거나 자리를 맞추는 곳은 없다. 앞서면 그대로 1등, 처지면 그대로 꼴찌가 될 수 있다.
 // y는 아래로 갈수록 커진다. 모든 장치는 구슬이 누구인지 보지 않고, 출발 자리는 매번 무작위다.
 import {TAU,clamp,sin,cos,shuffle} from './dmath.js';
-export const dt=1/120,PIN_RULE=3,HALF=5;
+export const dt=1/120,PIN_RULE=4,HALF=5;
 const h=dt/2,G=13,VMAX=19;
 export const sizeOf=n=>n<=6?.50:n<=10?.44:n<=15?.39:.35;
 export const FLIP={len:1.95,x:2.52,up:3.45,rest:-.50,raise:.50,fill:2.0};
-export const ZONE_NAME={start:'출발',bumper:'범퍼',spinner:'회전 날개',warp:'워프',brick:'벽돌 깨기',slide:'미끄럼틀',plinko:'핀 폭포',magnet:'자석',spring:'점프대',final:'골문'};
-const POOL=['bumper','spinner','warp','brick','slide','plinko','magnet','spring'];
+export const ZONE_NAME={start:'출발',bumper:'범퍼',spinner:'회전 날개',warp:'워프',brick:'벽돌 깨기',slide:'미끄럼틀',plinko:'핀 폭포',magnet:'자석',spring:'점프대',belt:'컨베이어',blink:'깜빡 발판',wind:'바람 골목',cannon:'대포',final:'골문'};
+// 열두 구간 가운데 매 판 여덟 개를 골라 잇는다
+export const POOL=['bumper','spinner','warp','brick','slide','plinko','magnet','spring','belt','blink','wind','cannon'],ZONES=8;
 // ---------- 코스 짜기 ----------
 function builder(r){
- const c={r,solids:[],bumps:[],rotors:[],paddles:[],floors:[],portals:[],magnets:[],gates:[],items:[],bricks:[],doors:[],flips:[],slings:[],zones:[],goal:0,rows:[]};
+ const c={r,solids:[],bumps:[],rotors:[],paddles:[],floors:[],portals:[],magnets:[],gates:[],items:[],bricks:[],doors:[],belts:[],blinks:[],fans:[],cannons:[],flips:[],slings:[],zones:[],goal:0,rows:[]};
  const push=o=>{o.i=c.solids.length;o.on=true;c.solids.push(o);return o};
  c.seg=(ax,ay,bx,by,o)=>{const dx=bx-ax,dy=by-ay;return push({box:false,ax,ay,bx,by,dx,dy,l2:dx*dx+dy*dy,rad:.12,e:.42,kick:0,kind:'wall',boost:0,hp:0,...o})};
  c.dot=(x,y,R,o)=>push({box:false,ax:x,ay:y,bx:x,by:y,dx:0,dy:0,l2:0,rad:R,e:.62,kick:0,kind:'peg',boost:0,hp:0,...o});
@@ -66,6 +67,28 @@ const BUILD={
   c.bump(-2.2*m,y+2.7,.62);c.bump(2.2*m,y+2.7,.62);
   const w=1.25+rng()*.35;c.floors.push({i:c.floors.length,y:y+8.2,kick:8.4,g:2.35,A:1.35,w,ph:rng()*TAU,mid:2.45});
   c.floors.push({i:c.floors.length,y:y+14.4,kick:7.8,g:2.5,A:1.35,w:-w*1.15,ph:rng()*TAU,mid:2.45});return 16.6},
+ // 컨베이어: 벨트가 틈 쪽으로 구슬을 나르다가, 가끔 거꾸로 돌아 벽 쪽으로 되돌린다
+ belt(c,y,m,rng){
+  for(let k=0;k<3;k++){
+   const s=(k%2?-1:1)*m,v=y+3.0+k*4.0,o={i:c.belts.length,s,x0:s>0?-HALF:-2.2,x1:s>0?2.2:HALF,y:v,v:7.4,period:3.4,back:.65,ph:rng()*3.4};
+   c.seg(o.x0,v,o.x1,v,{kind:'belt',rad:.2,e:.3,belt:o});c.belts.push(o);c.bump(s*4.3,v+2.0,.42);c.dot(-s*1.6,v+1.95,.17)
+  }
+  return 14.6},
+ // 깜빡 발판: 두 무리의 발판이 번갈아 켜졌다 꺼진다. 꺼지는 순간 아래로 떨어진다
+ blink(c,y,m,rng){
+  const at=rng()*2.4;for(let k=0;k<5;k++){const n=k%2?2:3;for(let i=0;i<n;i++){const x=(i-(n-1)/2)*3.3*m,v=y+2.4+k*2.75,t=((k+i)%2?1:-1)*.17,o={i:c.blinks.length,x,y:v,t,w:1.2,period:2.4,open:.95,ph:at+((k+i)%2)*1.2};
+   o.s=c.seg(x-1.2,v-1.2*t,x+1.2,v+1.2*t,{kind:'blink',rad:.15,e:.4});c.blinks.push(o)}}
+  return 15.6},
+ // 바람 골목: 바닥의 선풍기 셋이 돌아가며 불어, 그 위를 지나던 구슬을 위로 띄운다
+ wind(c,y,m,rng){
+  for(const [x,v] of [[-1.65,2.3],[1.65,2.3],[-3.4,4.2],[0,4.2],[3.4,4.2],[-1.65,7.6],[1.65,7.6],[-3.4,10.0],[0,10.0],[3.4,10.0]])c.dot(x,y+v,.17);
+  const ph=rng()*3.9;[-3.35,0,3.35].forEach((x,i)=>c.fans.push({i:c.fans.length,x:x*m,y:y+14.2,w:1.42,top:y+.8,k:i,period:3.9,ph}));
+  for(const s of [-1,1])c.seg(s*1.68,y+12.3,s*1.68,y+14.7,{rad:.11});return 16.2},
+ // 대포: 구슬이 들어가면 이리저리 겨누다가 펑 하고 쏜다. 대개 아래로, 가끔은 위로
+ cannon(c,y,m,rng){
+  for(const x of [-3.9,-1.3,1.3,3.9])c.dot(x,y+2.1,.17);c.bump(0,y+4.2,.6);
+  for(const [x,v] of [[-2.7,6.4],[2.7,6.4],[0,11.0]])c.cannons.push({i:c.cannons.length,x:x*m,y:y+v,R:.95,busy:-9,at:-9,a:0,from:0});
+  for(const s of [-1,1]){c.seg(s*HALF,y+8.7,s*3.75,y+9.9);c.bump(s*3.0,y+13.3,.5)}return 15.8},
  // 골문 앞. 막대마다 게이지가 차오르고, 다 차면 위에 있던 구슬을 쳐올린다
  final(c,y,m,rng){
   const g=y+18.4,Y=v=>g-(v+.9);
@@ -82,13 +105,13 @@ export function makeCourse(rng,r,only){
  const c=builder(r),pick=shuffle(POOL.slice(),rng);
  // 첫 구간은 한꺼번에 쏟아져도 잘 흩어지는 곳으로 시작한다
  const wide=['bumper','plinko','spinner','brick','magnet'],k=pick.findIndex(z=>wide.includes(z));[pick[0],pick[k]]=[pick[k],pick[0]];
- const seq=only||[...pick,'final'];
+ const seq=only||[...pick.slice(0,ZONES),'final'];
  let y=5.6;c.gate=y-.4;c.zones.push({type:'start',y:0,h:y});
  c.gates.push(gateAt(c,c.gate));c.gates[0].first=c.gates[0].open=0;
  for(const type of seq){const m=rng()<.5?-1:1,H=BUILD[type](c,y,m,rng);c.zones.push({type,y,h:H,m});y+=H}
  const end=c.goal-5.8;c.seg(-HALF-.12,-9,-HALF-.12,end,{e:.5});c.seg(HALF+.12,-9,HALF+.12,end,{e:.5});
  // 자리 바꾸기와 로켓은 장치 구간의 빈 곳에 하나씩 매달린다
- const mids=c.zones.filter(z=>['bumper','spinner','plinko','magnet','brick','spring'].includes(z.type)),spot={bumper:[0,10.2],spinner:[0,5.4],plinko:[1,6.8],magnet:[3.4,5.2],brick:[0,2.4],spring:[0,5.2]};
+ const spot={bumper:[0,10.2],spinner:[0,5.4],plinko:[1,6.8],magnet:[3.4,5.2],brick:[0,2.4],spring:[0,5.2],blink:[3.9,6.6],wind:[0,6.0],cannon:[0,7.6]},mids=c.zones.filter(z=>spot[z.type]);
  shuffle(mids,rng);mids.slice(0,4).forEach((z,i)=>{const [x,v]=spot[z.type];c.items.push({i,kind:i%2?'rocket':'swap',x:x*z.m,y:z.y+v,R:.55,on:true})});
  c.length=c.goal;
  // 가까운 것끼리만 부딪히는지 보도록 높이별로 나눠 둔다
@@ -104,7 +127,7 @@ export function createRace(names,rng,{draw='last',zones}={}){
  const per=Math.min(n,Math.max(3,Math.floor((2*HALF-.5)/(2*r*1.12)))),rows=Math.ceil(n/per);
  for(let i=0;i<n;i++){
   const row=Math.floor(i/per),cnt=row<rows-1?per:n-per*(rows-1),x=(i%per-(cnt-1)/2)*Math.min(1.55,(2*HALF-2*r-.3)/Math.max(1,cnt-1));
-  s.live.push({...seats[i],slot:i,x,y:course.gate-.1-r-row*2*r*1.02,vx:0,vy:0,r,far:0,still:0,stuck:0,saves:0,hit:-9,grip:-9,pull:-9,warp:null,free:-9,rocket:-9,swap:-9,ups:0,caught:0,rides:0,trades:0,warps:0,hop:-9,hopAt:-9,zone:0,zoneAt:0,help:0})
+  s.live.push({...seats[i],slot:i,x,y:course.gate-.1-r-row*2*r*1.02,vx:0,vy:0,r,far:0,still:0,stuck:0,saves:0,hit:-9,grip:-9,pull:-9,warp:null,free:-9,rocket:-9,swap:-9,ups:0,caught:0,rides:0,trades:0,warps:0,hop:-9,hopAt:-9,zone:0,zoneAt:0,help:0,lifts:0,liftAt:-9,shots:0})
  }
  // 화면에 그리는 경기를 건드리지 않고 미리 돌려 볼 똑같은 경기
  s.twin=()=>createRace(names,copy.clone(),{draw,zones});
@@ -145,6 +168,8 @@ function solid(s,p,o){
  strike(s,p,o,ux,uy,p.x-ux*p.r,p.y-uy*p.r);
  // 가속 발판 위에서는 비탈 아래로 밀어 준다
  if(o.boost&&uy<-.3){const l=Math.sqrt(o.l2),q=o.boost*h/l;p.vx+=o.dx*q;p.vy+=o.dy*q}
+ if(o.belt&&uy<-.3){const w=(p.help>.5?o.belt.s*o.belt.v:beltV(o.belt,s.t))-p.vx;p.vx+=clamp(w,-34*h,34*h);p.still=Math.min(p.still,.8)}
+ if(o.kind==='blink'&&uy<0)p.still=Math.min(p.still,.8);
  if(o.kind==='brick'&&o.on){o.wear=(o.wear||0)+h*1.7;if(o.wear>1){o.wear=0;crack(s,o,p,1)}}
 }
 // 움직이는 막대: 닿은 곳의 속도까지 넘겨준다
@@ -182,6 +207,21 @@ function devices(s,p,T){
    const A=[p.x,p.y,p.vx,p.vy,p.ups,p.caught],B2=[q.x,q.y,q.vx,q.vy,q.ups,q.caught];[p.x,p.y,p.vx,p.vy,p.ups,p.caught]=B2;[q.x,q.y,q.vx,q.vy,q.ups,q.caught]=A;p.swap=q.swap=T;p.far=p.y;q.far=q.y;p.still=q.still=0;s.swaps++;p.trades++;q.trades++;
    cue(s,'swap',p,{other:q.id,x:A[0],y:A[1],x2:B2[0],y2:B2[1]});return}}
 }
+export const beltV=(o,T)=>{const f=(T+o.ph)%o.period;return f<o.back?-o.s*o.v*.8:o.s*o.v};
+export const blinkOn=(o,T)=>(T+o.ph)%o.period>=o.open;
+export const fanOn=(o,T)=>{const f=((T+o.ph)%o.period)/1.3-o.k;return f>=0&&f<1?f:-1};
+// 바람과 대포
+function blow(s,p,T){
+ const c=s.course;
+ for(const o of c.fans){if(p.y<o.top||p.y>o.y||Math.abs(p.x-o.x)>o.w||fanOn(o,T)<0)continue;
+  if(T-p.liftAt>1.2){if(p.lifts>=2||p.help>.4)continue;p.lifts++;cue(s,'lift',p,{x:o.x,y:p.y})}p.liftAt=T;
+  p.vy=Math.max(p.vy-(30+20*clamp((p.y-o.top)/(o.y-o.top),0,1))*h,-9.5);p.vx+=(o.x-p.x)*2.2*h;p.still=0}
+ for(const o of c.cannons){const dx=p.x-o.x,dy=p.y-o.y,d2=dx*dx+dy*dy;
+  // 비어 있으면 들어가고, 쏘는 중이거나 이미 두 번 탄 구슬은 튕겨 나간다
+  if(T<o.busy||p.shots>=2){const m=p.r+.72;if(d2<m*m){const d=Math.sqrt(d2)||1e-6,ux=dx/d,uy=dy/d;p.x+=ux*(m-d);p.y+=uy*(m-d);const v=p.vx*ux+p.vy*uy;if(v<0){const w=Math.max(2.2,-v*.6);p.vx+=ux*(w-v);p.vy+=uy*(w-v)}}continue}
+  if(d2>o.R*o.R*.8)continue;const up=p.help<.3&&s.rng()<.27,a=up?Math.PI+(s.rng()-.5)*.9:(s.rng()-.5)*1.3,V=up?12.6:15.5;p.shots++;o.from=o.a;o.a=a;o.at=T;o.busy=T+1.35;
+  p.warp={at:T,end:T+.85,x0:p.x,y0:p.y,x1:clamp(o.x+sin(a)*1.5,-HALF+p.r,HALF-p.r),y1:o.y+cos(a)*1.5,vx:sin(a)*V,vy:cos(a)*V,kind:'cannon',i:o.i};p.rocket=-9;p.liftAt=-9;cue(s,'load',p,{i:o.i,x:o.x,y:o.y,up});return}
+}
 // 점프대의 틈 두 개는 서로 마주 보며 움직인다
 export const floorGaps=(o,T)=>{const q=o.A*sin(o.w*T+o.ph);return[-o.mid+q,o.mid+q]};
 export const doorOpen=(d,T)=>(T+d.ph)%d.period<d.open;
@@ -208,6 +248,7 @@ export function advance(s){
  s.t=++s.step*dt;const c=s.course,live=s.live,fallen=[];
  for(const g of c.gates)for(const o of g.slats)if(o.s.on&&s.t>=g.open+o.lag)o.s.on=false;
  for(const d of c.doors)d.s.on=!doorOpen(d,s.t);
+ for(const o of c.blinks)o.s.on=blinkOn(o,s.t);
  for(const o of c.magnets){const f=(s.t+o.ph)%o.period,b=f>=o.hold&&f<o.hold+dt*1.5;
   if(b&&s.t-o.last>1){o.last=s.t;let k=0;for(const p of live)if(loose(p)){const dx=p.x-o.x,dy=p.y-o.y,d=Math.sqrt(dx*dx+dy*dy);if(d<o.reach*.72){const q=(13.5-1.6*d+s.rng()*2)/(d||1);p.vx=dx*q+(s.rng()-.5)*3;p.vy=dy*q-1;p.caught++;k++}}if(k){cue(s,'burst',null,{i:o.i,x:o.x,y:o.y});mark(s,'burst',o.x,o.y,1,-1,o.i)}}}
  let sum=0,m=0;for(const p of live){sum+=p.y;m++}s.mean=sum/m;
@@ -215,7 +256,7 @@ export function advance(s){
   const T=s.t-dt+h*(q+1);
   for(const f of c.flips){charge(s,f,T);const age=T-f.at,to=age<.16?FLIP.raise:FLIP.rest,o=f.a;f.a+=Math.max(-7*h,Math.min(22*h,to-f.a));f.v=(f.a-o)/h}
   for(const p of live){
-   if(p.warp){const w=p.warp;if(T>=w.end){p.x=w.x1;p.y=w.y1;p.vx=w.vx;p.vy=w.vy;p.warp=null;p.still=0;p.far=p.y;mark(s,'out',p.x,p.y,1,p.id,w.i)}continue}
+   if(p.warp){const w=p.warp;if(T>=w.end){p.x=w.x1;p.y=w.y1;p.vx=w.vx;p.vy=w.vy;p.warp=null;p.still=0;p.far=p.y;if(w.kind==='cannon'){p.hit=T;cue(s,'boom',p,{i:w.i,x:p.x,y:p.y,a:s.course.cannons[w.i].a})}else mark(s,'out',p.x,p.y,1,p.id,w.i)}continue}
    // 앞서가면 조금 느리게, 뒤처지면 조금 빠르게. 순위만 보고 누구인지는 보지 않는다
    const gap=clamp((p.y-s.mean)/15,-1,1),fly=T<p.rocket,z=c.zones;
    if(p.zone+1<z.length&&p.y>=z[p.zone+1].y){while(p.zone+1<z.length&&p.y>=z[p.zone+1].y)p.zone++;p.zoneAt=T}
@@ -231,9 +272,11 @@ export function advance(s){
     // 로켓은 핀과 범퍼를 뚫고 내려간다. 골문 앞에서는 꺼진다
     if(p.x<-HALF+p.r){p.x=-HALF+p.r;p.vx=Math.abs(p.vx)}if(p.x>HALF-p.r){p.x=HALF-p.r;p.vx=-Math.abs(p.vx)}
     if(p.y>c.goal-19)p.rocket=T
-   }else if(T>p.free){for(const o of row)if(o.on)solid(s,p,o);devices(s,p,T)}
+   }else if(T>p.free){for(const o of row)if(o.on&&(o.kind!=='blink'||p.help<.6))solid(s,p,o);devices(s,p,T);if(!p.warp&&(c.fans.length||c.cannons.length))blow(s,p,T)}
    else for(const o of row)if(o.on&&(T>p.hop||o.kind!=='bump'))solid(s,p,o);
    if(p.warp)continue;
+   {const m=HALF-p.r*.96,q=Math.abs(p.x),k=p.y-(c.goal-5.8);if(q>m&&k<0){p.x=p.x<0?-m:m;p.vx*=-.3}
+    else if(k>-1.2&&q>2.6&&p.y<c.goal){const y=c.goal-3.87-(q-2.57)*.794-(p.r+.10)*1.277;if(p.y>y+.06){p.y=y;if(p.vy>0)p.vy*=-.2;if(q>m)p.x=p.x<0?-m:m}}}
    if(p.y>c.goal-6.5){flippers(s,p,T);if(s.arrive==null)s.arrive=T}
    if(p.y>c.goal){fallen.push(p);p.warp={at:T,end:T+9,x0:p.x,y0:p.y,x1:p.x,y1:p.y,goal:true}}
    // 한자리에 오래 머물면 톡 튀어 오르게 한다. 막대나 전자석에 붙들린 동안은 장치가 풀어 줄 때까지 기다린다

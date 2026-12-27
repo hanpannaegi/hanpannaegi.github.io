@@ -1,5 +1,6 @@
 import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,damp,ease,outBack} from './gfx.js';
 import {rim,pinSet,RIM0,RIM1} from './coin-engine.js';
+import {createCrowd} from './crowd.js';
 // 동전을 그리는 크기(판 지름 대비). 판이 넓어 보이도록 부딪히는 크기에 가깝게 줄였다
 const COIN=1.62;
 const R=4,A=.10,LED=.32,HOLE=.2,LY=-1.9,K=-LY/(1/(LED+A)-1/(1+A)),TAU=Math.PI*2,FLOOR=-7.35;
@@ -30,6 +31,11 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  }
  scene.add(beams);
  const floor=new THREE.Mesh(new THREE.CircleGeometry(20,48),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#2c4a94',map:canvasTex(256,256,(g,w)=>{const h=w/2,f=g.createRadialGradient(h,h,0,h,h,h);f.addColorStop(0,'#666');f.addColorStop(.3,'#2a2a2a');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(0,0,w,w)})}));floor.rotation.x=-Math.PI/2;floor.position.y=-8.42;scene.add(floor);
+ // 구경꾼: 판 둘레에 둘러서서 내려다본다. 카메라 앞쪽은 비워 두고, 아래 받침 둘레에도 몇이 기다린다
+ const ringOf=(n,span,r,y,size,dim,shift=0)=>Array.from({length:n},(_,i)=>{const j=((i*7)%5)/5-.4,q=Math.PI+(n>1?(i/(n-1)*2-1)*span:0)+shift+j*.04;return{x:Math.sin(q)*(r+j*.25),y,z:Math.cos(q)*(r+j*.25),size:size*(1+j*.12),turn:q+Math.PI,dim:dim*(.72+.28*Math.abs(Math.cos(q)))}});
+ const crowd=createCrowd([...ringOf(11,1.62,5.80,-1.34,1.10,.13)],{sun:[-.2,.9,.5]}),guests=createCrowd(ringOf(7,1.25,2.35,FLOOR+.62,.86,.34),{kinds:[1,2,3,10,6,9,4]});
+ const ground=new THREE.Mesh(new THREE.RingGeometry(4.5,15,72,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:'#ffffff',map:canvasTex(256,256,(g,w)=>{const h=w/2,f=g.createRadialGradient(h,h,h*.28,h,h,h);f.addColorStop(0,'#080f22');f.addColorStop(.35,'#040814');f.addColorStop(1,'#000');g.fillStyle=f;g.fillRect(0,0,w,w)})}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.1;ground.renderOrder=-1;scene.add(crowd.group,guests.group,ground);
+ const yay=(some=1)=>{crowd.cheer(0,0,0,99,some);guests.cheer(0,0,0,99,some)};
  // 조명
  const hemi=new THREE.HemisphereLight('#a9c4ff','#1a2340',.8),key=new THREE.SpotLight('#ffffff',400,60,.42,.6,1.6),cool=new THREE.PointLight('#5a8dff',90,40,1.7),pink=new THREE.PointLight('#7a6cff',50,40,1.7),hell=new THREE.PointLight('#ff6a24',3,6,1.4);
  key.position.set(3.5,15,8);key.target.position.set(0,-1,0);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0006;key.shadow.normalBias=.03;key.shadow.camera.near=6;key.shadow.camera.far=30;
@@ -39,13 +45,22 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  const wall=new THREE.LatheGeometry(prof,144);
  {const uv=wall.attributes.uv,pos=wall.attributes.position;for(let i=0;i<uv.count;i++){const r=(Math.hypot(pos.getX(i),pos.getZ(i))/R-C0)/(1-C0);uv.setY(i,(r-HOLE)/(1-HOLE))}}
  // 무광 남색 그릇. 등고선 몇 줄만 두어 깊이가 읽히게 한다. 구멍 둘레 턱을 조금 밝게 해 검은 구멍이 또렷하다
- const skin=glow=>(g,w,h)=>{
+ const skin=(glow,q)=>(g,w,h)=>{
   const Y=v=>h*(1-v);
-  if(!glow){const f=g.createLinearGradient(0,h,0,0);[['#1b2546',0],['#1a2444',.15],['#111a35',.19],['#0f1731',.36],['#131c3b',.64],['#1a2550',1]].forEach(([c,k])=>f.addColorStop(k,c));g.fillStyle=f;g.fillRect(0,0,w,h);for(let i=0;i<h;i+=2){g.fillStyle=i%6?'#ffffff03':'#00000014';g.fillRect(0,i,w,1)}}
-  else{g.fillStyle='#000';g.fillRect(0,0,w,h);for(const [v,c,t] of [[.955,'#3a62c4',2],[.72,'#1f3a7c',1.4],[.47,'#1a3066',1.3]]){g.fillStyle=c;g.fillRect(0,Y(v)-t/2,w,t)}}
+  if(!glow){const f=g.createLinearGradient(0,h,0,0);q.wall.forEach((c,i)=>f.addColorStop([0,.15,.19,.36,.64,1][i],c));g.fillStyle=f;g.fillRect(0,0,w,h);for(let i=0;i<h;i+=2){g.fillStyle=i%6?'#ffffff03':'#00000014';g.fillRect(0,i,w,1)}}
+  else{g.fillStyle='#000';g.fillRect(0,0,w,h);for(const [v,c,t] of [[.955,q.line[0],2],[.72,q.line[1],1.4],[.47,q.line[2],1.3]]){g.fillStyle=c;g.fillRect(0,Y(v)-t/2,w,t)}}
  };
  // 화면을 가득 채우는 면이라 계산이 가벼운 무광 재질을 쓴다
- const wallMat=new THREE.MeshLambertMaterial({color:'#e2e4ec',side:THREE.DoubleSide,map:canvasTex(256,1024,skin(false)),emissive:'#fff',emissiveMap:canvasTex(64,1024,skin(true)),emissiveIntensity:.8});
+ // 경기장마다 판 색이 다르다. 밝기는 모두 비슷하게 맞춰 동전이 늘 먼저 보이게 한다
+ const LOOK={
+  base:{wall:['#1b2546','#1a2444','#111a35','#0f1731','#131c3b','#1a2550'],line:['#3a62c4','#1f3a7c','#1a3066'],plate:'#182140',dark:'#18224a',shell:'#141d3c',foot:'#131b38',rim:'#3a66d2',led:'#3a5aa8',lip:'#5f7fd6',ring:'#2c4180',cool:'#5a8dff',side:'#7a6cff'},
+  alt:{wall:['#123239','#112f36','#0b2229','#091e25','#0c262d','#11343c'],line:['#2f8f94','#1b565f','#16454e'],plate:'#102c33',dark:'#12343c',shell:'#0e2830',foot:'#0e252c',rim:'#2a9a9e',led:'#2a7680',lip:'#52aab2',ring:'#215a62',cool:'#4ab8d0',side:'#3f86b8'},
+  wave:{wall:['#2f2047','#2d1f44','#1f1433','#1b112e','#231739','#31224e'],line:['#8a5ac4','#4d3280','#3f2968'],plate:'#281b3e',dark:'#2d1e48',shell:'#241839',foot:'#211635',rim:'#8a58cc',led:'#6a489c',lip:'#9f78d6',ring:'#4a3476',cool:'#8a78ff',side:'#c06ad0'}},skins={};
+ const wallMat=new THREE.MeshLambertMaterial({color:'#e2e4ec',side:THREE.DoubleSide,map:canvasTex(256,1024,skin(false,LOOK.base)),emissive:'#fff',emissiveMap:canvasTex(64,1024,skin(true,LOOK.base)),emissiveIntensity:.8});skins.base=[wallMat.map,wallMat.emissiveMap];let worn='base';
+ function dress(name){
+  const q=LOOK[name];if(!q||name===worn)return;worn=name;const t=skins[name]??=[canvasTex(256,1024,skin(false,q)),canvasTex(64,1024,skin(true,q))];[wallMat.map,wallMat.emissiveMap]=t;
+  plate.material.color.set(q.plate);dark.color.set(q.dark);shell.material.color.set(q.shell);base.material.color.set(q.foot);baseLed.material.color.set(q.led);cool.color.set(q.cool);pink.color.set(q.side)
+ }
  // 무광 재질에 없는 은은한 윤기. 판이 기울면 올라간 쪽이 밝아지고 내려간 쪽이 어두워지며, 반사광이 비탈을 따라 미끄러진다
  const LIT={rise:{value:new THREE.Vector2},lean:{value:new V},sun:{value:new V(0,1,0)}};
  const sheen=m=>{m.onBeforeCompile=q=>{Object.assign(q.uniforms,LIT);
@@ -173,11 +188,11 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  for(let i=0;i<16;i++){const g=new THREE.Group(),b=new THREE.Mesh(pinGeo,gold),c=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial({color:'#27406a',metalness:.35,roughness:.35,emissive:'#22c8ff',emissiveIntensity:.12})),r=new THREE.Mesh(new THREE.TorusGeometry(.21,.022,8,32),led('#5fc4e6',.9));b.position.y=.17;c.position.y=.33;r.rotation.x=Math.PI/2;r.position.y=.3;b.castShadow=true;g.add(b,c,r);g.visible=false;rig.add(g);pins.push({g,cap:c,ring:r,s:0})}
  const sparks=new Sparks(900),sway=new THREE.Vector2,iq=new THREE.Quaternion;rig.add(sparks.mesh);
  // 카메라
- const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,lowTo=0,drawn=0,pit=0,jolt=0;const quake={at:-9,end:-9,n:3,x:0,y:0,turn:0,lx:1,lz:0},THUMP=[[0,1,.62],[.46,.8,.88],[.94,.62,1.12]];
+ const eye={az:.35,el:.8,dist:36,tx:0,ty:-2,tz:0,roll:0,shake:0,fov:30};let W=1,Hh=1,aspect=1,race=null,glow=0,seen=0,hits=0,clock=0,flash=0,flashC=new THREE.Color('#fff'),warp=0,heat=0,last=null,tumble=new Map(),spin=0,hero=null,lite=false,cueAt=0,S=1,TH=0,tc=1,ts=0,lowTo=0,drawn=0,pit=0,jolt=0,yayAt=-9;const quake={at:-9,end:-9,n:3,x:0,y:0,turn:0,lx:1,lz:0},THUMP=[[0,1,.62],[.46,.8,.88],[.94,.62,1.12]];
  const WHITE=new THREE.Color('#fff'),c1=new THREE.Color,c2=new THREE.Color,v1=new V,v2=new V,v3=new V,v4=new V,q1=new THREE.Quaternion,m1=new THREE.Matrix4;
  let cover=0,head=0,left=0;function fit(w,h){const t=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(t*aspect*(1-left)),h/(t*(1-cover-head)))}
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
- function reset(state){race=state;seen=hits=0;hero=null;sway.set(0,0);tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode='';c.lastAt=undefined}while(coins.length<state.n)makeCoin();
+ function reset(state){race=state;dress(state.board);seen=hits=0;hero=null;sway.set(0,0);tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode='';c.lastAt=undefined}while(coins.length<state.n)makeCoin();
   for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*COIN;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
   for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,n:3,x:0});gale.at=-9;ballAt=gulp=null;horseK=0;ball.visible=horse.visible=false;warp=flash=pit=jolt=0;TH=0}
  // 물리 좌표를 화면 속 자리로. TH는 결승에서 두 동전이 좌우로 마주 보이도록 돌리는 각이다
@@ -257,6 +272,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const calm=I.calm,G=I.game??s.t,live=s.live,idle=phase==='idle';spin+=idle?d*.42:0;
   // 새로 일어난 일에 반응
   if(!idle)for(;seen<s.cues.length;seen++){const c=s.cues[seen],p=[...s.live,...s.out].find(q=>q.id===c.id);cueAt=clock;
+   if(c.kind==='drop')yay(1);else if(c.kind==='save')yay(.6);else if(c.kind==='event')yay(.3);else if(c.kind==='final')yay(.8);
    if(c.kind==='drop'){const o=coins[c.id];tumble.set(c.id,{at:clock,from:o.g.position.clone(),q:o.g.quaternion.clone(),k:s.out.findIndex(q=>q.id===c.id),land:0});sparks.burst(0,heightAt(.1)-.2,0,18,3.6,o.color,.13,.7,7,.8)}
    if(c.kind==='save'&&p){const o=coins[c.id];wave(o.pos.x,o.pos.y,o.pos.z,.2,1.9,.5,'#9dffd6');sparks.burst(o.pos.x,o.pos.y,o.pos.z,18,4,c1.set('#a8ffdd'),.12,.7,5,.8)}
    if(c.kind==='slip'&&p){const o=coins[c.id];sparks.burst(o.pos.x,o.pos.y-.1,o.pos.z,5,2.6,c1.set('#ffb061'),.09,.4,10,.5)}
@@ -292,10 +308,10 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   gadgets(s,G,d,idle,calm);
   const open=idle?0:s.iris,win=phase==='finish'&&t>=I.cut?1:0;glow=damp(glow,win,4,d);setLip(open);pit=damp(pit,win||idle?0:s.event?.type==='hole'?1:open>.02?.62:0,2.6,d);glowMat.uniforms.pit.value=pit;
   c2.set('#ff7a2e').lerp(c1.set('#a86bff'),Math.min(1,pit*1.2));if(glow>.02&&I.winner!=null&&coins[I.winner])c2.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
-  lip.material.color.set('#5f7fd6').lerp(c2,clamp(heat*1.5-.2+open,0,1)).multiplyScalar(.75+.45*heat+.35*open);
-  line.material.color.set('#2c4180').lerp(c2,clamp(heat*1.3-.3,0,.7)).multiplyScalar(.62+.10*heat);hell.color.copy(c2);hell.intensity=.3+.9*heat+.6*open;
+  lip.material.color.set(LOOK[worn].lip).lerp(c2,clamp(heat*1.5-.2+open,0,1)).multiplyScalar(.75+.45*heat+.35*open);
+  line.material.color.set(LOOK[worn].ring).lerp(c2,clamp(heat*1.3-.3,0,.7)).multiplyScalar(.62+.10*heat);hell.color.copy(c2);hell.intensity=.3+.9*heat+.6*open;
   shaftTex.offset.y+=d*(.35+heat*1.4);shaft.material.color.set('#0e1730').lerp(c2,clamp(heat*.5+open*.4,0,1)*.16);wallMat.emissiveIntensity=.8-.3*heat;
-  rimLed.material.color.set('#3a66d2').multiplyScalar(.62-.25*heat);if(glow>.02&&I.winner!=null&&coins[I.winner])rimLed.material.color.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
+  rimLed.material.color.set(LOOK[worn].rim).multiplyScalar(.62-.25*heat);if(glow>.02&&I.winner!=null&&coins[I.winner])rimLed.material.color.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
   // 위에서 내려다볼 때는 유리관이 구멍 속에 비쳐 보이지 않게 한다
   const side=1-ease((eye.el-.5)/.25);glass.material.opacity=.17*side;glass.visible=side>.02;
   pad=Math.max(0,pad-d*1.1);hoops.forEach((h,i)=>{let k=pad*.7;for(const [id,f] of tumble){const y=coins[id].g.position.y;if(!f.land)k=Math.max(k,1-Math.abs(y-h.position.y)*.9),k>.2&&padC.copy(coins[id].color)}h.material.color.set('#24376e').multiplyScalar(side).lerp(padC,clamp(k*1.4,0,1)).multiplyScalar(1+1.2*k)});baseLed.material.color.set('#3a5aa8').lerp(padC,Math.max(pad,glow*.8)).multiplyScalar(.8+pad+glow*.5);
@@ -352,7 +368,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const idleTop=idle&&cover>.1;let el=idleTop?.86:tall?1.02:.88,az=idle&&!tall?.35+Math.sin(clock*.12)*.35:.05*Math.sin(clock*.21),ty=idleTop?-1.05:tall?-1.05:-.74,w=4.42,h=idleTop?3.95:4.22,k=2.2;
   if(phase==='intro'){const f=ease(t/1.5);el=1.25+(el-1.25)*f;az=1.3*(1-f);w=4.9;k=9}
   // 경기 중에는 판 전체를 한 자리에서 보여 준다. 사람 수나 위험에 따라 당겼다 풀었다 하지 않고, 결승에서 한 번만 다가간다
-  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1);el+=(1.04-el)*f;ty+=(-1.35-ty)*f;w+=((s.n>2?3.85:4.15)-w)*f;h+=(w*.96-h)*f;k=2.2}
+  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1);el+=(1.04-el)*f;ty+=(-1.35-ty)*f;w+=(4.40-w)*f;h+=(4.24-h)*f;k=2.2}
   const lost=tumble.size&&!hero?Math.max(...[...tumble.values()].map(f=>f.at)):-9,decisive=!hero&&(phase==='finish'||I.hold);
   if(decisive&&clock-lost<1.5&&!calm){el=.34;ty=-5.0;w=2.9;h=3.4;k=6.5;az=.25}
   if(many){el=.30;ty=2.4;w=2.75;h=3.4;az=0;k=5}
@@ -367,6 +383,10 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   eye.shake=Math.max(0,eye.shake-d*.75);const q=calm||lite?0:eye.shake,sx=Math.sin(clock*61)*q*.5,sy=Math.cos(clock*53)*q*.5;
   cam.fov=eye.fov;cam.position.set(Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(sx*.4,eye.ty+sy*.4,0);cam.rotateZ(eye.roll);if(cover>.002||left)cam.setViewOffset(W,Hh,-left*W/2,(cover-head)*Hh/2,W,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();
   back.position.copy(cam.position);
+  // ---- 구경꾼: 위에서 볼 때는 판 둘레, 아래를 볼 때는 받침 둘레. 당첨되면 동전 밑으로 모여 뛴다
+  {const up=ease((eye.el-.5)/.2);crowd.step(clock,c1.set('#4a6fe0').lerp(c2,clamp(heat+open,0,.7)).multiplyScalar(.36));guests.step(clock,c1.set('#7a8cff').multiplyScalar(.4));crowd.group.visible=up>.02;ground.visible=up>.02;crowd.U.grow.value=1;ground.material.opacity=up;
+   const mode=hero||many?'party':'pad';if(guests.mode!==mode){guests.mode=mode;const low=hero?.low;guests.seats.forEach((q,i)=>{const k=i-3;if(mode==='party')Object.assign(q,{x:k*.66,y:(many?.80:low?FLOOR+.72:1.24)+Math.abs(k)*.08,z:.85-Math.abs(k)*.08,size:.56});else{const a=ringOf(7,1.25,2.35,FLOOR+.62,.86,.62)[i];Object.assign(q,a)}});guests.lay();yayAt=-9}
+   guests.group.visible=!calm&&mode==='party'||decisive;guests.U.grow.value=mode==='party'?outBack(clamp((clock-(hero?hero.at??=clock:cueAt)-.15)/.5,0,1)):1;if(mode==='party'&&clock-yayAt>1.2){yayAt=clock;yay(.85)}}
   LIT.sun.value.copy(key.position).sub(key.target.position).normalize().transformDirection(cam.matrixWorldInverse);LIT.lean.value.set(0,1,0).applyQuaternion(rig.quaternion);LIT.lean.value.y=0;LIT.lean.value.multiplyScalar(2.2).applyQuaternion(iq.copy(cam.quaternion).invert());
   flash=Math.max(0,flash-d*(1.2+flash*4));warp=damp(warp,pit*.055,5,d);const u=post.mix.uniforms,c0=project(v1.set(0,-3,0));u.mid.value.set(c0.x/W,1-c0.y/Hh);u.warp.value=calm?0:warp;u.flash.value=calm?0:flash*.55;u.tint.value.copy(flashC);u.dark.value=.42+.16*heat*(duel?1:.5);u.glow.value=.16+.05*heat+.22*glow;
   hemi.intensity=.75-.15*(duel?heat:0);key.intensity=270-40*(duel?heat:0);

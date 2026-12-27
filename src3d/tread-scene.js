@@ -1,6 +1,7 @@
-import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,Puffs,damp,ease,outBack} from './gfx.js';
+import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,Puffs,damp,ease,outBack,frame} from './gfx.js';
 import {makeCharacter,setMood,limb,TINT} from './tread-cast.js';
 import {fast} from './tread-engine.js';
+import {createCrowd} from './crowd.js';
 // L은 가로 폭과 몸 크기의 기준, LZ는 화면에 그리는 벨트 길이다. 세로 화면에서는 더 길게 그려 화면을 채운다
 let LZ=17;
 // 캐릭터를 그리는 크기. 벨트가 넓고 길어 보이도록 부딪히는 크기보다 조금 작게 그린다(팔이 바깥까지 닿는다)
@@ -22,16 +23,21 @@ export function createTreadScene(canvas){
  const glowTex=canvasTex(128,128,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);f.addColorStop(0,'#fff');f.addColorStop(.35,'#fff8');f.addColorStop(1,'#fff0');g.fillStyle=f;g.fillRect(0,0,w,w)});
  const flare=(map,c)=>new THREE.MeshBasicMaterial({map,color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
  // ---- 러닝머신: 폭이 인원에 따라 달라지므로 필요할 때 다시 만든다
- let scr,flow,rig=null,W=4.8,belt,beltTex,edgeLed,railLed=[],consoleTex,consoleCtx,cup,coffee,cupR=3,cupZ=2.6,rimRing;
+ let scr,flow,rig=null,W=4.8,belt,beltTex,edgeLed,railLed=[],consoleTex,consoleCtx,cup,coffee,cupR=3,cupZ=2.6,rimRing,KEEP=[],dash=null;
  const rubber=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#141d31';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.fillStyle=y%8?'#ffffff06':'#00000040';g.fillRect(0,y,w,2)}
   g.strokeStyle='#5fe8d02e';g.lineWidth=9;g.lineJoin='round';for(let i=0;i<2;i++){const y=h*(i+.25)/2;g.beginPath();g.moveTo(w*.32,y);g.lineTo(w*.5,y+h*.11);g.lineTo(w*.68,y);g.stroke()}
   g.fillStyle='#5fe8d024';for(let i=0;i<8;i++)for(const x of [.06,.935])g.fillRect(w*x,h*(i+.2)/8,w*.008,h*.06)});rubber.wrapT=THREE.RepeatWrapping;rubber.anisotropy=8;
- const coffeeMat=new THREE.ShaderMaterial({uniforms:{T:{value:0},R:{value:3},w:{value:Array.from({length:5},()=>new THREE.Vector4(0,0,9,0))},heat:{value:0}},vertexShader:'varying vec2 q;varying vec3 e;void main(){q=position.xy;vec4 m=modelViewMatrix*vec4(position,1.);e=-m.xyz;gl_Position=projectionMatrix*m;}',
-  fragmentShader:`varying vec2 q;varying vec3 e;uniform float T,R,heat;uniform vec4 w[5];
+ // 음료: a 어두운 곳, b 밝은 줄무늬, e 가장자리. 잔이 벨트보다 밝아지지 않게 우유도 저녁 불빛 아래 색으로 둔다
+ const LOOK={
+  base:{a:[.040,.013,.005],b:[.15,.060,.020],e:[.30,.135,.045],drop:'#5a2a10',deep:'#2a1006',crown:'#6b3416',china:'#24304c',rim:'#8fdfff',saucer:'#3f7fa8',rail:'#2fd9bf',table:'#ffffff'},
+  alt:{a:[.165,.044,.064],b:[.30,.115,.142],e:[.41,.19,.215],drop:'#c25f72',deep:'#3c121b',crown:'#c96a7c',china:'#33233f',rim:'#ffb0cc',saucer:'#94527a',rail:'#f272ae',table:'#ffd8ee'},
+  mix:{a:[.041,.072,.016],b:[.112,.164,.046],e:[.195,.25,.08],drop:'#6f8a34',deep:'#182006',crown:'#78923c',china:'#1c3532',rim:'#c4eca0',saucer:'#4f8a66',rail:'#8fd456',table:'#d6ffe6'}};let worn='';
+ const coffeeMat=new THREE.ShaderMaterial({uniforms:{A:{value:new V},B:{value:new V},E:{value:new V},T:{value:0},R:{value:3},w:{value:Array.from({length:5},()=>new THREE.Vector4(0,0,9,0))},heat:{value:0}},vertexShader:'varying vec2 q;varying vec3 e;void main(){q=position.xy;vec4 m=modelViewMatrix*vec4(position,1.);e=-m.xyz;gl_Position=projectionMatrix*m;}',
+  fragmentShader:`varying vec2 q;varying vec3 e;uniform float T,R,heat;uniform vec4 w[5];uniform vec3 A,B,E;
   float H(vec2 p){float h=.022*sin(p.x*3.1+T*1.4+sin(p.y*2.))+.022*sin(p.y*3.7-T*1.2);for(int i=0;i<5;i++){float d=length(p-w[i].xy),a=w[i].z;h+=w[i].w*sin(d*8.-a*15.)*exp(-d*.55-a*1.9)*step(d,a*4.5+.3);}return h;}
   void main(){float r=length(q)/R,k=.04,h=H(q);vec2 n=vec2(H(q+vec2(k,0.))-h,H(q+vec2(0.,k))-h)/k;float a=atan(q.y,q.x)-r*2.6+T*.32;
    float c=smoothstep(.55,1.,.5+.5*sin(a*3.+2.2*sin(r*9.+a)+sin(r*17.-a*2.)*.6))*smoothstep(.98,.2,r)*.8;
-   vec3 col=mix(vec3(.040,.013,.005),vec3(.15,.060,.020),c)+vec3(.30,.135,.045)*smoothstep(.93,1.,r)*.8;
+   vec3 col=mix(A,B,c)+E*smoothstep(.93,1.,r)*.8;
    vec3 N=normalize(vec3(-n.x,-n.y,1.));float s=pow(max(0.,dot(N,normalize(vec3(.12,.42,.9)))),70.);col+=vec3(1.,.84,.66)*s*.34+vec3(.5,.7,1.)*pow(max(0.,dot(N,normalize(vec3(-.5,.6,.62)))),24.)*.05;
    gl_FragColor=vec4(col*(1.+heat*.25),1.);}`});
  const flowMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{T:{value:0},rush:{value:0},back:{value:0}},vertexShader:'varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -48,15 +54,13 @@ export function createTreadScene(canvas){
    g.save();g.filter='blur(26px)';g.fillStyle='#2fd9bf26';for(const s of [-1,1])g.fillRect(X(s*3.9)-1.3*U,Y(-15),2.6*U,15*U);g.restore();
    {g.save();g.filter='blur(10px)';g.fillStyle='#02040bcc';g.fillRect(X(-3.1),Y(-17),6.2*U,17.5*U);g.beginPath();g.ellipse(X(.4),Y(3.6),6.4*U,5.6*U,0,0,TAU);g.fill();g.restore()}
    const v=g.createRadialGradient(X(0),Y(-3),13*U,X(0),Y(-3),34*U);v.addColorStop(0,'#04060f00');v.addColorStop(1,'#04060fff');g.fillStyle=v;g.fillRect(0,0,w,w)});
-  const top=new THREE.Mesh(new THREE.PlaneGeometry(64,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:T}));top.position.set(0,TY,-64*.12);room.add(top);
+  const top=room.top=new THREE.Mesh(new THREE.PlaneGeometry(64,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:T}));top.position.set(0,TY,-64*.12);room.add(top);
   const dim=(c,o={})=>std({color:c,roughness:.5,envMapIntensity:.45,...o}),put=(geo,m,x,y,z,sx=1,sy=sx,sz=sx,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.y=ry;room.add(o);return o};
   // 원두, 각설탕, 마카롱, 도넛 상자 대신 작은 접시와 음료
   const bean=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),dim('#5a3018',{roughness:.35}),64);{let k=3;const r=()=>(k=k*16807%2147483647)/2147483647,m=new THREE.Matrix4,e=new THREE.Euler,u=new THREE.Quaternion;for(let i=0;i<64;i++){const near=i<40,a=r()*TAU,R=near?2+r()*3.6:0,x=near?-7.4+Math.cos(a)*R*.7:(r()<.5?-1:1)*(5.4+r()*8),z=near?2.4+Math.sin(a)*R*.6:-14+r()*20;m.compose(new V(x,TY+.18,z),u.setFromEuler(e.set(r()*.4,r()*TAU,0)),new V(.34,.17,.23));bean.setMatrixAt(i,m)}}room.add(bean);
   const cube=new THREE.BoxGeometry(.92,.92,.92),sugar=dim('#c9d2e6',{roughness:.8});for(const[x,y,z,a]of[[7.3,.46,1.6,.3],[8.4,.46,2.0,-.2],[7.75,1.38,1.8,.55],[9.0,.46,.7,.9]])put(cube,sugar,x,TY+y,z,1,1,1,a);
-  const shell=new THREE.SphereGeometry(1,28,14),disk=new THREE.CylinderGeometry(1,1,1,32);const mac=(x,z,c,y=0)=>{const m=dim(c,{roughness:.6});put(shell,m,x,TY+.62+y,z,1.12,.42,1.12);put(shell,m,x,TY+.30+y,z,1.12,.34,1.12);put(disk,dim('#d8c8b4'),x,TY+.46+y,z,1.02,.16,1.02)};
-  put(disk,dim('#1d2a4c',{roughness:.3}),-9.6,TY+.08,-7.2,3.3,.14,3.3);put(new THREE.TorusGeometry(3.25,.045,8,80).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#7a4fd0'}),-9.6,TY+.18,-7.2);mac(-10.7,-6.7,'#b85a86',.1);mac(-8.6,-6.3,'#5fa690',.1);mac(-9.7,-8.5,'#c09a4a',.1);mac(-9.65,-7.1,'#7f6ac0',1.0);
-  // 얼음 음료: 빛나는 빨대가 네온 분위기를 잇는다
-  put(new THREE.CylinderGeometry(1.75,1.35,5.2,32,1,true),dim('#7fc6e8',{transparent:true,opacity:.22,roughness:.1,side:THREE.DoubleSide,depthWrite:false}),10.4,TY+2.7,-8.6);put(new THREE.CylinderGeometry(1.55,1.28,3.7,32),dim('#8a3f7a',{emissive:'#5a1f58',emissiveIntensity:.5}),10.4,TY+2.0,-8.6);put(new THREE.TorusGeometry(1.75,.05,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#5fb6d8'}),10.4,TY+5.3,-8.6);{const s=put(new THREE.CylinderGeometry(.13,.13,7,10),new THREE.MeshBasicMaterial({color:'#e0609f'}),10.7,TY+4.4,-8.4);s.rotation.z=-.22}
+  const shell=new THREE.SphereGeometry(1,28,14),disk=new THREE.CylinderGeometry(1,1,1,32);const mac=(x,z,c,y=0)=>{const m=dim(c,{roughness:.6});put(shell,m,x,TY+.62+y,z,1.12,.42,1.12);put(shell,m,x,TY+.30+y,z,1.12,.34,1.12);put(disk,dim('#6e665c'),x,TY+.46+y,z,1.02,.16,1.02)};
+  put(disk,dim('#1d2a4c',{roughness:.3}),-9.6,TY+.08,-7.2,3.3,.14,3.3);put(new THREE.TorusGeometry(3.25,.045,8,80).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#3a2766'}),-9.6,TY+.18,-7.2);mac(-10.7,-6.7,'#5e3048',.1);mac(-8.6,-6.3,'#31564c',.1);mac(-9.7,-8.5,'#5f4d28',.1);mac(-9.65,-7.1,'#43386a',1.0);
   // 낮은 각도에서 멀리 보이는 가게 불빛
   let k=11;const r=()=>(k=k*16807%2147483647)/2147483647,cs=['#ff9a4a','#5fd0ff','#ff6fb0','#ffd27a','#8f7aff'];const bokeh=canvasTex(128,128,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);f.addColorStop(0,'#ffffff90');f.addColorStop(.62,'#ffffffa0');f.addColorStop(.80,'#ffffff50');f.addColorStop(1,'#fff0');g.fillStyle=f;g.fillRect(0,0,w,w)});for(let i=0;i<20;i++){const z=1.5+r()*2.2,m=new THREE.Mesh(new THREE.PlaneGeometry(z*2,z*2),new THREE.MeshBasicMaterial({map:bokeh,color:new THREE.Color(cs[i%5]).multiplyScalar(.10+.10*r()),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(-34+i*3.5+r()*2,.5+r()*9,-44-r()*5);room.add(m)}
  }
@@ -82,18 +86,20 @@ export function createTreadScene(canvas){
   // 조작판
   const cv=consoleCtx??=(()=>{const c=document.createElement('canvas');c.width=512;c.height=192;return c.getContext('2d')})();consoleTex??=(()=>{const t=new THREE.CanvasTexture(cv.canvas);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
   // 속도계는 벨트 머리 위에서 카메라를 마주 보게 눕혀, 어느 화면에서도 숫자가 읽히게 한다
-  const pw=Math.min(W*.60,3.3),ph=pw*.375,lean=-.62,panel=box(pw+.26,ph+.26,.20,dark,0,1.16,-LZ-.74);panel.rotation.x=lean;scr=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:consoleTex}));scr.position.set(0,1.16+.105*Math.sin(-lean)+.01,-LZ-.74+.115*Math.cos(lean));scr.rotation.x=lean;rig.add(scr);
+  const pw=Math.min(W*.60,3.3),ph=pw*.375,lean=-.62,panel=box(pw+.26,ph+.26,.20,dark,0,1.16,-LZ-.74);scr=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),new THREE.MeshBasicMaterial({map:consoleTex}));scr.position.set(0,.01,.115);dash=new THREE.Group();dash.position.set(0,1.16,-LZ-.74);dash.rotation.order='YXZ';dash.rotation.x=lean;panel.position.set(0,0,0);dash.add(panel,scr);rig.add(dash);
   // 급가속은 끝을 향해 쏟아지는 불꽃 줄기, 역회전은 앞으로 거슬러 오르는 파란 물결
   flow=new THREE.Mesh(new THREE.PlaneGeometry(W,LZ+.4),flowMat);flow.rotation.x=-Math.PI/2;flow.position.set(0,.022,-LZ/2+.2);flow.renderOrder=1;flow.visible=false;rig.add(flow);
   // 떨어지는 끝을 알리는 선
   edgeLed=new THREE.Mesh(new THREE.BoxGeometry(W,.03,.05),led('#ff6a2a'));edgeLed.position.set(0,.012,-.02);rig.add(edgeLed);
   // 커피잔
-  cupR=Math.max(2.75,W/2+.62);cupZ=cupR*.86+.35;cup=new THREE.Group();cup.position.set(0,CUPY,cupZ);rig.add(cup);
+  cupR=Math.max(2.45,W/2+.16);cupZ=cupR*.84+.30;
+  // 화면에서 잘리면 안 되는 점들: 속도계, 벨트 네 귀퉁이, 커피잔 둘레
+  {const a=W/2+.5,p=Math.min(W*.60,3.3)/2+.14;KEEP=[[-a,.1,.4],[a,.1,.4],[-a,.1,-LZ-.9],[a,.1,-LZ-.9],[-p,1.72,-LZ-1.0],[p,1.72,-LZ-1.0],[-p,.7,-LZ-.6],[p,.7,-LZ-.6]];for(let i=0;i<12;i++){const q=i/12*TAU;KEEP.push([Math.cos(q)*(cupR+.2),CUPY+.38,cupZ+Math.sin(q)*(cupR+.2)])}KEEP.push([0,CUPY-1.1,cupZ+cupR*.93])}cup=new THREE.Group();cup.position.set(0,CUPY,cupZ);rig.add(cup);
   const wall=[[cupR*.50,-2.9],[cupR*.72,-2.5],[cupR*.93,-1.3],[cupR+.02,0],[cupR+.06,.32],[cupR+.12,.38],[cupR+.19,.33],[cupR+.18,.05],[cupR*.93+.19,-1.3],[cupR*.72+.2,-2.6],[cupR*.52+.1,-3.1]].map(q=>new THREE.Vector2(...q));
-  const china=std({color:'#24304c',roughness:.28,metalness:.1,envMapIntensity:.9,side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.LatheGeometry(wall,80),china);c.receiveShadow=true;cup.add(c);
+  const china=cup.china=std({color:'#24304c',roughness:.28,metalness:.1,envMapIntensity:.9,side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.LatheGeometry(wall,80),china);c.receiveShadow=true;cup.add(c);
   rimRing=new THREE.Mesh(new THREE.TorusGeometry(cupR+.12,.022,8,110),led('#8fdfff'));rimRing.rotation.x=Math.PI/2;rimRing.position.y=.385;cup.add(rimRing);
   const h=new THREE.Mesh(new THREE.TorusGeometry(cupR*.36,.2,14,40,Math.PI*1.25),china);h.position.set(cupR+.02,-1.0,0);h.rotation.z=-Math.PI*.62;cup.add(h);
-  const plate=new THREE.Mesh(new THREE.LatheGeometry([[0,.0],[cupR*.62,.0],[cupR*.72,.12],[cupR*1.45,.52],[cupR*1.5,.60],[cupR*1.44,.64],[cupR*.7,.26],[0,.2]].map(q=>new THREE.Vector2(...q)),72),china);plate.position.y=TY-CUPY+.04;cup.add(plate);const pr=new THREE.Mesh(new THREE.TorusGeometry(cupR*1.47,.03,8,110),led('#3f7fa8'));pr.rotation.x=Math.PI/2;pr.position.y=TY-CUPY+.68;cup.add(pr);
+  const plate=new THREE.Mesh(new THREE.LatheGeometry([[0,.0],[cupR*.62,.0],[cupR*.72,.12],[cupR*1.45,.52],[cupR*1.5,.60],[cupR*1.44,.64],[cupR*.7,.26],[0,.2]].map(q=>new THREE.Vector2(...q)),72),china);plate.position.y=TY-CUPY+.04;cup.add(plate);const pr=new THREE.Mesh(new THREE.TorusGeometry(cupR*1.47,.03,8,110),led('#3f7fa8'));pr.rotation.x=Math.PI/2;pr.position.y=TY-CUPY+.68;cup.add(pr);cup.ring=pr;worn='';
   for(const s of [-1,1])for(const z of [-1.6,-LZ+.6]){box(.36,-TY-.6,.5,deep,s*(W/2+.1),(TY-.6)/2,z);box(1.0,.22,1.3,dark,s*(W/2+.1),TY+.12,z)}
   coffee=new THREE.Mesh(new THREE.CircleGeometry(cupR+.03,72),coffeeMat);coffee.rotation.x=-Math.PI/2;cup.add(coffee);coffeeMat.uniforms.R.value=cupR
  }
@@ -124,12 +130,19 @@ export function createTreadScene(canvas){
  const starGeo=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+Math.PI/2,r=i%2?.045:.105;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}return new THREE.ShapeGeometry(s)})(),starMat=new THREE.MeshBasicMaterial({color:'#ffe14d',side:THREE.DoubleSide});
  const stars=Array.from({length:5},()=>{const g=new THREE.Group();for(let i=0;i<4;i++)g.add(new THREE.Mesh(starGeo,starMat));g.visible=false;scene.add(g);return{g,id:-1,at:-9}});
  // ---- 상태
+ let yayAt=-9;
+ // 구경꾼: 탁자 위에서 러닝머신을 올려다본다. 누가 매달리거나 빠지면 폴짝거린다
+ const fans=createCrowd([[-7.2,-2.6],[-5.6,-11.4],[-7.6,2.8],[6.0,-8.2],[5.8,-13.0]].map(([x,z],i)=>({x,y:TY+1.36,z,size:1.62+((i*7)%5)*.05,turn:x<0?.72:-.30,dim:.105,hop:1.15})),{kinds:[1,2,3,0,6,9,4,10,7,8],sun:[.2,.9,.4]});scene.add(fans.group);
  const cast=[],eye={az:0,el:.62,dist:18,tx:0,ty:-1,tz:-1.5,shake:0,fov:32};
  let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',close=0,drawn=0,spare;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
- function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?17:14;if(z!==LZ){LZ=z;if(rig){build(W/L)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.75}
+ function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?14.6:14;if(z!==LZ){LZ=z;if(rig){build(W/L);if(race)dress(race.board)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.75}
+ function dress(name){
+  const q=LOOK[name]||LOOK.base;if(worn===name)return;worn=name;const u=coffeeMat.uniforms;u.A.value.fromArray(q.a);u.B.value.fromArray(q.b);u.E.value.fromArray(q.e);
+  drops.material.color.set(q.drop);drops.material.emissive.set(q.deep);for(const c of crown)c.m.material.color.set(q.crown);cup.china.color.set(q.china);cup.ring.material.color.set(q.saucer);room.top.material.color.set(q.table);for(const m of railLed)m.color.set(q.rail)
+ }
  function reset(s){
   const same=race&&race.n===s.n;race=s;seen=hits=0;flash=0;sparks.clear();puffs.clear();for(const f of flying)drop(f.g);flying.length=0;for(const q of stars)q.g.visible=false;for(const d of D)d.l=0;for(const g of props.values())drop(g);props.clear();for(const r of rings){r.t=9;r.m.visible=false}
-  if(!rig||Math.abs(W-s.width*L)>.01)build(s.width);
+  if(!rig||Math.abs(W-s.width*L)>.01)build(s.width);dress(s.board);
   while(cast.length<s.n){const c=makeCharacter(cast.length%16);scene.add(c.root);cast.push(c)}
   cast.forEach((c,i)=>{c.yaw=0;c.fall=null;c.wet=0;c.foam.visible=false;c.look=0;c.home=c.root.visible&&i<s.n&&Math.abs(c.root.position.y)<1.2&&c.root.position.z<.2?c.root.position.clone():null;c.slip='';c.in=0;c.sq=0;c.sqv=0;c.airY=0;c.root.visible=i<s.n;c.root.scale.setScalar(s.r*L/.46*BODY)})
  }
@@ -170,6 +183,7 @@ export function createTreadScene(canvas){
   // ---- 새로 일어난 일
   if(!idle)for(;seen<s.cues.length;seen++){const c=s.cues[seen],p=[...s.live,...s.out].find(q=>q.id===c.id),o=p&&cast[p.id];
    if(c.kind==='dip'||c.kind==='drop'){const r=o.root.position;o.fall={at:clock,x:r.x,y:r.y,z:r.z,tx:clamp(r.x*.9,-cupR+.7,cupR-.7),tz:cupZ-cupR*.60+Math.sin(p.id*2.1)*.16,k:c.kind==='drop'?s.out.findIndex(q=>q.id===c.id):-1,hit:0,up:0,big:c.kind==='drop'&&(I.hold||s.done||s.draw==='first')};}
+   fans.cheer(0,0,0,99,{dip:.8,drop:1,save:.7,slip:.5,trip:.35,event:.3}[c.kind]||0);
    if(c.kind==='relaunch'){o.fall&&(o.fall.up=clock);splash(o.fall?.tx??0,o.fall?.tz??cupZ,.55)}
    if(c.kind==='save'){const r=o.root.position;ring(r.x,.05,-.3,1.5,.5,'#9dffd6');sparks.burst(r.x,.4,-.2,30,4.4,c1.set('#a8ffdd'),.15,.8,6,.8);flash=.08;flashC.set('#7dffc8')}
    if(c.kind==='slip'){const r=o.root.position;sparks.burst(r.x,.1,.25,9,2.6,c1.set('#ffd0a0'),.10,.4,9,.4)}
@@ -186,10 +200,10 @@ export function createTreadScene(canvas){
   const danger=idle||fin?0:Math.max(0,...live.map(p=>p.grip?1-.45*clamp(p.grip.b,0,1):clamp((p.y-.72)/.28,0,.5)));heat=damp(heat,danger,5,d);glow=damp(glow,win?1:0,4,d);
   if(idle)travel+=d*.30;else if(intro)travel+=d*.35*clamp((t-.9)/1.2,0,1);else if(!fin)travel=s.travel+(travel>s.travel+.9||travel<s.travel-.9?0:0);
   const go=idle||intro?travel:s.travel;rubber.offset.y=(go*LZ*LP/4)%1;belt.material.emissiveIntensity=.30+.22*(fast(s)||key2?1:0);screenText(s,I);
-  c2.set(s.event?.type==='reverse'?'#3a9dff':fast(s)||key2?'#ff7a3a':'#2fd9bf').multiplyScalar(.62+.35*Math.sin(clock*(3+s.belt*9))*(fast(s)||key2?1:.12));for(const m of railLed)m.color.lerp(c2,1-Math.exp(-9*d));
+  c2.set(s.event?.type==='reverse'?'#3a9dff':fast(s)||key2?'#ff7a3a':(LOOK[s.board]||LOOK.base).rail).multiplyScalar(.62+.35*Math.sin(clock*(3+s.belt*9))*(fast(s)||key2?1:.12));for(const m of railLed)m.color.lerp(c2,1-Math.exp(-9*d));
   scr.material.color.setScalar(1.25);
   edgeLed.material.color.set('#ff5a1e').multiplyScalar(.62+1.0*heat+(heat>.5?.3*Math.sin(clock*14):0));warm.intensity=3.2*heat;
-  rimRing.material.color.set('#8fdfff').lerp(c1.set('#ff8a4a'),heat*.9).multiplyScalar(.55+.6*heat+.4*glow);
+  rimRing.material.color.set((LOOK[s.board]||LOOK.base).rim).lerp(c1.set('#ff8a4a'),heat*.9).multiplyScalar(.55+.6*heat+.4*glow);
   {const f=flowMat.uniforms,e=!calm&&!idle&&!intro&&!fin?s.event?.type:'';f.T.value=clock;f.rush.value=damp(f.rush.value,e==='rush'||fast(s)&&!idle&&!intro&&!fin&&!calm?1:0,7,d);f.back.value=damp(f.back.value,e==='reverse'?1:0,9,d);flow.visible=f.rush.value+f.back.value>.02}
   const u=coffeeMat.uniforms;u.T.value=clock;u.heat.value=heat;for(const v of u.w.value)v.z+=d;
   const idleRow=cover>.1?1.6:LZ*.27;
@@ -268,15 +282,17 @@ export function createTreadScene(canvas){
   // ---- 카메라: 떨어지는 끝과 커피잔 뒤에서 본다. 위험할수록 다가간다
   const tall=aspect<.85,idleTop=idle&&cover>.1,reach=clamp(Math.max(0,...live.filter(p=>!p.dip).map(p=>1-p.y)),0,1);
   // 넓은 화면에서는 벨트를 비스듬히 놓아 가로 폭까지 길이로 쓴다
-  const slant=tall?0:.46+.20*clamp((aspect-1.15)/.6,0,1);
-  let el=tall?.80:.72,az=slant+(idle?Math.sin(clock*.23)*(tall?.12:.06):0),tx=tall?0:.45,ty=tall?-1:-1.05,tz=tall?-6.75:-5.35,w=tall?W/2+1.15:W/2+4.1,h=tall?8.8:7.35-3.2*(slant-.46),k=2.4;
+  const slant=tall?0:.60+.38*clamp((aspect-1.1)/.6,0,1);
+  let el=tall?.76:.80,az=slant+(idle?Math.sin(clock*.23)*(tall?.12:.06):0),tx=tall?0:.45,ty=tall?-1:-1.05,tz=tall?-6.75:-5.35,w=tall?W/2+1.15:W/2+4.1,h=tall?8.8:7.35-3.2*(slant-.46),k=2.4;
   if(idleTop){el=.40;ty=.2;tz=-3.4;w=W/2+.45;h=2.6}
-  else if(idle){el=tall?.62:.60;ty=tall?-.8:-.9;h=tall?8.2:7.0}
+  else if(idle)el=tall?.68:.74;
+  const whole=idleTop?null:frame(KEEP,{el,az,fov:eye.fov,aspect:aspect*(1-(I.left||0)/Wd),free:1-cover-head,pad:tall?[.02,.02,.012,.012]:[.03,.03,.03,.02]});let near2=0;
+  if(whole){tx=whole.tx;ty=whole.ty;tz=whole.tz}
   // 막판에도 벨트와 속도계가 그대로 보이게 두고, 남은 모두가 마지막 하트로 매달린 순간에만 가까이 간다
   close=damp(close,phase==='run'&&key2&&live.length&&live.every(p=>p.grip&&(s.hearts?p.hearts===1:live.length===2))?1:0,2.2,d);
   if(phase==='run'&&key2&&!calm){
-   const f=ease((G-(s.final??s.duel))/1.4),n=f*close*(.45+.55*heat),xs=live.map(p=>p.dip?(cast[p.id].fall?.tx??p.x*L)*1.2:p.x*L),lo=Math.min(...xs)-1.0,hi=Math.max(...xs)+1.0,go=(a,b,c)=>{const q=a+(b-a)*f;return q+(c-q)*n};
-   el=go(el,el,.66);ty=go(ty,ty,-1.3);tz=go(tz,tz,tall?-4.0:-3.2);h=go(h,h,tall?6.6:5.6);w=go(w,w,tall?Math.max((hi-lo)/2,2.6):W/2+2.6);tx=go(tx,tx,(lo+hi)/2);k=2.0
+   const f=ease((G-(s.final??s.duel))/1.4),n=near2=f*close*(.45+.55*heat),xs=live.map(p=>p.dip?(cast[p.id].fall?.tx??p.x*L)*1.2:p.x*L),lo=Math.min(...xs)-1.0,hi=Math.max(...xs)+1.0,go=(a,b,c)=>{const q=a+(b-a)*f;return q+(c-q)*n};
+   el=go(el,el,.66);ty=go(ty,ty,-1.3);tz=go(tz,tz,tall?-4.0:-3.2);h=tall?6.6:5.6;w=tall?Math.max((hi-lo)/2,2.6):W/2+2.6;tx=go(tx,tx,(lo+hi)/2);k=2.0
   }
   const falling=[...live,...s.out].map(p=>cast[p.id].fall).filter(f=>f&&f.big),lost=falling.length?Math.max(...falling.map(f=>f.at)):-9,decisive=(fin||I.hold)&&!win&&clock-lost<2.2;
   if(decisive&&!calm){const f=falling.find(q=>q.at===lost);el=.56;az*=.5;tx=f.tx*.6;ty=CUPY+1.25;tz=f.tz-.2;w=2.4;h=3.0;k=5.2}
@@ -286,13 +302,14 @@ export function createTreadScene(canvas){
   const need=()=>{const q=Math.tan(eye.fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(az),sa=Math.sin(az),up=tall?.83:.90;let m=0;
    for(const p of live){const r=p.dip?{x:(p.dip.x1??p.x)*L,y:0,z:zAt(p.dip.y1??1)}:cast[p.id].root.position,X=r.x-tx,Y=r.y+1.75*H-ty,Z=r.z-tz,a=X*sa*ce+Y*se+Z*ca*ce;m=Math.max(m,a+(Math.abs(X*ca-Z*sa)+.55*H)/(q*aspect*.97),a+(-X*sa*se+Y*ce-Z*ca*se)/(q*up))}
    return m};
-  const dist=phase==='run'&&key2&&!decisive&&!calm?Math.max(fit(w,h),need()):fit(w,h);
+  const shut=decisive&&!calm||win||idleTop||!whole,dist=shut?fit(w,h):near2>.001?whole.dist+(Math.max(fit(w,h),need())-whole.dist)*near2:whole.dist;
   if(d===0||I.snap){Object.assign(eye,{el,az,tx,ty,tz,dist})}else{eye.el=damp(eye.el,el,k,d);eye.az=damp(eye.az,az,k,d);eye.tx=damp(eye.tx,tx,k,d);eye.ty=damp(eye.ty,ty,k,d);eye.tz=damp(eye.tz,tz,k,d);eye.dist=damp(eye.dist,dist,k,d)}
   if(I.cam){const c=I.cam;Object.assign(eye,{el:c.el,az:c.az,tx:c.tx||0,ty:c.ty,tz:c.tz,dist:fit(c.w,c.h)})}
   eye.shake=Math.max(0,eye.shake-d*.7);const q=calm||I.lite?0:eye.shake,sx=Math.sin(clock*61)*q*.4,sy=Math.cos(clock*53)*q*.4;
-  cam.fov=eye.fov;cam.position.set(eye.tx+Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,eye.tz+Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(eye.tx+sx*.4,eye.ty+sy*.4,eye.tz);if(cover>.002||head>.001||I.left)cam.setViewOffset(Wd,Hh,-(I.left||0)/2,(cover-head)*Hh/2,Wd,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();back.position.copy(cam.position);
+  cam.fov=eye.fov;cam.position.set(eye.tx+Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,eye.tz+Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(eye.tx+sx*.4,eye.ty+sy*.4,eye.tz);if(cover>.002||head>.001||I.left)cam.setViewOffset(Wd,Hh,-(I.left||0)/2,(cover-head)*Hh/2,Wd,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();back.position.copy(cam.position);if(dash)dash.rotation.y=clamp(eye.az*.72,-.9,.9);
   flash=Math.max(0,flash-d*(1.2+flash*4));const m=post.mix.uniforms;m.warp.value=0;{const o=project(v1.set(tx,-.6,0));m.mid.value.set(o.x/Wd,1-o.y/Hh)}m.flash.value=calm?0:flash*.55;m.tint.value.copy(flashC);m.dark.value=.52+.22*heat*(key2?1:.4);m.glow.value=.30+.10*heat;
   hemi.intensity=.95-.25*(key2?heat:0);key.intensity=2.1-.35*(key2?heat:0);
+  fans.step(clock,c1.set('#5fd0ff').multiplyScalar(.30));if(win&&!calm&&clock-yayAt>1.3){yayAt=clock;fans.cheer(0,0,0,99,.85)}
   if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6){if(drawn===7)spare=['log','peel','shake','cookie','syrup'].map(kind=>{const g=makeProp({kind});g.visible=false;return g});prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.forEach(drop)}}
   const out=[];for(const a of spots){v1.copy(a.c.root.position);const y0=v1.y;v1.y=y0+1.52*H;const top=project(v1,{});v1.y=y0+.7*H;const o=project(v1,{});out.push({p:a.p,x:o.x,y:o.y,r:o.y-top.y,warn:a.warn})}
   // 당첨 카드를 놓을 자리: 당첨자 머리 바로 위

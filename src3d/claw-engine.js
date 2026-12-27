@@ -12,15 +12,17 @@ const G=17,TILE=[5,4];
 export const sizeOf=n=>n<=4?1.32:n<=6?1.24:n<=10?1.08:.92;
 export const EVENT_NAME={spin:'회전 바닥',dark:'정전',magnet:'자석 집게',tilt:'흔들흔들',ball:'볼링공',spring:'점프 발판',giant:'대왕 집게',trap:'바닥 꺼짐',twin:'집게 두 개'};
 const LONG={spin:4.6,dark:4.8,magnet:0,tilt:2.3,ball:3.4,spring:2.2,giant:0,trap:3.2,twin:9};
+// 경기장. 'any'는 셋 중 하나
+export const BOARDS=['base','alt','more'];
 export function createRace(names,rng,{board='base',draw='first',only}={}){
- const copy=rng.clone(),n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng),k=sizeOf(n),r=.46*k,wild=board==='alt';
- const s={n,rng,draw,board:wild?'alt':'base',only,r,k,t:0,step:0,live:[],out:[],hits:[],cues:[],duel:null,done:false,event:null,nextEvent:wild?3.4:4.9+rng()*1.3,bag:[],fails:0,row:0,round:0,caught:0,
+ const copy=rng.clone(),n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng),k=sizeOf(n),r=.46*k,kind=board==='any'?BOARDS[Math.floor(rng()*3)]:BOARDS.includes(board)?board:'base',wild=kind==='alt';
+ const s={n,rng,draw,board:kind,only,r,k,t:0,step:0,live:[],out:[],hits:[],cues:[],duel:null,done:false,event:null,nextEvent:wild?3.4:4.9+rng()*1.3,bag:[],fails:0,row:0,round:0,caught:0,
   dark:0,spin:0,omega:0,tilt:0,tiltTo:0,ball:null,pads:[],traps:[],claws:[],magnet:false,giant:false,twinTill:-1,near:0};
  // 구멍에서 떨어진 자리에 고르게 흩어 세운다
  const spots=[];let guard=0;while(spots.length<n&&guard++<4000){const x=(rng()*2-1)*(BX-r-.35),z=(rng()*2-1)*(BZ-r-.3),gap=r*2.15*Math.max(.55,1-guard/3000);if(fence(x,z)<r+.35)continue;if(spots.every(q=>hypot(q[0]-x,q[1]-z)>gap))spots.push([x,z])}
  while(spots.length<n)spots.push([(rng()*2-1)*2,(rng()*2-1)*2]);
  for(let i=0;i<n;i++)s.live.push({...seats[i],slot:i,x:spots[i][0],z:spots[i][1],y:0,vx:0,vz:0,vy:0,face:rng()*TAU,dir:rng()*TAU,think:rng()*.2,pace:1+rng()*.6,fear:0,st:1,tired:false,stun:-1,down:-1,froze:-1,dash:-1,taunt:-1,cheer:-1,edge:null,air:false,held:-1,gone:null,saves:0,near:0,falls:0,grabbed:0,run:0,bumpAt:-9,hop:0});
- s.claws.push(newClaw(s,0,-1.4,-.8));if(n>6&&draw!=='first')s.claws.push(newClaw(s,1,1.4,-1.6));if(n>12&&draw!=='first')s.claws.push(newClaw(s,2,-3.2,-2.2));
+ s.claws.push(newClaw(s,0,-1.4,-.8));{const more=(draw==='first'?1:n>12?3:n>6?2:1)+(kind==='more'?1:0);if(more>1)s.claws.push(newClaw(s,1,1.4,-1.6));if(more>2)s.claws.push(newClaw(s,2,-3.2,-2.2))}
  s.twin=()=>createRace(names,copy.clone(),{board,draw,only});
  return s
 }

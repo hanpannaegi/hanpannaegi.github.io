@@ -1,15 +1,19 @@
 import {TAU,clamp,hypot,bell,shuffle} from './dmath.js';
 export const dt=1/120,TREAD_RULE=3,HEARTS=3;
 const EVENTS=['log','peel','rush','reverse','shake','cookie','syrup'];
+// 경기장. 'any'는 셋 중 하나, 'random'은 예전 링크에 남아 있는 둘 중 하나
+export const BOARDS=['base','alt','mix'];
 // 벨트 길이를 1로 본 크기. y=0이 앞(조작판), y=1이 떨어지는 끝이다.
 export const sizeOf=n=>n<=6?.046:n<=10?.042:.037;
 export const widthOf=n=>n<=3?.42:n<=6?.48:n<=10?.58:.68;
 export function createRace(names,rng,{board='base',draw='first'}={}){
  const n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng),width=widthOf(n),r=sizeOf(n);
- const pool=shuffle(EVENTS.slice(),rng),alt=board==='alt'||board==='random'&&rng()<.5;
- const s={n,rng,draw,board:alt?'alt':'base',width,r,hearts:draw==='first'?HEARTS:0,t:0,step:0,live:[],out:[],hits:[],cues:[],things:[],
+ const pool=shuffle(EVENTS.slice(),rng),kind=board==='any'?BOARDS[Math.floor(rng()*3)]:board==='random'?rng()<.5?'alt':'base':BOARDS.includes(board)?board:'base';
+ const s={n,rng,draw,board:kind,width,r,hearts:draw==='first'?HEARTS:0,t:0,step:0,live:[],out:[],hits:[],cues:[],things:[],
   event:null,next:[],duel:null,final:null,done:false,belt:.5,travel:0,wave:rng()*TAU,contacts:0,made:0};
  s.next=[{type:pool[0]==='reverse'?pool[4]:pool[0],at:1.6+rng()*.9},{type:pool[1],at:4.4+rng()*1.1},{type:pool[2],at:7.4+rng()*1.2},{type:pool[3],at:10.6+rng()*1.4}];
+ // 장애물 잔치: 통나무, 바나나, 왕쿠키, 시럽이 쉴 틈 없이 이어지고 셰이크가 사이사이 나온다
+ if(kind==='mix'){const L=shuffle(['log','peel','cookie','syrup'],rng);s.next=[L[0],L[1],'shake',L[2],L[3],L[0],'shake',L[1]].map((type,i)=>({type,at:1.5+i*1.45+rng()*.45}))}
  if(pool[0]==='reverse')pool[4]='reverse';
  s.finalType=pool[4]==='reverse'?'log':pool[4];
  const per=Math.min(n,Math.floor((width-r)/(r*2.5)));
@@ -35,7 +39,7 @@ function drift(s){
 }
 export const fast=s=>s.event?.type==='rush'||s.board==='alt'&&crunch(s)<0&&(f=>f-Math.floor(f)<.42)(s.t/3.9+s.wave/TAU);
 function begin(s,type){
- s.event={type,at:s.t,end:s.t+{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3,cookie:2.8,syrup:2.7}[type]};
+ s.event={type,at:s.t,end:s.t+(s.board==='mix'?1.3:{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3,cookie:2.8,syrup:2.7}[type])};
  const W=s.width/2-s.r,add=t=>s.things.push({id:s.made++,x:0,y:-.1,...t});
  if(type==='log')add({kind:'log',done:[]});
  if(type==='peel'){const k=Math.min(7,3+(s.n>>2));for(let i=0;i<k;i++)add({kind:'peel',x:-W+2*W*(i+s.rng())/k,y:-.08-.13*s.rng()-(i%2)*.16})}

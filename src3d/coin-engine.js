@@ -5,12 +5,14 @@ export const rim=s=>RIM0+(RIM1-RIM0)*s.iris;
 export const orbit=r=>Math.min(6.4*r,1.48/Math.sqrt(r));
 export const BALL_R=.078;
 const EVENTS=['gust','hole','pins','tilt','ball','magnet'];
+// 경기장. 'any'는 셋 중 하나, 'random'은 예전 링크에 남아 있는 둘 중 하나
+export const BOARDS=['base','alt','wave'];
 export function createRace(names,rng,{board='base',draw='last'}={}){
  const n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng);
  const pool=shuffle(EVENTS.slice(),rng),phase=rng()*TAU;
- const alt=board==='alt'||board==='random'&&rng()<.5;
- const s={n,rng,draw,board:alt?'alt':'base',t:0,step:0,live:[],out:[],hits:[],cues:[],iris:0,
-  tiltX:0,tiltY:0,event:null,next:[],duel:null,done:false,contacts:0,tempo:draw==='first'?1.25:n<7?2.3:2.5,
+ const kind=board==='any'?BOARDS[Math.floor(rng()*3)]:board==='random'?rng()<.5?'alt':'base':BOARDS.includes(board)?board:'base',alt=kind==='alt';
+ const s={n,rng,draw,board:kind,t:0,step:0,live:[],out:[],hits:[],cues:[],iris:0,
+  tiltX:0,tiltY:0,sway:kind==='wave'?rng()*TAU:0,event:null,next:[],duel:null,done:false,contacts:0,tempo:draw==='first'?1.25:n<7?2.3:2.5,
   ball:null,pins:alt?ringPins(8,.79,rng()*TAU).concat(ringPins(5,.54,rng()*TAU),ringPins(3,.3,rng()*TAU)):[],pop:null};
  // 마지막 동전은 처음에 바깥을 크게 돈다. 그동안 심심하지 않게 바깥에서도 겪는 역풍이나 지진이 먼저 온다
  if(draw!=='first'){const i=pool.findIndex(x=>x==='gust'||x==='tilt');[pool[0],pool[i]]=[pool[i],pool[0]]}
@@ -62,14 +64,17 @@ function begin(s,type){
  if(type==='ball'){const a=s.event.a,v=orbit(.9);s.ball={x:.9*cos(a),y:.9*sin(a),u:v*sin(a),v:-v*cos(a),roll:0,hit:{}}}
  cue(s,'event',null,{type})
 }
+// 출렁이는 판: 기울어지는 쪽이 천천히 돌아간다. 지진이 오면 그 위에 더해진다
+export const SWAY=.62;
 function events(s){
- const e=s.event;
+ const e=s.event;if(s.board==='wave')s.tiltX=s.tiltY=0;
  if(e){
   const f=clamp((s.t-e.at)/(e.end-e.at),0,1);
   if(e.type==='tilt'){const k=sin(f*TAU/2)*2.3,a=e.a+f*.3;s.tiltX=k*cos(a);s.tiltY=k*sin(a)}
   if(e.type==='ball'&&!s.ball)e.end=Math.min(e.end,s.t);
   if(s.t>=e.end){if(e.type==='pins')s.pop=null;if(e.type==='ball')s.ball=null;s.tiltX=s.tiltY=0;s.event=null}
  }
+ if(s.board==='wave'){const k=SWAY*clamp(s.t/2.4,0,1),a=s.sway+s.t*.92;s.tiltX+=k*cos(a);s.tiltY+=k*sin(a)}
  const first=s.draw==='first'&&!s.out.length;
  const goal=s.closing||e?.type==='hole'||first&&s.t>10.4?1:0;
  const open=clamp(goal-s.iris,-dt*2.2,dt*2.2);s.iris+=open;
