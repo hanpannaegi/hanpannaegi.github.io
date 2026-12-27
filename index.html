@@ -46,33 +46,43 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" crossorigin="anonymous" media="print" onload="this.media='all'">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#f0f6ff;background:radial-gradient(ellipse at 50% 0,#192741,transparent 66%),#070e19;min-height:100vh;font:16px/1.52 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-main{max-width:1160px;margin:auto;padding:34px 32px}header,footer,.meta{display:flex;align-items:center;justify-content:space-between}
+main{max-width:1360px;margin:auto;padding:34px 32px}header,footer,.meta{display:flex;align-items:center;justify-content:space-between}
 header{font-size:22px;font-weight:900;letter-spacing:-1px}header span{color:#86baff}header small,footer{color:#9db0cb;font-size:13px;letter-spacing:0;font-weight:500}
-h1{font-size:clamp(34px,5vw,60px);line-height:1.24;letter-spacing:-.06em;margin:9vh auto 14px}p{margin:0;color:#afc1d9}section{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin:42px 0}section a{grid-column:span 2}section .big{grid-column:span 3}.big .art{height:300px}a[data-game=pinball] img{object-position:50% 92%}
+h1{font-size:clamp(34px,5vw,60px);line-height:1.24;letter-spacing:-.06em;margin:9vh auto 14px}p{margin:0;color:#afc1d9}section{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:42px 0}a[data-game=pinball] img{object-position:50% 92%}
 a{display:block;color:inherit;text-decoration:none;border:1px solid #ffffff21;border-radius:23px;overflow:hidden;background:#111c2e;transition:transform .18s,border-color .18s}
 a:hover,a:focus-visible{transform:translateY(-4px);border-color:var(--c)}.art{height:230px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#243953,#090f1a 76%)}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;mask-image:linear-gradient(0deg,transparent,#000 16%)}
-.info{padding:21px 23px 25px}.meta{color:var(--c);font-weight:750;font-size:13px;letter-spacing:.04em}
-h2{font-size:clamp(21px,2vw,26px);letter-spacing:-1px;margin:9px 0 6px}.info p{font-size:15px}.go{display:flex;justify-content:space-between;margin-top:23px;color:var(--c);font-size:15px;font-weight:800}footer{border-top:1px solid #ffffff20;padding:20px 0}
-@media(max-width:830px){main{padding:22px 18px}h1{margin-top:44px}section{grid-template-columns:1fr;gap:14px;margin-top:26px}section a,section .big{grid-column:auto}.big .art{height:100%}a{display:grid;grid-template-columns:37% 1fr;align-items:center}.info{padding:18px 12px}.info p{font-size:13px}.art{height:100%;min-height:165px}.go{margin-top:10px;font-size:13px}h2{font-size:19px}.meta{font-size:11px}}
+.info{padding:20px 20px 22px}.meta{color:var(--c);font-weight:750;font-size:13px;letter-spacing:.04em}
+h2{font-size:clamp(20px,1.7vw,23px);letter-spacing:-1px;margin:9px 0 6px}.info p{font-size:14.5px;min-height:3.04em}.go{display:flex;justify-content:space-between;margin-top:23px;color:var(--c);font-size:15px;font-weight:800}footer{border-top:1px solid #ffffff20;padding:20px 0}
+@media(max-width:1179px){section{grid-template-columns:repeat(6,1fr);gap:20px}section a{grid-column:span 2}section a:nth-child(4){grid-column:2/span 2}}
+@media(max-width:830px){main{padding:22px 18px}h1{margin-top:44px}section{grid-template-columns:1fr;gap:14px;margin-top:26px}section a:nth-child(n){grid-column:auto}a{display:grid;grid-template-columns:37% 1fr;align-items:center}.info{padding:18px 12px}.info p{font-size:13px;min-height:0}.art{height:100%;min-height:165px}.go{margin-top:10px;font-size:13px}h2{font-size:19px}.meta{font-size:11px}}
 @media(prefers-reduced-motion:reduce){a{transition:none}}
 .about{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:0 0 36px}.about h2{grid-column:1/-1;font-size:20px;margin:0}.about h3{font-size:16px;margin:0 0 6px;color:#f0f6ff}.about p{font-size:14px}.note{font-size:12px}
 @media(max-width:830px){.about{grid-template-columns:1fr;gap:14px}}
 </style></head><body><main>
 <header><div><span>한판</span>내기</div><small>내기 게임 모음</small></header>
-<h1>오늘 커피는 누가 쏠까?</h1><p>게임을 고르고 이름만 넣으면 바로 시작해요.</p>
+<h1>오늘 커피는 누가 쏠까?</h1><p id="lead">게임을 고르고 이름만 넣으면 바로 시작해요.</p>
 <section aria-label="게임 선택">
-<a href="/neon-pinball/" data-game="pinball" style="--c:#ff7ac6" class="big"><div class="art"><img src="/pin-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">NEON PINBALL</div><h2>네온 핀볼</h2><p>맨 마지막까지 골인 못 한 구슬은 누구?</p><div class="go">게임 열기 <span>→</span></div></div></a>
-<a href="/claw-escape/" data-game="claw" style="--c:#ffd05c" class="big"><div class="art"><img src="/claw-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">CLAW ESCAPE</div><h2>인형뽑기 대탈출</h2><p>집게를 피해 도망쳐! 가장 먼저 뽑힐 사람은?</p><div class="go">게임 열기 <span>→</span></div></div></a>
+<a href="/neon-pinball/" data-game="pinball" style="--c:#ff7ac6"><div class="art"><img src="/pin-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">NEON PINBALL</div><h2>네온 핀볼</h2><p>맨 마지막까지 골인 못 한 구슬은 누구?</p><div class="go">게임 열기 <span>→</span></div></div></a>
+<a href="/claw-escape/" data-game="claw" style="--c:#ffd05c"><div class="art"><img src="/claw-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">CLAW ESCAPE</div><h2>인형뽑기 대탈출</h2><p>집게를 피해 도망쳐! 가장 먼저 뽑힐 사람은?</p><div class="go">게임 열기 <span>→</span></div></div></a>
 <a href="/arena-royale/" data-game="arena" style="--c:#83bdff"><div class="art"><img src="/arena-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">ARENA</div><h2>아레나 배틀로얄</h2><p>8개 경기장에서 펼치는 생존 대결</p><div class="go">게임 열기 <span>→</span></div></div></a>
 <a href="/treadmill-run/" data-game="treadmill" style="--c:#56ecd2"><div class="art"><img src="/tread-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">TREADMILL RUN</div><h2>러닝머신 서바이벌</h2><p>커피에 세 번 먼저 빠질 사람은?</p><div class="go">게임 열기 <span>→</span></div></div></a>
 <a href="/coin-swirl/" data-game="coin" style="--c:#ffbf51"><div class="art"><img src="/coin-card.webp" width="760" height="630" alt=""></div><div class="info"><div class="meta">COIN SWIRL</div><h2>코인 소용돌이</h2><p>마지막까지 도는 동전은 누구 것일까?</p><div class="go">게임 열기 <span>→</span></div></div></a>
 </section>
 <div class="about"><h2>게임 소개</h2>
-<div><h3>네온 핀볼</h3><p>구슬이 범퍼, 워프, 벽돌, 자석이 있는 긴 코스를 굴러 내려갑니다. 골문 앞 막대에 튕겨 끝까지 골인하지 못한 사람이나 가장 먼저 골인한 사람을 당첨자로 정해요.</p></div>
-<div><h3>인형뽑기 대탈출</h3><p>동물 인형들이 뽑기 기계 안에서 집게를 피해 도망다닙니다. 가장 먼저 뽑힌 사람이나 끝까지 뽑히지 않은 사람이 당첨돼요. 정전, 자석 집게, 볼링공 같은 장치가 갑자기 나와요.</p></div>
-<div><h3>아레나 배틀로얄</h3><p>참가자 이름이 캐릭터가 되어 8개 경기장에서 끝까지 살아남기를 겨룹니다. 챔피언, 팀전, 등수 지정으로 당첨자를 뽑을 수 있어요.</p></div>
-<div><h3>러닝머신 서바이벌</h3><p>과일·음식 캐릭터가 빨라지는 벨트 끝에서 버팁니다. 커피에 세 번 먼저 빠진 사람이나 끝까지 버틴 사람을 당첨자로 정해요.</p></div>
-<div><h3>코인 소용돌이</h3><p>깔때기 위를 도는 동전 가운데 마지막까지 남는 동전, 또는 가장 먼저 떨어지는 동전이 당첨됩니다. 여러 명을 순서대로 뽑을 수도 있어요.</p></div>
-<p class="note" style="grid-column:1/-1">설치와 로그인 없이 무료로 쓸 수 있고, 명단은 브라우저 안에서만 처리합니다. 방문 통계를 위해 Google Analytics 4를 사용합니다.</p>
-</div><footer>© 2026 한판내기. All rights reserved.</footer></main></body></html>
+<div><h3>네온 핀볼</h3><p>구슬이 범퍼, 워프, 벽돌, 자석이 있는 긴 코스를 굴러 내려가요. 골문 앞 막대에 튕겨 끝까지 골인하지 못한 사람이나 가장 먼저 골인한 사람을 당첨자로 정해요.</p></div>
+<div><h3>인형뽑기 대탈출</h3><p>동물 인형들이 뽑기 기계 안에서 집게를 피해 도망다녀요. 가장 먼저 뽑힌 사람이나 끝까지 뽑히지 않은 사람이 당첨돼요. 정전, 자석 집게, 볼링공 같은 장치가 갑자기 나와요.</p></div>
+<div><h3>아레나 배틀로얄</h3><p>참가자 이름이 캐릭터가 되어 8개 경기장에서 끝까지 살아남으려고 싸워요. 챔피언, 팀전, 등수 지정으로 당첨자를 뽑을 수 있어요.</p></div>
+<div><h3>러닝머신 서바이벌</h3><p>과일·음식 캐릭터가 빨라지는 벨트 끝에서 버텨요. 커피에 세 번 먼저 빠진 사람이나 끝까지 버틴 사람을 당첨자로 정해요.</p></div>
+<div><h3>코인 소용돌이</h3><p>깔때기 위를 도는 동전 가운데 마지막까지 남는 동전, 또는 가장 먼저 떨어지는 동전이 당첨돼요. 여러 명을 순서대로 뽑을 수도 있어요.</p></div>
+<p class="note" style="grid-column:1/-1">설치와 로그인 없이 무료로 쓸 수 있고, 적은 이름은 이 브라우저 안에만 남아요. 얼마나 놀러 오시는지 보려고 Google Analytics 4를 써요.</p>
+</div><footer>© 2026 한판내기. All rights reserved.</footer></main>
+<script>
+(function(){
+ // 결과 창의 '다른 게임 하기'로 오면 명단(#n=)을 고른 게임에 그대로 넘긴다. 통계로는 보내지 않는다
+ function carry(){var n='';try{n=(new URLSearchParams(location.hash.slice(1)).get('n')||'').trim().slice(0,2000)}catch(e){}
+  document.querySelectorAll('a[data-game]').forEach(function(a){var p=a.getAttribute('href').split('#')[0];a.setAttribute('href',n?p+'#'+new URLSearchParams({n:n}):p)});
+  document.getElementById('lead').textContent=n?'방금 그 명단 그대로 시작할 수 있어요. 게임만 골라 주세요.':'게임을 고르고 이름만 넣으면 바로 시작해요.'}
+ carry();addEventListener('hashchange',carry)
+})();
+</script></body></html>
