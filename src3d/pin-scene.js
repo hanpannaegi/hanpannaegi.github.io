@@ -328,7 +328,7 @@ export function createPinScene(canvas,{emblemPaths,font}){
   {const zt=c.zones.findLast(z=>eye.y>=z.y)||c.zones[0];toneC.set(TONE[zt.type]||TONE.start);const wideNow=aspect>1.02;stand.group.visible=steps.visible=wideNow;for(const q of [stand,front]){q.step(clock,c0.copy(toneC).multiplyScalar(.30));q.U.tilt.value=eye.el+.30;q.U.eye.value=-eye.y+(q===stand?6:0)}
    trim.color.lerp(c0.copy(toneC).multiplyScalar(.030),d?.06:1);front.group.visible=eye.y>c.goal-24;bokeh.move(-eye.y);
    if(win&&!calm){const e=t-I.cut;if(front.party!==s){front.party=s;const n=5;front.seats.forEach((q,i)=>{const k=i-(front.seats.length-1)/2;q.x=k*1.10;q.y=-(heroY(s)+2.55-Math.abs(k)*.16);q.z=2.1;q.size=Math.abs(k)>(n-1)/2&&aspect<.95?0:.86});front.lay();yayAt=-9}front.group.visible=true;front.U.tilt.value=eye.el+.12;front.group.position.y=0;front.U.grow.value=calm?1:outBack(clamp((e-.12)/.5,0,1));if(clock-yayAt>1.25){yayAt=clock;yay(0,eye.y,40,.8)}}else front.U.grow.value=1}
-  if(!I.skip){post.render(scene,cam);
+  if(!I.skip){post.render(scene,cam,I.tail?tailView(I.tail,d,c):null);
    // 이번 코스에 없는 장치까지 대기 화면에서 미리 한 번씩 그려 둔다
    if(drawn<6+PRIME&&++drawn>6){if(drawn===7){spare=raise(demo());scene.add(spare.root);spare.root.position.y=-400;spare.root.visible=true}prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.root.visible=false}}
   const out=[];for(const a of spots){const b=a.b;v1.set(b.x,-b.y,b.z);const o=project(v1,{});if(o.y<-40||o.y>Hh+60)continue;out.push({p:a.p,x:o.x,y:o.y,r:s.r*o.k*.92,warn:false})}
@@ -339,6 +339,15 @@ export function createPinScene(canvas,{emblemPaths,font}){
   const edge=v=>{v1.set(0,v,.5).unproject(cam).sub(cam.position);const k=-cam.position.z/v1.z;return-(cam.position.y+v1.y*k)},top=edge(1),bot=edge(-1);v1.set(0,-(c.gate+3.4),.3);const cc=project(v1,{});v1.set(HALF+.7,-eye.y,0);const right=project(v1,{}).x;
   return{spots:out,crown,hero:hp&&{x:hp.x,y:hp.y,r:s.r*1.5*hp.k,show:t-I.cut},heat:near,center:[cc.x,cc.y],lineY:96,wide:!tall,range:[top,bot],right}
  }
+ // 화면 밖에 있는 꼴찌 구슬을 따로 비추는 작은 카메라
+ const cam2=new THREE.PerspectiveCamera(30,1,1,60),tailEye={id:-1,x:0,y:0};
+ function tailView(q,d,c){
+  const b=balls[q.id];if(!b||q.w<8||q.h<8)return null;const as=q.w/q.h,vis=5.0,el=.52,D=vis/2/Math.tan(fov2),e=tailEye,X=Math.max(0,HALF+.55-vis*as/2);
+  if(e.id!==q.id){e.id=q.id;e.x=b.x;e.y=b.y}e.y=damp(e.y,b.y,16,d);e.x=damp(e.x,b.x,9,d);const x=clamp(e.x,-X,X),y=-Math.min(e.y+.35,c.goal);
+  cam2.aspect=as;cam2.position.set(x,y-Math.sin(el)*D,Math.cos(el)*D);cam2.lookAt(x,y,0);cam2.updateProjectionMatrix();
+  return{camera:cam2,hide:[stand.group,front.group,steps],x:q.x/Wd,y:1-(q.y+q.h)/Hh,w:q.w/Wd,h:q.h/Hh}
+ }
+ const fov2=15*Math.PI/180;
  const WHITE=new THREE.Color('#fff'),FIRE=new THREE.Color('#ff8a3a'),qa=new THREE.Quaternion,qe=new THREE.Euler;
  const qHero=(el,sway)=>qa.setFromEuler(qe.set(el-.05,-Math.PI/2+sway,0,'XYZ'));
  const heroY=s=>s.course.goal-6.4;

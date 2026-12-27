@@ -319,6 +319,6 @@ export function slow(s){
 // 뒤로 갈수록 경기가 빨라진다. 선두가 코스의 3할쯤을 지나면서 올라가 골문 앞에서 1.35배가 된다
 export function pace(s){
  let y=s.out.length?s.course.goal:0;if(!y)for(const p of s.live)y=Math.max(y,p.y);
- const k=slow(s);return k*(1+.35*clamp((y/s.course.goal-.28)/.5,0,1)*(2*k-1))
+ const k=slow(s),u=y/s.course.goal;return k*(1+(.18*clamp((u-.04)/.08,0,1)+.17*clamp((u-.28)/.5,0,1))*(2*k-1))
 }
 export function plan(live){const s=live.twin();let sec=0;while(!s.done&&s.t<120){sec+=dt/pace(s);advance(s);if(s.draw==='first'&&s.out.length)break}return{end:sec,t:s.t,done:s.done||s.draw==='first'&&s.out.length>0,duel:s.duel}}

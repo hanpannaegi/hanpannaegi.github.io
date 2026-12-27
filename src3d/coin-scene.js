@@ -368,15 +368,18 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const idleTop=idle&&cover>.1;let el=idleTop?.86:tall?1.02:.88,az=idle&&!tall?.35+Math.sin(clock*.12)*.35:.05*Math.sin(clock*.21),ty=idleTop?-1.05:tall?-1.05:-.74,w=4.42,h=idleTop?3.95:4.22,k=2.2;
   if(phase==='intro'){const f=ease(t/1.5);el=1.25+(el-1.25)*f;az=1.3*(1-f);w=4.9;k=9}
   // 경기 중에는 판 전체를 한 자리에서 보여 준다. 사람 수나 위험에 따라 당겼다 풀었다 하지 않고, 결승에서 한 번만 다가간다
-  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1);el+=(1.04-el)*f;ty+=(-1.35-ty)*f;w+=(4.40-w)*f;h+=(4.24-h)*f;k=2.2}
+  if(duel&&phase==='run'){const f=ease((G-s.duel)/1.1);el+=(1.04-el)*f;ty+=(-1.35-ty)*f;w+=(2.85-w)*f;h+=(2.75-h)*f;k=1.5}
   const lost=tumble.size&&!hero?Math.max(...[...tumble.values()].map(f=>f.at)):-9,decisive=!hero&&(phase==='finish'||I.hold);
   if(decisive&&clock-lost<1.5&&!calm){el=.34;ty=-5.0;w=2.9;h=3.4;k=6.5;az=.25}
   if(many){el=.30;ty=2.4;w=2.75;h=3.4;az=0;k=5}
   if(hero){el=hero.low?.22:.30;ty=hero.low?-5.2:2.75;w=2.7;h=3.1;az=.0;k=5.5}
-  const need=()=>{const q=Math.tan(eye.fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(az),sa=Math.sin(az);let m=0;
-   for(const p of live){const c=coins[p.id],o=c.g.position,g=p.air?Math.max(1,rho(p.air.to)/rho(Math.hypot(p.x,p.y))):1,X=o.x*g,Z=o.z*g,Y=(p.air?heightAt(p.air.to):o.y)-ty,a=X*sa*ce+Y*se+Z*ca*ce,b=c.size+.3;m=Math.max(m,a+(Math.abs(X*ca-Z*sa)+b)/(q*aspect*.97),a+(Math.abs(-X*sa*se+Y*ce-Z*ca*se)+b)/(q*.84))}
+  // 둘만 남으면 두 동전이 도는 원이 다 들어오는 만큼만 다가간다. 동전 자리가 아니라 원의 크기에 맞춰, 한 바퀴 돌 때마다 화면이 울렁이지 않게 한다
+  const need=()=>{const q=Math.tan(eye.fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el);let m=0;
+   for(const p of live){const c=coins[p.id],o=c.g.position,g=p.air?Math.max(1,rho(p.air.to)/rho(Math.hypot(p.x,p.y))):1,R=Math.hypot(o.x,o.z)*g,Y=(p.air?heightAt(p.air.to):o.y)-ty,b=c.size+.3;
+    for(let i=0;i<8;i++){const u=R*Math.cos(i*TAU/8),n=R*Math.sin(i*TAU/8),a=n*ce+Y*se;m=Math.max(m,a+(Math.abs(u)+b)/(q*aspect*.97),a+(Math.abs(Y*ce-n*se)+b)/(q*.84))}}
    return m};
-  const dist=duel&&phase==='run'?Math.max(fit(w,h),need()):fit(w,h);
+  // 다가간 뒤에 동전이 다시 멀리 튀면 한 번만 물러나고, 그다음부터는 그 거리에 머문다
+  let dist=fit(w,h);if(duel&&phase==='run'){const m=need();if(m>eye.dist*1.02&&G-s.duel>1.2)eye.back=Math.max(eye.back||0,m*1.03);dist=Math.max(dist,m,eye.back||0)}else eye.back=0;
   eye.el=damp(eye.el,el,k,d);eye.az=damp(eye.az,az,k,d);eye.ty=damp(eye.ty,ty,k,d);eye.dist=damp(eye.dist,dist,duel&&dist>eye.dist?5.5:k,d);eye.roll=damp(eye.roll,-(s.tiltX||0)*.02,6,d);
   if(d===0||I.snap){eye.el=el;eye.az=az;eye.ty=ty;eye.dist=dist}
   if(I.cam){eye.el=I.cam.el;eye.az=I.cam.az;eye.ty=I.cam.ty;eye.dist=fit(I.cam.w,I.cam.h)}

@@ -223,12 +223,12 @@ export function createTreadScene(canvas){
    const x=p.x*L,z=zAt(p.y);let mood='calm',lx=0,ly=0,warn=false;c.wet=damp(c.wet,0,.9,d);
    if(many?rest.includes(p):loser&&p!==loser&&(clock-lostAt>1.0||calm)){
     const i=rest.indexOf(p),per=Math.min(rest.length,Math.max(3,Math.floor((W-.2)/1.02))),row=Math.floor(i/per),m=Math.min(per,rest.length-row*per),tx=(i%per-(m-1)/2)*Math.min(1.25,(W-.7)/m),tz=-.45-row*1.05;
-    const q=c.party??={at:clock,x:c.root.visible?c.root.position.x:tx,y:c.root.visible?c.root.position.y:4,z:c.root.visible?c.root.position.z:tz},k=calm?1:ease((clock-q.at-.05*i)/.5),hop=calm?0:Math.abs(Math.sin(clock*7.4+p.id*1.3));c.root.visible=true;c.foam.visible=false;turn(c,0,10,d);
-    pose(c,p,{x:q.x+(tx-q.x)*k,y:q.y*(1-k)+Math.sin(k*Math.PI)*1.1+hop*.30*k,z:q.z+(tz-q.z)*k,yaw:c.yaw,arms:k,ph:clock*8+p.id,run:0});setMood(c,'joy',d||.5,0,-.5,clock);continue
+    const q=c.party??={at:clock,x:c.root.visible?c.root.position.x:tx,y:c.root.visible?c.root.position.y:4,z:c.root.visible?c.root.position.z:tz},k=calm?1:ease((clock-q.at-.05*i)/.5),hop=0;c.root.visible=true;c.foam.visible=false;turn(c,0,10,d);
+    pose(c,p,{x:q.x+(tx-q.x)*k,y:q.y*(1-k)+Math.sin(k*Math.PI)*1.1+hop*.30*k,z:q.z+(tz-q.z)*k,yaw:c.yaw,arms:k*.58,ph:clock*3.2+p.id,roll:calm?0:.10*Math.sin(clock*3.6+p.id),run:0});setMood(c,clock-q.at<1.2?'scream':'worry',d||.5,0,.3,clock);continue
    }c.party=null;
    if(many&&p.survivor){c.root.visible=false;continue} // 당첨되지 않은 마지막 생존자는 비켜 준다
-   if(p.survivor&&(fin||s.done)){ // 끝까지 버틴 캐릭터
-    turn(c,0,7,d);const hop=calm?0:Math.abs(Math.sin(clock*6.2)),ok=win;pose(c,p,{x,y:ok?hop*.42*H:0,z:Math.min(z,-.9),yaw:c.yaw,arms:ok?1:0,ph:clock*7,run:0});mood=ok?'joy':'worry';c.root.position.x=damp(c.root.position.x,x*(1-glow),30,d||1)
+   if(p.survivor&&(fin||s.done)){ // 끝까지 버틴 캐릭터: 걸린 사람이므로 만세 대신 울상으로 휘청인다
+    turn(c,0,7,d);const ok=win,b=t-I.cut;pose(c,p,{x,y:0,z:Math.min(z,-.9),yaw:c.yaw,arms:ok?.58:0,ph:clock*3.2,roll:ok&&!calm?.10*Math.sin(clock*3.6):0,run:0});mood=ok&&b<1.0?'scream':'worry';ly=ok?.3:0;c.root.position.x=damp(c.root.position.x,x*(1-glow),30,d||1)
    }else if(p.position&&!p.survivor||c.fall&&(p.dip||p.position)){ // 빠지는 중이거나 커피에 떠 있음
     const f=c.fall;if(!f){c.root.visible=false;continue}c.root.visible=true;const a=clock-f.at,T1=calm?.05:.60;
     if(a<T1){const k=a/T1,e=k*k;pose(c,p,{x:f.x+(f.tx-f.x)*k,y:f.y+(CUPY-.75*H-f.y)*e+Math.sin(k*Math.PI)*.35,z:f.z+(f.tz-f.z)*k,yaw:0,arms:1,ph:clock*26,kick:1,roll:Math.sin(a*9+p.id)*.5,pitch:-.5*k});mood='scream'}

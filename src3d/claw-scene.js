@@ -153,7 +153,7 @@ export function createClawScene(canvas,{font}){
  // ---------- 한 장면 ----------
  function draw(I){
   const {state:s,phase,t}=I;if(s!==race)reset(s);
-  const d=clamp(I.time-clock,0,.1);clock=I.time;post.on=!I.lite;const calm=I.calm,idle=phase==='idle',intro=phase==='intro',fin=phase==='finish',run=phase==='run',win=fin&&t>=I.cut,G=idle||intro?0:s.t,live=s.live,H=s.k*DOLL,hero=win&&I.winner!=null?I.winner:-1,many=win&&I.winner==null&&I.winners?.length>1,all=[...live,...s.out.filter(p=>!live.includes(p))];
+  const d=clamp(I.time-clock,0,.1);clock=I.time;post.on=!I.lite;const calm=I.calm,caught=(b,i)=>({up:.42*clamp(b/.25,0,1),ph:clock*6+i,run:0,hands:[[-.30,.92,.30],[.30,.92,.30]],roll:calm?0:.075*Math.sin(clock*4.4+i),pitch:calm?0:.04*Math.sin(clock*9+i)}),idle=phase==='idle',intro=phase==='intro',fin=phase==='finish',run=phase==='run',win=fin&&t>=I.cut,G=idle||intro?0:s.t,live=s.live,H=s.k*DOLL,hero=win&&I.winner!=null?I.winner:-1,many=win&&I.winner==null&&I.winners?.length>1,all=[...live,...s.out.filter(p=>!live.includes(p))];
   {const want=(I.inset||0)/Hh,top=win&&I.top?I.top/Hh:want?56/Hh:aspect<.85?50/Hh:.012,snap=d===0||I.snap;cover=snap?want:damp(cover,want,7,d);head=snap?top:damp(head,top,7,d)}
   const find=id=>all.find(p=>p.id===id);
   // ---- 새로 일어난 일
@@ -220,12 +220,12 @@ export function createClawScene(canvas,{font}){
    if(many&&(p.survivor||I.winners.includes(p.id))){ // 여럿이 당첨되면 당첨자만 바닥 가운데에 나란히 선다
     const i=I.winners.indexOf(p.id);if(i<0){c.root.visible=false;continue}
     const per=Math.min(I.winners.length,aspect<.85?3:5),row=Math.floor(i/per),m=Math.min(per,I.winners.length-row*per),h=c.hero??={x:c.root.position.x,y:Math.max(-1,c.root.position.y),z:c.root.position.z},b=t-I.cut,e=calm?1:ease(b/.6);
-    x=h.x+((i%per-(m-1)/2)*1.55*H-h.x)*e;z=h.z+(1-row*1.5*H-h.z)*e;y=h.y*(1-e)+(calm?0:e<1?Math.sin(e*Math.PI)*1.6:Math.abs(Math.sin((b-.6)*6.2+i))*.36);turn(c,0,9,d);o={up:clamp(b/.3,0,1),ph:clock*8+i};mood='joy';c.root.scale.setScalar(H)
+    x=h.x+((i%per-(m-1)/2)*1.55*H-h.x)*e;z=h.z+(1-row*1.5*H-h.z)*e;y=h.y*(1-e)+(calm?0:e<1?Math.sin(e*Math.PI)*1.6:0);turn(c,0,9,d);o=caught(b,i);mood=b<.9?'scream':'worry';ly=.3;c.root.scale.setScalar(H)
    }else if(s.draw==='first'&&(I.hold||fin)&&p!==s.out[0]){const q=c.stay??={x:p.held>=0?c.root.position.x:p.x,y:c.root.position.y,z:p.held>=0?c.root.position.z:p.z,at:clock},a=clock-q.at,f=clamp(a/.35,0,1);turn(c,0,10,d);c.root.scale.setScalar(H);x=q.x;z=q.z;y=Math.max(0,q.y*(1-f*f))+(calm||a<.5?0:Math.abs(Math.sin(clock*6.4+p.id*1.3))*.34);o={up:clamp((a-.3)/.3,0,1),ph:clock*8+p.id};mood=a<.4?'worry':'joy';ly=0
    }else if(p.position&&!p.survivor){ // 뽑힌 인형: 경품구 안에 모여 앉는다
     const q=outAt.get(p.id)??{at:-9,k:p.position-1},a=clock-q.at,[tx,ty,tz]=seatOf(q.k),sc=s.draw==='first'?1:.70;
-    if(p.id===hero){ // 문을 밀고 나와 만세
-     const b=t-I.cut,e=ease((b-.12)/.55),hop=b>.7&&!calm?Math.abs(Math.sin((b-.7)*6.2))*.42:0;x=PZ.x-.2;y=PZ.y-PZ.h/2+.12+Math.sin(clamp((b-.12)/.55,0,1)*Math.PI)*.9*(calm?0:1)+hop;z=BZ-.55+2.05*e;turn(c,0,10,d);o={up:clamp(b/.3,0,1),ph:clock*8};mood=b<.05?'dizzy':'joy';c.root.scale.setScalar(H*1.12)
+    if(p.id===hero){ // 문을 밀고 나와 볼을 감싸 쥔다
+     const b=t-I.cut,e=ease((b-.12)/.55);x=PZ.x-.2;y=PZ.y-PZ.h/2+.12+Math.sin(clamp((b-.12)/.55,0,1)*Math.PI)*.9*(calm?0:1);z=BZ-.55+2.05*e;turn(c,0,10,d);o=caught(b,0);mood=b<.05?'dizzy':b<1.0?'scream':'worry';ly=.3;c.root.scale.setScalar(H*1.12)
     }else{
      const fall=clamp((a-.10)/.42,0,1),y0=s.draw==='first'?PZ.y-PZ.h/2+.12:ty;x=s.draw==='first'?PZ.x-.2:tx;z=s.draw==='first'?BZ-.55:tz;y=y0+(calm?0:(1-fall*fall)*2.6);vis=a>.10;if(fall>=1&&!c.seat){c.seat=1;c.sqv=11;if(!calm)dust(x,y0,z+.2,5,1.2)}turn(c,Math.sin(p.id*2.3)*.35,8,d);o={sit:.9,up:0,ph:clock*3+p.id*1.7,flail:fall<1?1:0,kick:fall<1?1:0};mood=a<1.6?'dizzy':a<3?'worry':((clock*.3+p.id*.7)%3<1?'worry':'calm');c.root.scale.setScalar(H*sc)
     }
@@ -234,7 +234,7 @@ export function createClawScene(canvas,{font}){
     if(idle||intro){ // 출발 전: 두리번거리며 몸을 푼다
      const go=intro?clamp((t-.05-.6*p.slot/s.n)/.5,0,1):1,dropY=intro&&!calm?(1-go*go)*7:0;if(intro&&go>=1&&!c.in){c.in=1;if(!calm){c.sqv=11;dust(x,0,z,6,1.6)}}if(!intro)c.in=0;y=dropY;const hop=!calm&&go>=1?Math.max(0,Math.sin(clock*3.1+p.slot*1.9)-.55)*.75:0;y+=hop;turn(c,Math.sin(clock*.8+p.slot*2)*.55,6,d||1);o={ph:clock*7+p.slot,run:go<1?0:hop>0?0:.16,flail:go<1?1:0,kick:go<1?1:0,up:hop>.02?.5:0};mood=go<1?'scream':(clock*.4+p.slot*.7)%3<1.2?'joy':'calm';lx=near;ly=.6
     }else if(won){
-     const b=win?t-I.cut:0,e=win?ease(b/.6):0,h=c.hero??={x:c.root.position.x,y:Math.max(0,c.root.position.y),z:c.root.position.z,at:clock},fall=Math.max(0,h.y-9*(clock-h.at)**2);if(win){x=h.x*(1-e);z=h.z*(1-e)+.9*e;y=calm?0:e<1?Math.sin(e*Math.PI)*1.1:Math.abs(Math.sin((b-.6)*6.2))*.42}else{x=h.x;z=h.z;y=fall}turn(c,0,9,d);o={up:win?clamp(b/.3,0,1):.6,ph:clock*8,run:0};mood=win?'joy':'worry';ly=win?0:.8;c.root.scale.setScalar(H*(1+.12*e))
+     const b=win?t-I.cut:0,e=win?ease(b/.6):0,h=c.hero??={x:c.root.position.x,y:Math.max(0,c.root.position.y),z:c.root.position.z,at:clock},fall=Math.max(0,h.y-9*(clock-h.at)**2);if(win){x=h.x*(1-e);z=h.z*(1-e)+.9*e;y=calm?0:e<1?Math.sin(e*Math.PI)*1.1:0}else{x=h.x;z=h.z;y=fall}turn(c,0,9,d);o=win?caught(b,0):{up:.6,ph:clock*8,run:0};mood=win&&b<1.0?'scream':'worry';ly=win?.3:.8;c.root.scale.setScalar(H*(1+.12*e))
     }else if(p.gone){ // 떨어지는 중
      turn(c,0,10,d);o={flail:.4,up:.7,kick:1,ph:clock*26,roll:Math.sin(clock*9+p.id)*.25};mood='scream';warn=true
     }else if(p.held>=0){ // 집게에 매달림

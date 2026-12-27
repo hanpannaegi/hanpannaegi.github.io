@@ -45,8 +45,10 @@ export class Post{
  }
  free(){this.main?.dispose();this.flat?.dispose();for(const t of [...this.d||[],...this.u||[]])t.dispose()}
  run(m,to){this.quad.material=m;this.r.setRenderTarget(to);this.r.render(this.scene,this.cam)}
- render(scene,camera){
+ // small을 주면 완성 전 그림 한쪽에 작은 화면을 하나 더 그린다. x, y, w, h는 화면 비율(0~1, 왼쪽 아래 기준), hide는 작은 화면에서 뺄 것
+ render(scene,camera,small){
   const r=this.r;r.setRenderTarget(this.main);r.clear();r.render(scene,camera);
+  if(small){const t=this.main,W=t.width,H=t.height,a=[small.x*W,small.y*H,small.w*W,small.h*H].map(Math.round),au=r.shadowMap.autoUpdate;t.viewport.set(...a);t.scissor.set(...a);t.scissorTest=true;r.setRenderTarget(t);r.shadowMap.autoUpdate=false;const seen=small.hide.map(o=>o.visible);for(const o of small.hide)o.visible=false;r.clear();r.render(scene,small.camera);small.hide.forEach((o,i)=>{o.visible=seen[i]});r.shadowMap.autoUpdate=au;t.viewport.set(0,0,W,H);t.scissor.set(0,0,W,H);t.scissorTest=false}
   const u=this.down.uniforms;let src=this.main;
   if(this.on){
    this.d.forEach((t,i)=>{u.a.value=src.texture;u.px.value.set(.5/t.width,.5/t.height);u.cut.value=i?0:1.15;this.run(this.down,t);src=t});
