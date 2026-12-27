@@ -875,11 +875,12 @@ function feature(a){
 const TODAY='hanpannaegi.today',plain=n=>n.replace(/[①-⑳]$/u,'');
 function tally(a){
  if(a.replayed||a.counted||a.sample)return;a.counted=true;
- const d=new Date().toLocaleDateString('sv');let v;try{v=JSON.parse(read(TODAY,'null'))}catch{}if(!v||v.d!==d)v={d,n:0,w:{}};
- v.n++;for(const p of a.winners){const k=plain(p.name);v.w[k]=(v.w[k]||0)+1}keep(TODAY,JSON.stringify(v));a.score=v
+ const d=new Date().toLocaleDateString('sv');let v;try{v=JSON.parse(read(TODAY,'null'))}catch{}if(!v||v.d!==d||!(v.n>0))v={d,n:0};
+ v.w=Object.assign(Object.create(null),v.w);
+ v.n++;for(const p of a.winners){const k=plain(p.name);v.w[k]=(Number(v.w[k])||0)+1}keep(TODAY,JSON.stringify(v));a.score=v
 }
 function showTally(a){
- tally(a);const v=a.score,L=v&&v.n>1?[...new Set(a.names.map(plain))].map(k=>[k,v.w[k]||0]).filter(q=>q[1]).sort((x,y)=>y[1]-x[1]):[];$('tally').hidden=!L.length;if(!L.length)return;
+ tally(a);const v=a.score,L=v&&v.n>1?[...new Set(a.names.map(plain))].map(k=>[k,Number(v.w[k])||0]).filter(q=>q[1]).sort((x,y)=>y[1]-x[1]):[];$('tally').hidden=!L.length;if(!L.length)return;
  const row=L.slice(0,5).map(([k,c],i)=>{const e=el('span',compactName(k,7)+' ');e.append(el('b',c+'번'));if(!i&&(L.length<2||c>L[1][1]))e.className='lead';return e});
  const wipe=el('button','지우기');wipe.type='button';wipe.title='오늘 기록 지우기';wipe.onclick=()=>{try{localStorage.removeItem(TODAY)}catch{}a.score=null;$('tally').hidden=true;$('status').textContent='오늘 기록을 지웠어요.'};
  $('tally').replaceChildren(el('em','오늘 '+v.n+'판, 걸린 횟수'),...row,...(L.length>5?[el('span','외 '+(L.length-5)+'명')]:[]),wipe)
