@@ -26,9 +26,11 @@ for(const g of (process.env.GAMES||'coin-swirl/,treadmill-run/,neon-pinball/,cla
  if(await p.$('#board'))ok('경기장은 매번 다르게가 기본',await p.evaluate(()=>document.querySelector('#board').value==='any'));else ok('경기장이 하나뿐인 게임: 고르는 칸이 없음',await p.evaluate(()=>!document.querySelector('#board')));
  ok('결과 창 단추는 다섯 개',await p.evaluate(()=>[...document.querySelectorAll('#result .actions button,#result .actions a')].map(b=>b.textContent.trim()).join()==='다시 하기,카카오톡 공유,결과 복사,이미지 저장,다른 게임 하기'));
  {const q=await open(b,g,'');await q.evaluate(()=>localStorage.clear());await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));await q.click('#again');await q.evaluate(()=>__run(()=>phase==='result'));
-  ok('이름 없이 시작한 판은 명단과 전적에 남지 않음',await q.evaluate(()=>!localStorage.getItem('hanpannaegi.roster')&&!localStorage.getItem('hanpannaegi.today')&&!document.querySelector('#participantsInput').value));
+  ok('이름 없이 시작한 판은 전적에 남지 않음',await q.evaluate(()=>!localStorage.getItem('hanpannaegi.today')&&!document.querySelector('#participantsInput').value));
   await q.evaluate(()=>document.querySelector('#result').close());await q.fill('#participantsInput','상기, 윤재, 석진');await q.click('#start');await q.evaluate(()=>__run(()=>phase==='result'));
-  ok('예시와 같은 이름도 직접 적으면 남음',await q.evaluate(()=>/상기/.test(localStorage.getItem('hanpannaegi.roster'))&&JSON.parse(localStorage.getItem('hanpannaegi.today')).n===1));await q.context().close()}
+  ok('예시와 같은 이름도 직접 적으면 전적에 남고, 명단은 저장하지 않음',await q.evaluate(()=>JSON.parse(localStorage.getItem('hanpannaegi.today')).n===1&&!localStorage.getItem('hanpannaegi.roster')));
+  await q.evaluate(()=>localStorage.setItem('hanpannaegi.roster','{"names":"민수, 지우"}'));await q.goto('about:blank');await q.goto(base+g);await q.waitForTimeout(500);
+  ok('새로 열면 늘 예시로 시작하고 예전 명단은 지움',await q.evaluate(()=>!localStorage.getItem('hanpannaegi.roster')&&!document.querySelector('#participantsInput').value&&names.length===6&&!/지난번/.test(document.body.innerText)));await q.context().close()}
  // 메모리: 8판 반복
  const mem=async()=>p.evaluate(()=>{const i=view.renderer.info;gc?.();return [i.memory.geometries,i.memory.textures,i.programs?.length,Math.round(performance.memory.usedJSHeapSize/1e6)]});
  // 판마다 다른 그림을 먼저 한 번씩 불러 둔다
