@@ -2,7 +2,7 @@
 // 중간에 모이거나 자리를 맞추는 곳은 없다. 앞서면 그대로 1등, 처지면 그대로 꼴찌가 될 수 있다.
 // y는 아래로 갈수록 커진다. 모든 장치는 구슬이 누구인지 보지 않고, 출발 자리는 매번 무작위다.
 import {TAU,clamp,sin,cos,shuffle} from './dmath.js';
-export const dt=1/120,PIN_RULE=2,HALF=5;
+export const dt=1/120,PIN_RULE=3,HALF=5;
 const h=dt/2,G=13,VMAX=19;
 export const sizeOf=n=>n<=6?.50:n<=10?.44:n<=15?.39:.35;
 export const FLIP={len:1.95,x:2.52,up:3.45,rest:-.50,raise:.50,fill:2.0};
@@ -104,7 +104,7 @@ export function createRace(names,rng,{draw='last',zones}={}){
  const per=Math.min(n,Math.max(3,Math.floor((2*HALF-.5)/(2*r*1.12)))),rows=Math.ceil(n/per);
  for(let i=0;i<n;i++){
   const row=Math.floor(i/per),cnt=row<rows-1?per:n-per*(rows-1),x=(i%per-(cnt-1)/2)*Math.min(1.55,(2*HALF-2*r-.3)/Math.max(1,cnt-1));
-  s.live.push({...seats[i],slot:i,x,y:course.gate-.1-r-row*2*r*1.02,vx:0,vy:0,r,far:0,still:0,stuck:0,saves:0,hit:-9,grip:-9,warp:null,free:-9,rocket:-9,swap:-9,ups:0,caught:0,rides:0,trades:0,warps:0,hop:-9,hopAt:-9,zone:0,zoneAt:0,help:0})
+  s.live.push({...seats[i],slot:i,x,y:course.gate-.1-r-row*2*r*1.02,vx:0,vy:0,r,far:0,still:0,stuck:0,saves:0,hit:-9,grip:-9,pull:-9,warp:null,free:-9,rocket:-9,swap:-9,ups:0,caught:0,rides:0,trades:0,warps:0,hop:-9,hopAt:-9,zone:0,zoneAt:0,help:0})
  }
  // 화면에 그리는 경기를 건드리지 않고 미리 돌려 볼 똑같은 경기
  s.twin=()=>createRace(names,copy.clone(),{draw,zones});
@@ -173,7 +173,7 @@ function devices(s,p,T){
   p.warps++;if(o.kind==='up')p.ups++;p.warp={at:T,end:T+.42,x0:o.x,y0:o.y,x1:o.tx+(s.rng()-.5)*.5,y1:o.ty,vx:(s.rng()-.5)*5,vy:o.vy,kind:o.kind,i:o.i};p.rocket=-9;
   cue(s,'warp',p,{way:o.kind,x:o.x,y:o.y});return}
  for(const o of c.magnets){const dx=o.x-p.x,dy=o.y-p.y,d=Math.sqrt(dx*dx+dy*dy);if(d>o.reach||o.on===0)continue;
-  const f=(T+o.ph)%o.period;if(f<o.hold&&p.caught<3){const k=(26+16*(1-d/o.reach))*h/(d||1)*clamp(f/.25,0,1);p.vx+=dx*k;p.vy+=dy*k-.0;const q=1-2.6*h;p.vx*=q;p.vy*=q}}
+  const f=(T+o.ph)%o.period;if(f<o.hold&&p.caught<3){const k=(26+16*(1-d/o.reach))*h/(d||1)*clamp(f/.25,0,1);p.vx+=dx*k;p.vy+=dy*k;p.pull=T;const q=1-2.6*h;p.vx*=q;p.vy*=q}}
  for(const o of c.items){if(!o.on)continue;const dx=p.x-o.x,dy=p.y-o.y,m=p.r+o.R;if(dx*dx+dy*dy>m*m)continue;o.on=false;o.at=T;o.by=p.id;
   if(o.kind==='rocket'){p.rocket=T+1.15;p.rides++;p.vx*=.3;p.vy=Math.max(p.vy,6);cue(s,'rocket',p,{x:o.x,y:o.y})}
   else{const L=s.live.filter(q=>q!==p&&loose(q)&&s.t>q.rocket&&q.y<c.goal-7);if(!L.length){o.on=true;continue}
@@ -236,8 +236,9 @@ export function advance(s){
    if(p.warp)continue;
    if(p.y>c.goal-6.5){flippers(s,p,T);if(s.arrive==null)s.arrive=T}
    if(p.y>c.goal){fallen.push(p);p.warp={at:T,end:T+9,x0:p.x,y0:p.y,x1:p.x,y1:p.y,goal:true}}
-   // 한자리에 오래 머물면 톡 튀어 오르게 한다
-   if(p.y>p.far+.6){p.far=p.y;p.still=0;p.stuck=0}else{p.still+=h*(v2<5?1.7:.4);if(p.still>2.4){p.still=1.2;p.stuck++;s.nudges++;p.vy=-(3.5+3*s.rng());p.vx=(s.rng()<.5?-1:1)*(2.5+3.5*s.rng());if(p.stuck>3){p.free=T+.3;p.stuck=0}if(p.y<p.far-4)p.far=p.y}}
+   // 한자리에 오래 머물면 톡 튀어 오르게 한다. 막대나 전자석에 붙들린 동안은 장치가 풀어 줄 때까지 기다린다
+   if(T-p.grip<.25||T-p.pull<.25)p.still=Math.min(p.still,.6);
+   else if(p.y>p.far+.6){p.far=p.y;p.still=0;p.stuck=0}else{p.still+=h*(v2<5?1.7:.4);if(p.still>2.4){p.still=1.2;p.stuck++;s.nudges++;p.vy=-(3.5+3*s.rng());p.vx=(s.rng()<.5?-1:1)*(2.5+3.5*s.rng());if(p.stuck>3){p.free=T+.3;p.stuck=0}if(p.y<p.far-4)p.far=p.y}}
   }
   for(let i=0;i<live.length;i++){const p=live[i];if(p.warp)continue;for(let j=i+1;j<live.length;j++){const b=live[j];if(b.warp)continue;
    const dy=b.y-p.y,m2=p.r+b.r;if(dy>m2||dy<-m2)continue;const dx=b.x-p.x,d2=dx*dx+dy*dy;if(d2>=m2*m2)continue;
@@ -266,9 +267,15 @@ function ranks(s){
 export const progress=(s,p)=>clamp(p.y/s.course.goal,0,1);
 // 승부가 걸린 구슬이 골문 앞에 오면 느려진다. 들어가든 튕기든 똑같이 느려져 결과를 미리 알려주지 않는다
 export const decisive=s=>s.draw==='first'?!s.out.length:s.draw==='last'?s.live.length===2:s.live.length===2||!s.out.length;
-export function pace(s){
+// 승부가 걸린 구슬이 골문 앞에 오면 느려진다
+export function slow(s){
  if(s.done||!decisive(s))return 1;const g=s.course.goal;let k=0;
  for(const p of s.live)if(!p.warp&&p.y>g-6.4&&Math.abs(p.x)<3.4)k=Math.max(k,clamp((p.y-(g-6.4))/2.6,0,1)*(p.vy>-3?1:.4));
  return 1-.5*k
+}
+// 뒤로 갈수록 경기가 빨라진다. 선두가 코스의 3할쯤을 지나면서 올라가 골문 앞에서 1.35배가 된다
+export function pace(s){
+ let y=s.out.length?s.course.goal:0;if(!y)for(const p of s.live)y=Math.max(y,p.y);
+ const k=slow(s);return k*(1+.35*clamp((y/s.course.goal-.28)/.5,0,1)*(2*k-1))
 }
 export function plan(live){const s=live.twin();let sec=0;while(!s.done&&s.t<120){sec+=dt/pace(s);advance(s);if(s.draw==='first'&&s.out.length)break}return{end:sec,t:s.t,done:s.done||s.draw==='first'&&s.out.length>0,duel:s.duel}}

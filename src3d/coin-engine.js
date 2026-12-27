@@ -1,18 +1,21 @@
 import {TAU,clamp,hypot,sin,cos,atan2,bell,shuffle} from './dmath.js';
-export const dt=1/120,COIN_RULE=2;
+export const dt=1/120,COIN_RULE=4;
 export const RIM0=.10,RIM1=.19;
 export const rim=s=>RIM0+(RIM1-RIM0)*s.iris;
 export const orbit=r=>Math.min(6.4*r,1.48/Math.sqrt(r));
-const EVENTS=['gust','hole','pins','tilt'];
+export const BALL_R=.078;
+const EVENTS=['gust','hole','pins','tilt','ball','magnet'];
 export function createRace(names,rng,{board='base',draw='last'}={}){
  const n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng);
  const pool=shuffle(EVENTS.slice(),rng),phase=rng()*TAU;
  const alt=board==='alt'||board==='random'&&rng()<.5;
  const s={n,rng,draw,board:alt?'alt':'base',t:0,step:0,live:[],out:[],hits:[],cues:[],iris:0,
-  tiltX:0,tiltY:0,event:null,next:[],duel:null,done:false,contacts:0,tempo:draw==='first'?1.25:n<7?3.2:3.4,
-  pins:alt?ringPins(8,.79,rng()*TAU).concat(ringPins(5,.54,rng()*TAU),ringPins(3,.3,rng()*TAU)):[],pop:null};
- s.next=[{type:pool[0],at:2.6+rng()*1.3},{type:pool[1],at:6.8+rng()*2},{type:pool[2],at:11.5+rng()*2.5}];
- s.finalType=pool[3]==='gust'?'gust':'tilt';
+  tiltX:0,tiltY:0,event:null,next:[],duel:null,done:false,contacts:0,tempo:draw==='first'?1.25:n<7?2.3:2.5,
+  ball:null,pins:alt?ringPins(8,.79,rng()*TAU).concat(ringPins(5,.54,rng()*TAU),ringPins(3,.3,rng()*TAU)):[],pop:null};
+ // 마지막 동전은 처음에 바깥을 크게 돈다. 그동안 심심하지 않게 바깥에서도 겪는 역풍이나 지진이 먼저 온다
+ if(draw!=='first'){const i=pool.findIndex(x=>x==='gust'||x==='tilt');[pool[0],pool[i]]=[pool[i],pool[0]]}
+ s.next=draw==='first'?[{type:pool[0],at:2.6+rng()*1.3},{type:pool[1],at:6.8+rng()*2},{type:pool[2],at:11.5+rng()*2.5}]:[{type:pool[0],at:2.8+rng()*1.1,now:true},{type:pool[1],at:7.6+rng()*2},{type:pool[2],at:12.6+rng()*2.5}];
+ s.finalType=draw==='first'?pool.indexOf('gust')>2?'gust':'tilt':pool[0]==='tilt'?'gust':'tilt';
  for(let i=0;i<n;i++){
   const a=phase+i*TAU/n,v=orbit(.92)*(.935+rng()*.13);
   s.live.push({...seats[i],slot:i,x:.92*cos(a),y:.92*sin(a),u:-v*sin(a),v:v*cos(a),
@@ -37,15 +40,15 @@ function startDuel(s){
  s.duel=s.t;
  if(s.n>2){
   // 결승은 둘 다 위로 띄워 반대편에서 다시 시작한다.
-  s.event=null;s.pop=null;s.next=[];
+  s.event=null;s.pop=s.ball=null;s.next=[];
   for(const p of s.live)toss(s,p,.50+.08*s.rng(),.72,1);
   cue(s,'final')
  }
- s.next=[{type:s.finalType,at:s.t+(s.n>2?2.1:4)+s.rng()*.7}];
- s.close=s.t+(s.n>2?4.6:10)+s.rng()*1.1
+ s.next=[{type:s.finalType,at:s.t+(s.n>2?2.1:6)+s.rng()*.7}];
+ s.close=s.t+(s.n>2?4.6:13)+s.rng()*1.1
 }
 function begin(s,type){
- const life={gust:1.1,hole:2.5,pins:3.1,tilt:1.9}[type];
+ const life={gust:1.1,hole:2.5,pins:3.1,tilt:1.9,ball:5.2,magnet:2.6}[type];
  // 지진은 매달린 동전이 있으면 그쪽이나 그 반대쪽으로 기울어, 누가 위험해지고 누가 살아나는지 보이게 한다.
  const held=s.live.filter(p=>p.grip),pick=s.rng(),side=s.rng();
  s.event={type,at:s.t,end:s.t+life,a:type==='tilt'&&held.length?held[Math.floor(pick*held.length)].grip.a+(side<.5?0:TAU/2):pick*TAU};
@@ -55,6 +58,8 @@ function begin(s,type){
   toss(s,p,clamp(r+.10+.26*s.rng(),.2,.93),.46+.16*s.rng(),.6);p.gust=s.t
  }
  if(type==='pins'){s.pop=s.board==='alt'?null:ringPins(5,.44,s.event.a);s.charged=s.t+life}
+ // 쇠구슬은 동전과 반대로 돌며 들어와 마주치는 동전을 튕겨 낸다
+ if(type==='ball'){const a=s.event.a,v=orbit(.9);s.ball={x:.9*cos(a),y:.9*sin(a),u:v*sin(a),v:-v*cos(a),roll:0,hit:{}}}
  cue(s,'event',null,{type})
 }
 function events(s){
@@ -62,7 +67,8 @@ function events(s){
  if(e){
   const f=clamp((s.t-e.at)/(e.end-e.at),0,1);
   if(e.type==='tilt'){const k=sin(f*TAU/2)*2.3,a=e.a+f*.3;s.tiltX=k*cos(a);s.tiltY=k*sin(a)}
-  if(s.t>=e.end){if(e.type==='pins')s.pop=null;s.tiltX=s.tiltY=0;s.event=null}
+  if(e.type==='ball'&&!s.ball)e.end=Math.min(e.end,s.t);
+  if(s.t>=e.end){if(e.type==='pins')s.pop=null;if(e.type==='ball')s.ball=null;s.tiltX=s.tiltY=0;s.event=null}
  }
  const first=s.draw==='first'&&!s.out.length;
  const goal=s.closing||e?.type==='hole'||first&&s.t>10.4?1:0;
@@ -70,17 +76,33 @@ function events(s){
  if(open>0)for(const p of s.live)if(p.grip)p.grip.c-=open*.14;
  if(s.duel!=null&&s.t>s.close&&!s.closing){s.closing=true;cue(s,'close')}
  // 누군가 매달린 순간에 맞춰 일어나야 무엇이 달라지는지 보인다. 1.2초까지만 기다린다.
- if(!s.event&&s.next.length&&s.t>=s.next[0].at&&(s.t>s.next[0].at+1.2||s.live.some(p=>p.grip&&s.t-p.grip.at>.4)))begin(s,s.next.shift().type)
+ if(!s.event&&s.next.length&&s.t>=s.next[0].at&&(s.next[0].now||s.t>s.next[0].at+1.2||s.live.some(p=>p.grip&&s.t-p.grip.at>.4)))begin(s,s.next.shift().type)
 }
+// 처음에는 천천히 안쪽으로 감겨 들어가 바깥을 몇 바퀴 돈다(초)
+export const GLIDE=6.2;
 function coinStep(p,s){
  const r=Math.max(.04,hypot(p.x,p.y));p.prev=r;
  if(p.left--<=0){p.left=75+Math.floor(s.rng()*95);p.drag=.054+s.rng()*.054}
  const f=orbit(r)*orbit(r)/(r*r),first=s.draw==='first'&&!s.out.length;
- const calm=first?clamp((9.6-s.t)/4,0,1):0;
- const late=Math.max(0,s.t-(s.duel!=null&&s.n>2?s.duel+1.4:21))*(s.duel!=null&&s.n>2?.16:.045);
- const drag=(p.drag*s.tempo+late+(s.closing?.5:0)+(s.event?.type==='hole'?.22:0))*(r<rim(s)+.115?3.3:1)*(1-calm*.65);
+ const calm=first?clamp((9.6-s.t)/4,0,1):0,glide=s.draw==='first'?0:.80*clamp((GLIDE-s.t)/2.6,0,1);
+ const late=Math.max(0,s.t-(s.duel!=null&&s.n>2?s.duel+1.4:25))*(s.duel!=null&&s.n>2?.16:.045);
+ const drag=(p.drag*s.tempo*(1-glide)+late+(s.closing?.5:0)+(s.event?.type==='hole'?.22:0))*(r<rim(s)+.115?3.3:1)*(1-calm*.65);
  p.u-=dt*(f*p.x+drag*p.u-s.tiltX);p.v-=dt*(f*p.y+drag*p.v-s.tiltY);
+ const m=pull(s);if(m){const x=1.05*cos(s.event.a)-p.x,y=1.05*sin(s.event.a)-p.y,d=hypot(x,y),k=m*3.3/(.4+d)/d;p.u+=x*k*dt;p.v+=y*k*dt}
  if(calm&&r<.36){const k=calm*6*(.36-r)/.36,w=(p.x*p.u+p.y*p.v)/r;if(w<0){p.u-=p.x/r*w*k*dt;p.v-=p.y/r*w*k*dt}}
+}
+// 자석이 당기는 세기(0~1)
+export const pull=s=>s.event?.type==='magnet'?sin(clamp((s.t-s.event.at)/(s.event.end-s.event.at),0,1)*TAU/2):0;
+function rollBall(s){
+ const b=s.ball;if(!b)return;const r=Math.max(.04,hypot(b.x,b.y)),f=orbit(r)*orbit(r)/(r*r),drag=.19*(r<rim(s)+.115?3:1);
+ b.u-=dt*(f*b.x+drag*b.u);b.v-=dt*(f*b.y+drag*b.v);b.x+=dt*b.u;b.y+=dt*b.v;b.roll+=hypot(b.u,b.v)*dt/BALL_R;
+ for(const p of s.live){
+  if(p.air)continue;const x=p.x-b.x,y=p.y-b.y,R=BALL_R+p.r,d2=x*x+y*y;if(d2>=R*R)continue;const d=Math.sqrt(d2)||1e-6,nx=x/d,ny=y/d,fresh=s.t-(b.hit[p.id]??-9)>.35;
+  if(p.grip){if(fresh){b.hit[p.id]=s.t;p.grip.c-=.20;p.grip.slips++;cue(s,'slip',p);mark(s,p.x,p.y,.7,'ball',p.id)}continue}
+  p.x=b.x+nx*R;p.y=b.y+ny*R;const w=Math.min(1.15,(b.u-p.u)*nx+(b.v-p.v)*ny);if(w<=0)continue;
+  p.u+=nx*w*1.5;p.v+=ny*w*1.5;b.u-=nx*w*.16;b.v-=ny*w*.16;if(fresh){b.hit[p.id]=p.hit=s.t;mark(s,(p.x+b.x)/2,(p.y+b.y)/2,w,'ball',p.id)}
+ }
+ if(r<rim(s)-.01){s.ball=null;cue(s,'sink')}
 }
 function mark(s,x,y,power,kind,a,b){s.hits.push({t:s.t,x,y,power,kind,a,b});if(s.hits.length>40)s.hits.shift();s.contacts++}
 function resolve(s,a,b){
@@ -135,6 +157,7 @@ function gripStep(s,p,fallen){
  g.c+=(EDGE.center-g.c)*EDGE.recover*dt;
  // 판이 바깥쪽으로 기울면 버티기 쉽고, 구멍 쪽으로 기울면 미끄러진다
  g.c+=EDGE.tilt*(s.tiltX*cos(g.a)+s.tiltY*sin(g.a))*dt;
+ const m=pull(s);if(m)g.c+=.62*m*cos(g.a-s.event.a)*dt;
  if(both&&g.c>.8)g.c=.8;
  g.b+=(g.c-g.b)*(g.c<g.b?11:6)*dt;
  g.low=Math.min(g.low,g.b);
@@ -177,6 +200,7 @@ export function advance(s){
   const a=list[i],b=list[j];
   if(!a.grip&&!b.grip&&!a.air&&!b.air)resolve(s,a,b)
  }
+ rollBall(s);
  const edge=rim(s);
  for(const p of list){
   if(p.grip||p.air||fallen.includes(p))continue;
@@ -197,7 +221,7 @@ export function pace(s){
  return 1-.4*k
 }
 export function snapshot(s){
- const copy={...s,rng:s.rng.clone(),live:s.live.map(p=>({...p,grip:p.grip&&{...p.grip},air:p.air&&{...p.air}})),out:s.out.slice(),hits:[],cues:[],next:s.next.slice(),event:s.event&&{...s.event}};
+ const copy={...s,rng:s.rng.clone(),live:s.live.map(p=>({...p,grip:p.grip&&{...p.grip},air:p.air&&{...p.air}})),out:s.out.slice(),hits:[],cues:[],next:s.next.slice(),event:s.event&&{...s.event},ball:s.ball&&{...s.ball,hit:{...s.ball.hit}}};
  return copy
 }
 // 같은 씨앗으로 끝까지 미리 돌려, 화면에서 흐를 시간 기준의 장면표를 만든다.

@@ -26,7 +26,8 @@ export function createPinScene(canvas,{emblemPaths,font}){
  const inkCtx=document.createElement('canvas').getContext('2d');inkCtx.canvas.width=1024;inkCtx.canvas.height=ROW*128;const ink=new THREE.CanvasTexture(inkCtx.canvas);ink.colorSpace=THREE.SRGBColorSpace;ink.anisotropy=8;let inked='';
  function drawInk(){
   const g=inkCtx,w=1024,h=128;g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,ROW*h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
-  NAMES.forEach((k,i)=>{const y=(i+.5)*h;g.font='900 92px '+font;try{g.letterSpacing='14px'}catch{}g.shadowColor='#fff';g.shadowBlur=14;g.strokeStyle='#ffffffb0';g.lineWidth=5;g.strokeText(ZONE_NAME[k],w/2+7,y+4);g.shadowBlur=0;g.fillStyle='#ffffff30';g.fillText(ZONE_NAME[k],w/2+7,y+4);try{g.letterSpacing='0px'}catch{}});
+  // 구간 이름: 속을 채운 글자와 양옆 선으로 어디서 새 구간이 시작되는지 한눈에 보이게 한다
+  NAMES.forEach((k,i)=>{const y=(i+.5)*h;g.font='900 98px '+font;try{g.letterSpacing='10px'}catch{}g.shadowColor='#fff';g.shadowBlur=10;g.fillStyle='#ffffff';g.fillText(ZONE_NAME[k],w/2+5,y+4);g.shadowBlur=0;const q=g.measureText(ZONE_NAME[k]).width/2+34;g.fillStyle='#ffffff8c';for(const s of [-1,1])g.fillRect(s<0?w*.03:w/2+q,y+1,w*.47-q,6);try{g.letterSpacing='0px'}catch{}});
   // 화살표 줄과 GOAL
   const y=(NAMES.length+.5)*h;g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='#fff';g.lineWidth=13;g.lineCap='round';for(let i=0;i<5;i++){g.globalAlpha=.35+.13*i;const x=w/2+(i-2)*150;g.beginPath();g.moveTo(x-34,y-20);g.lineTo(x,y+18);g.lineTo(x+34,y-20);g.stroke()}g.globalAlpha=1;
   g.font='900 104px '+font;g.lineWidth=7;g.strokeText('GOAL',w/2,y+h+4);g.fillStyle='#ffffff55';g.fillText('GOAL',w/2,y+h+4);g.shadowBlur=0;ink.needsUpdate=true
@@ -77,7 +78,7 @@ export function createPinScene(canvas,{emblemPaths,font}){
    const mk=(m,cl,z)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setIndex(id);const o=new THREE.Mesh(g,m);o.own=true;o.position.z=z;return keep(o)};mk(M.board,q,0).receiveShadow=true;const o=mk(M.grid,gc,.012);o.renderOrder=1}
   // 새겨진 이름
   {const p=[],u=[],q=[],id=[],ink1=(row,x,y,w,h,c)=>{const k=p.length/3,v0=1-row/ROW,v=1-(row+1)/ROW;p.push(x-w/2,-y+h/2,0,x+w/2,-y+h/2,0,x+w/2,-y-h/2,0,x-w/2,-y-h/2,0);u.push(0,v0,1,v0,1,v,0,v);for(let j=0;j<4;j++)q.push(c.r,c.g,c.b);id.push(k,k+3,k+1,k+1,k+3,k+2)};
-   for(const z of c.zones){if(z.type==='start')continue;const at={bumper:1.0,spinner:1.0,warp:.75,brick:1.4,slide:.75,plinko:.65,magnet:1.0,spring:.9,final:1.55}[z.type];ink1(NAMES.indexOf(z.type),0,z.y+at,9.2,1.15,col(TONE[z.type],.55))}
+   for(const z of c.zones){if(z.type==='start')continue;const at={bumper:1.0,spinner:1.0,warp:.75,brick:1.4,slide:.75,plinko:.65,magnet:1.0,spring:.9,final:1.55}[z.type];ink1(NAMES.indexOf(z.type),0,z.y+at,9.6,1.2,col(TONE[z.type],1).lerp(new THREE.Color('#ffffff'),.38).multiplyScalar(.92))}
    ink1(NAMES.length,0,c.goal-5.4,4.4,.55,col('#5dffb0',.55));
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q,3));g.setIndex(id);const o=new THREE.Mesh(g,M.ink);o.own=true;o.position.z=.03;o.renderOrder=1;keep(o)}
   // 옆 난간
@@ -164,14 +165,14 @@ export function createPinScene(canvas,{emblemPaths,font}){
  const far=(()=>{const m=new Mold;let s=77;const r=()=>(s=s*16807%2147483647)/2147483647,cs=['#38d9ff','#ff4fb8','#ffc23a','#8f6bff','#3dffb0'];for(let i=0;i<46;i++){const side=i%2?1:-1,z=-3-r()*13,x=side*(9.5+r()*15+(-z)*.35),y=16-i*4.3-r()*3,R=.7+r()*1.9,n=[40,3,4,5][i%4],c=col(cs[i%5],.20+.22*r()),w=.07+.03*r(),a0=r()*TAU,pt=k=>{const star=n===5,q=a0+k/(star?10:n)*TAU,l=star&&k%2?R*.46:R;return[x+Math.cos(q)*l,y+Math.sin(q)*l]};const cnt=n===5?10:n;for(let k=0;k<cnt;k++){const[a,b]=pt(k),[p,q]=pt(k+1);m.cap(a,b,p,q,w,z,z+.02,c,0,2)}}const o=m.mesh(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));o.frustumCulled=false;scene.add(o);return o})();
  // ---------- 상태 ----------
  let Wd=1,Hh=1,aspect=1,race=null,K=null,seen=0,hits=0,clock=0,cover=0,head=0,drawn=0,spare=null,goalK=0,shake=0,near=0,side=0,lit=0;
- const eye={y:0,vy:0,x:0,dist:30,el:.45,look:0},slots=new Map();
+ const eye={y:0,vy:0,x:0,dist:30,el:.45,until:-9},slots=new Map();
  function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.87}
  function reset(s){
   const fresh=!race||race.course!==s.course;race=s;seen=hits=0;goalK=0;shake=0;slots.clear();sparks.clear();puffs.clear();for(const q of chips)q.l=0;for(const r of rings){r.t=9;r.m.visible=false}for(const b of bolts){b.t=9;b.m.visible=false}
   if(inked!==font+document.fonts?.size){inked=font+document.fonts?.size;drawInk();drawSign();M.goalInk.map.needsUpdate=true}
   if(fresh){if(K)raze(K);K=raise(s.course);scene.add(K.root)}
   balls.forEach((b,i)=>{b.m.visible=i<s.n;b.seen=false});for(let i=0;i<s.n;i++){const b=ballOf(i);b.m.visible=true;b.seen=false;b.m.quaternion.setFromEuler(new THREE.Euler(-.35,-Math.PI/2+((i*37)%7-3)*.06,0,'XYZ'));b.trail=0;b.pop=-9;b.gate=-9;b.halt=null}
-  eye.jump=true
+  eye.jump=true;eye.until=-9
  }
  const project=(v,o={})=>{v3.copy(v);const z=v2.copy(v3).applyMatrix4(cam.matrixWorldInverse).z;v3.project(cam);o.x=(v3.x*.5+.5)*Wd;o.y=(-v3.y*.5+.5)*Hh;o.k=Hh/(2*Math.tan(cam.fov*Math.PI/360)*-z);return o};
  const slotX=(s,k)=>{const gap=Math.min(1.02,(2*HALF-.5)/s.n);return-HALF+.35+gap/2+k*gap};
@@ -188,7 +189,7 @@ export function createPinScene(canvas,{emblemPaths,font}){
    if(q.kind==='swap'){bolt(q.x,q.y,q.x2,q.y2,'#7af0ff');for(const [x,y] of [[q.x,q.y],[q.x2,q.y2]]){ring(x,y,.4,2.0,.5,'#5fd0e8',.6);sparks.burst(x,-y,.6,10,5,c0.set('#7fe0ee'),.18,.55,2,0)}for(const i of [q.id,q.other])if(balls[i])balls[i].jump=clock}
    if(q.kind==='rocket'){ring(q.x,q.y,.4,2.2,.45,'#ff9a5a',.6);sparks.burst(q.x,-q.y,.6,14,6,c0.set('#ffa45a'),.2,.6,2,0)}
    if(q.kind==='flip'){ring(q.x,q.y+.3,.4,2.0,.4,'#ffcf6a',.6);sparks.burst(q.x,-q.y-.3,.6,12,6.5,c0.set('#ffc85a'),.18,.55,4,.5)}
-   if(q.kind==='goal'){const k=s.out.findIndex(p=>p.id===q.id);slots.set(q.id,{k,at:clock,x:clamp(q.x,-2.4,2.4)});goalK=1;const big=I.hold||s.done||s.draw==='first';ring(clamp(q.x,-2,2),c.goal-.2,.5,big?3.6:2.4,.55,'#4fe09a',.6);sparks.burst(clamp(q.x,-2,2),-c.goal+.2,.6,big?34:14,big?9:6,c0.set('#5fe6a4'),.2,.8,5,.9)}
+   if(q.kind==='goal'){const k=s.out.findIndex(p=>p.id===q.id);slots.set(q.id,{k,at:clock,x:clamp(q.x,-2.4,2.4)});goalK=1;eye.until=clock+1.2;const big=I.hold||s.done||s.draw==='first';ring(clamp(q.x,-2,2),c.goal-.2,.5,big?3.6:2.4,.55,'#4fe09a',.6);sparks.burst(clamp(q.x,-2,2),-c.goal+.2,.6,big?34:14,big?9:6,c0.set('#5fe6a4'),.2,.8,5,.9)}
   }
   if(!idle)for(const e of s.hits)if(e.t>hits){hits=e.t;const x=e.x,y=e.y;
    if(e.kind==='bump'){const b=K.bumps[K.bi.get(e.ref)];if(b){b.hit=clock;if(!calm&&e.power>.5)sparks.burst(x,-y,.7,5,4.5,b.c,.13,.4,3,0)}}
@@ -221,11 +222,12 @@ export function createPinScene(canvas,{emblemPaths,font}){
   for(const q of K.flips){const a=idle||intro?FLIP.rest:q.f.a,h=G0-q.f.at;q.g.rotation.z=q.f.s<0?a:Math.PI-a;q.m.uniforms.q.value=q.f.q;q.m.uniforms.T.value=clock;q.m.uniforms.h.value=!idle&&!intro&&h<.22?.75*(1-h/.22):0}
   goalK=damp(goalK,0,3.2,d);M.pit.uniforms.T.value=clock;M.pit.uniforms.k.value=goalK;M.rail.uniforms.T.value=clock;M.rail.uniforms.k.value=goalK*.25;
   // ---- 구슬
-  const spots=[],all=[...live,...s.out],hero=win&&I.winner!=null?I.winner:-1,Z=s.r;
+  const spots=[],all=[...live,...s.out],hero=win&&I.winner!=null?I.winner:-1,crew=win?I.winners||[]:[],Z=s.r,CP=Math.min(crew.length,aspect<.95?3:5);
   for(const p of all){
+   const seat=crew.indexOf(p.id),star=seat>=0;
    const b=ballOf(p.id),m=b.m,first=!b.seen;let x=p.x,y=p.y,z=Z,k=1,show=true,spin=true;b.free=false;
    if(idle){y=p.y-.0;const h=Math.max(0,Math.sin(clock*2.2+p.slot*1.7)-.72)*1.5;z=Z;y-=h}
-   else if(intro){const go=clamp((t-.05-.5*p.slot/s.n)/.55,0,1),q=calm?1:go;const f=q<.62?1-(q/.62)**2:.12*Math.sin((q-.62)/.38*Math.PI);y=p.y-f*12;if(q>=.62&&b.gate<0&&!calm){b.gate=clock;ring(x,p.y+Z*.6,.2,1.1,.3,b.c,.8)}}
+   else if(intro){const go=clamp((t-(I.lead||0)-.05-.5*p.slot/s.n)/.55,0,1),q=calm?1:go;const f=q<.62?1-(q/.62)**2:.12*Math.sin((q-.62)/.38*Math.PI);y=p.y-f*12;if(q>=.62&&b.gate<0&&!calm){b.gate=clock;ring(x,p.y+Z*.6,.2,1.1,.3,b.c,.8)}}
    const w=p.warp;
    if(w&&!w.goal&&!idle){const u=clamp((G0-w.at)/(w.end-w.at),0,1);
     {x=w.x0+(w.x1-w.x0)*ease(u);y=w.y0+(w.y1-w.y0)*ease(u);k=u<.35?1-u/.35:u>.75?(u-.75)/.25:0;z=Z*(k||1);if(k===0&&!calm)sparks.add(x,-y,.2,0,0,0,c0.set(w.kind==='down'?'#58b4ff':'#ffa04a'),.5,.35,0,1)}}
@@ -233,12 +235,12 @@ export function createPinScene(canvas,{emblemPaths,font}){
    const sl=slots.get(p.id),halt=s.draw==='first'&&(I.hold||fin)&&p!==s.out[0];
    if(halt){const q=b.halt??={x:b.x,y:b.y,z:b.z,u:clamp(p.vx||0,-9,9),v:clamp(p.vy||0,-9,9),at:clock},f=(1-Math.exp(-4*(clock-q.at)))/4;x=clamp(q.x+q.u*f,-HALF+Z,HALF-Z);y=q.y+q.v*f;z=Z+(q.z-Z)*Math.exp(-6*(clock-q.at));k=1}
    // 골인한 구슬은 아래 받침으로 굴러가 순서대로 선다
-   else if(p.position&&!p.survivor&&p.id!==hero){const q=sl??{k:p.position-1,at:-9,x:p.x};const a=clock-q.at,tx=slotX(s,q.k),ty=c.goal+TRAY-.62-Z*.98+.02,f=clamp(a/.42,0,1),g2=clamp((a-.42)/(.35+.09*Math.abs(tx-q.x)),0,1);x=a<.42?q.x:q.x+(tx-q.x)*ease(g2);y=a<.42?c.goal-.2+(ty-c.goal+.2)*f*f:ty;z=Z*(a<.2?1-.0*a:1);if(s.draw==='first'&&(I.hold||fin&&!win)){}}
+   else if(p.position&&!p.survivor&&!star){const q=sl??{k:p.position-1,at:-9,x:p.x};const a=clock-q.at,tx=slotX(s,q.k),ty=c.goal+TRAY-.62-Z*.98+.02,f=clamp(a/.42,0,1),g2=clamp((a-.42)/(.35+.09*Math.abs(tx-q.x)),0,1);x=a<.42?q.x:q.x+(tx-q.x)*ease(g2);y=a<.42?c.goal-.2+(ty-c.goal+.2)*f*f:ty;z=Z*(a<.2?1-.0*a:1);if(s.draw==='first'&&(I.hold||fin&&!win)){}}
    if(p.survivor&&!win&&!fin){z=Z}
-   if(p.id===hero){ // 당첨: 구슬이 떠올라 문양을 보여 준다
-    const e=ease((t-I.cut)/.6),h=b.hero??={x:b.x,y:b.y,z:b.z,q:m.quaternion.clone()};x=h.x*(1-e);const Y=heroY(s);y=h.y+(Y-h.y)*e;z=h.z+(2.6-h.z)*e;k=1+.55*e;m.castShadow=e<.3;spin=false;m.quaternion.slerpQuaternions(h.q,qHero(eye.el,Math.sin(clock*1.4)*.28*e),e)}else{b.hero=null;m.castShadow=true}
+   if(star){ // 당첨: 구슬이 떠올라 문양을 보여 준다. 여럿이면 나란히 선다
+    const e=ease((t-I.cut)/.6),h=b.hero??={x:b.x,y:b.y,z:b.z,q:m.quaternion.clone()};const row=Math.floor(seat/CP),m2=Math.min(CP,crew.length-row*CP),gx=(seat%CP-(m2-1)/2)*Z*3.5;x=h.x+(gx-h.x)*e;const Y=heroY(s)+row*Z*3.5;y=h.y+(Y-h.y)*e;z=h.z+(2.6-h.z)*e;k=1+(crew.length>1?.35:.55)*e;m.castShadow=e<.3;spin=false;m.quaternion.slerpQuaternions(h.q,qHero(eye.el,Math.sin(clock*1.4)*.28*e),e)}else{b.hero=null;m.castShadow=true}
    if(first||b.jump===clock){b.px=x;b.py=y;b.seen=true;b.gapAt=-9}
-   else if(d>0&&p.id!==hero&&!idle&&!halt){const gx=b.x-x,gy=b.y-y,g=Math.hypot(gx,gy);if(g>Math.max(.55,d*30)&&g<6){b.gx=gx;b.gy=gy;b.gapAt=clock-d}const f=(clock-(b.gapAt??-9))/.16;if(f<1){const q=(1-f)*(1-f);x+=b.gx*q;y+=b.gy*q}}
+   else if(d>0&&!star&&!idle&&!halt){const gx=b.x-x,gy=b.y-y,g=Math.hypot(gx,gy);if(g>Math.max(.55,d*30)&&g<6){b.gx=gx;b.gy=gy;b.gapAt=clock-d}const f=(clock-(b.gapAt??-9))/.16;if(f<1){const q=(1-f)*(1-f);x+=b.gx*q;y+=b.gy*q}}
    // 자리를 바꾼 직후에는 새 자리에서 작게 튀어나온다
    if(clock-(b.jump??-9)<.28)k*=outBack((clock-b.jump)/.28);
    const dx=x-b.px,dy=-(y-b.py),l=Math.hypot(dx,dy);
@@ -249,7 +251,7 @@ export function createPinScene(canvas,{emblemPaths,font}){
    if(b.trail>.03&&l>1e-4){b.ang=Math.atan2(dy,dx)}
    const L=b.trail>.03?Z*(1.6+5.2*b.trail):0;put(streak,p.id,x,-y,Z*.7,L,Z*1.7*(fly?1.5:1),1,(b.ang||0));streak.setColorAt(p.id,c0.copy(fly?FIRE:b.c).multiplyScalar(L?.34*Math.min(1,b.trail*1.4)*(fly?1.7:1):0));
    if(fly&&!calm)for(let i=0;i<2;i++)sparks.add(x-Math.cos(b.ang||0)*Z,-y-Math.sin(b.ang||0)*Z,Z,(Math.random()-.5)*2-Math.cos(b.ang||0)*3,(Math.random()-.5)*2-Math.sin(b.ang||0)*3,.5,c0.set(Math.random()<.5?'#ffd24a':'#ff6a3a'),.3,.4,0,1.5);
-   const lit=m.visible&&z<1.6?.17+.10*(b.trail||0):0;put(under,p.id,x,-y,.045,Z*4.4*k);under.setColorAt(p.id,c0.copy(b.c).multiplyScalar(lit));m.material.emissiveIntensity=.10+(I.focus===p.id?.22:0)+(p.id===hero?.10:0);
+   const lit=m.visible&&z<1.6?.17+.10*(b.trail||0):0;put(under,p.id,x,-y,.045,Z*4.4*k);under.setColorAt(p.id,c0.copy(b.c).multiplyScalar(lit));m.material.emissiveIntensity=.10+(I.focus===p.id?.22:0)+(star?.10:0);
    b.px=x;b.py=y;
    if(!p.position||p.survivor&&!win)if(m.visible||w)spots.push({p,b,k})
   }
@@ -259,25 +261,28 @@ export function createPinScene(canvas,{emblemPaths,font}){
   for(const r of rings){r.t+=d;const f=r.t/r.d;r.m.visible=f<1;if(f<1){r.m.scale.setScalar(.15+r.to*(1-(1-f)**3));r.m.material.opacity=(1-f)**2*.85}}
   for(const b of bolts){b.t+=d;const f=b.t/b.d;b.m.visible=f<1;if(f>=1)continue;const a=b.m.geometry.attributes.position,dx=b.x1-b.x0,dy=-(b.y1-b.y0),l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;for(let i=0;i<26;i++){const u=i/25,j=(Math.random()-.5)*1.1*Math.sin(u*Math.PI),w=.10*(1-f)+.02;for(let k=0;k<2;k++){const o=j+(k?w:-w);a.setXYZ(i*2+k,b.x0+dx*u+nx*o,-b.y0+dy*u+ny*o,.9)}}a.needsUpdate=true;b.m.material.opacity=1-f}
   if(win&&!calm&&hero>=0){const o=balls[hero];o.conf=(o.conf||0)+d*(t-I.cut<.25?120:16);while(o.conf>1){o.conf--;const first=t-I.cut<.25;sparks.add(o.x+(Math.random()-.5)*(first?1:11),-o.y+(first?0:9),first?2.6:1.5+Math.random()*3,(Math.random()-.5)*(first?16:1),first?(Math.random()-.3)*14:-2.4-Math.random()*2,(Math.random())*3,c0.set(['#ffd24a','#ff5fb8','#5fe6ff','#8dff9a','#ffffff'][Math.random()*5|0]),.24,first?1.5:2.6,first?5:.6,first?1.4:.4)}}
-  {const o=win&&hero>=0?balls[hero]:null;lit=damp(lit,o?1:0,4,d);rays.visible=lit>.01;if(rays.visible&&o){rays.position.set(o.x,-o.y,o.z-.7);rays.quaternion.copy(cam.quaternion);rays.scale.setScalar(s.r*15*(.7+.3*lit));rays.material.uniforms.T.value=clock;rays.material.uniforms.k.value=lit*.55}hemi.intensity=.95-.60*lit;key.intensity=1.75-.95*lit}
+  {const o=win&&crew.length?hero>=0?balls[hero]:{x:0,y:heroY(s),z:2.6}:null;lit=damp(lit,o?1:0,4,d);rays.visible=lit>.01;if(rays.visible&&o){rays.position.set(o.x,-o.y,o.z-.7);rays.quaternion.copy(cam.quaternion);rays.scale.setScalar(s.r*(crew.length>1?22:15)*(.7+.3*lit));rays.material.uniforms.T.value=clock;rays.material.uniforms.k.value=lit*.55}hemi.intensity=.95-.60*lit;key.intensity=1.75-.95*lit}
   sparks.step(d);puffs.step(d);
-  // ---- 카메라: 무리를 따라 내려가다가, 결승판에서는 멈춰 서서 모두를 보여 준다
+  // ---- 카메라
   const tall=aspect<.95,fov=30,tn=Math.tan(fov*Math.PI/360),mini=tall?clamp(46/Wd,.05,.14):0,need=tall?(HALF+.72)/(1-mini):0;
   let el=tall?.40:.80,vis=tall?0:clamp(17.5-(aspect-1)*1.0,15.5,17.5),dist,tx=0,ty;
   dist=tall?need/(tn*aspect):vis/2/(tn*.92);const half=dist*tn/Math.cos(el)*.86; // 화면 가운데에서 위아래로 보이는 판 길이의 절반쯤
   const Y0=live.filter(p=>!p.warp?.goal).map(p=>balls[p.id].y),lo=Y0.length?Math.min(...Y0):0,hi=Y0.length?Math.max(...Y0):0,last=tall?c.goal+TRAY+1.0-half*.90:c.goal+TRAY+1.6-half*.86;
-  if(idle||intro){ty=tall?half*.62-1.2:half*.62-1.6}
-  else{ // 1등 방식은 맨 앞을, 꼴찌 방식은 뒤쪽 무리를 따라간다. 둘만 남으면 골문에 다가선 구슬이 승부를 정하므로 골문을 비춘다
-   const sp=hi-lo,fo=I.focus>=0?live.find(p=>p.id===I.focus):null,end=s.draw==='last'&&live.length===2&&hi>c.goal-10;
-   // 볼 구슬이 모두 골문 구간에 들어오면 멈춰 서서 막대와 골문을 끝까지 보여 준다
-   const at=s.draw==='first'?hi:lo;eye.lock=at>c.goal-(eye.lock?25:s.draw==='first'?17:19.5);
-   ty=eye.lock?last:fo?balls[fo.id].y+half*.10:s.draw==='first'?hi-half*.10:sp<half*1.25?(lo+hi)/2+half*.12:end?hi-half*.30:s.draw==='rank'?s.mean||0:lo+half*.52;ty=Math.min(ty,last)}
+  const sweep=intro&&I.lead&&t<I.lead;
+  if(idle||intro){ty=tall?half*.62-1.2:half*.62-1.6;
+   // 출발 전에 골문에서 출발선까지 코스를 한 번 훑는다
+   if(sweep){const u=clamp((t-.22)/(I.lead-.22),0,1),e=u<.5?4*u*u*u:1-4*(1-u)**3;ty=last+(ty-last)*e}}
+  else{ // 남은 구슬 가운데 맨 앞(누른 구슬이 있으면 그 구슬)을 따라간다. 골문 구간에 다가가면 골문이 다 보이는 자리로 미리 옮겨 가서 멈춘다
+   const fo=I.focus>=0?live.find(p=>p.id===I.focus):null,at=fo?balls[fo.id].y:hi,see=last-half*.95;
+   eye.lock=!fo&&clock<eye.until||at>see+(eye.lock?-1:3); // 골인한 뒤 1.2초는 골문에 머물러 들어가는 모습을 보여 준다
+   const u=clamp((at-(see-11))/14,0,1),k=u*u*(3-2*u);
+   ty=eye.lock?last:Math.min(last,(at-half*.10)*(1-k)+last*k)}
   if(idle&&cover>.1){el=.36;dist=Math.max((HALF+.75)/(tn*aspect),4.6/(tn*(1-cover-head)));ty=2.35}
   near=damp(near,run&&decisive(s)&&hi>c.goal-9?clamp((Math.max(...live.map(p=>p.warp?-99:p.y))-(c.goal-7.5))/4,0,1):0,2.4,d);
   if(I.hold||fin&&!win){ty=Math.min(last,c.goal-3.5);dist*=.72}
   else if(near>.02&&!calm){dist*=1-.10*near;ty+=1.1*near}
-  if(win){ty=heroY(s)-(tall?1.0:.5);dist*=hero>=0?tall?.52:.46:.9;tx=0;el=hero>=0?.28:el;if(hero<0)ty=last}
-  const snap2=eye.jump||I.snap;
+  if(win){ty=heroY(s)-(tall?1.0:.5);dist*=(tall?.52:.46)*(crew.length>1?1.22:1);tx=0;el=.28}
+  const snap2=eye.jump||I.snap||sweep;
   if(snap2){Object.assign(eye,{y:ty,vy:0,x:tx,dist,el,jump:false})}
   else{ // 목표로 부드럽게. 순식간에 자리가 바뀌어도 눈이 따라갈 수 있는 빠르기까지만 움직인다
    const w=win||I.hold?6:4.2,cap=win||I.hold?60:34;let a=(ty-eye.y)*w*w-eye.vy*2*w;eye.vy=clamp(eye.vy+a*d,-cap,cap);eye.y+=eye.vy*d;eye.x=damp(eye.x,tx,4,d);eye.dist=damp(eye.dist,dist,win?4.5:2.6,d);eye.el=damp(eye.el,el,win?4.5:3,d)}
@@ -292,9 +297,11 @@ export function createPinScene(canvas,{emblemPaths,font}){
    if(drawn<6+PRIME&&++drawn>6){if(drawn===7){spare=raise(demo());scene.add(spare.root);spare.root.position.y=-400;spare.root.visible=true}prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.root.visible=false}}
   const out=[];for(const a of spots){const b=a.b;v1.set(b.x,-b.y,b.z);const o=project(v1,{});if(o.y<-40||o.y>Hh+60)continue;out.push({p:a.p,x:o.x,y:o.y,r:s.r*o.k*.92,warn:false})}
   const hb=hero>=0?balls[hero]:null,hp=hb?project(v1.set(hb.x,-hb.y,hb.z),{}):null;
+  // 당첨 카드를 놓을 자리: 당첨 구슬 바로 위
+  let crown=null;for(const id of crew){const b=balls[id];if(!b)continue;const o=project(v1.set(b.x,-b.y,b.z),{}),y=o.y-s.r*1.6*o.k;crown=crown?{x:crown.x+o.x/crew.length,top:Math.min(crown.top,y)}:{x:o.x/crew.length,top:y}}
   // 화면에 보이는 판의 위아래 끝
   const edge=v=>{v1.set(0,v,.5).unproject(cam).sub(cam.position);const k=-cam.position.z/v1.z;return-(cam.position.y+v1.y*k)},top=edge(1),bot=edge(-1);v1.set(0,-(c.gate+3.4),.3);const cc=project(v1,{});v1.set(HALF+.7,-eye.y,0);const right=project(v1,{}).x;
-  return{spots:out,hero:hp&&{x:hp.x,y:hp.y,r:s.r*1.5*hp.k,show:t-I.cut},heat:near,center:[cc.x,cc.y],lineY:96,wide:!tall,range:[top,bot],right}
+  return{spots:out,crown,hero:hp&&{x:hp.x,y:hp.y,r:s.r*1.5*hp.k,show:t-I.cut},heat:near,center:[cc.x,cc.y],lineY:96,wide:!tall,range:[top,bot],right}
  }
  const WHITE=new THREE.Color('#fff'),FIRE=new THREE.Color('#ff8a3a'),qa=new THREE.Quaternion,qe=new THREE.Euler;
  const qHero=(el,sway)=>qa.setFromEuler(qe.set(el-.05,-Math.PI/2+sway,0,'XYZ'));

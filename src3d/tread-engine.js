@@ -1,6 +1,6 @@
 import {TAU,clamp,hypot,bell,shuffle} from './dmath.js';
-export const dt=1/120,TREAD_RULE=2,HEARTS=3;
-const EVENTS=['log','peel','rush','reverse','shake'];
+export const dt=1/120,TREAD_RULE=3,HEARTS=3;
+const EVENTS=['log','peel','rush','reverse','shake','cookie','syrup'];
 // 벨트 길이를 1로 본 크기. y=0이 앞(조작판), y=1이 떨어지는 끝이다.
 export const sizeOf=n=>n<=6?.046:n<=10?.042:.037;
 export const widthOf=n=>n<=3?.42:n<=6?.48:n<=10?.58:.68;
@@ -16,7 +16,7 @@ export function createRace(names,rng,{board='base',draw='first'}={}){
  for(let i=0;i<n;i++){
   const row=Math.floor(i/per),cnt=Math.min(per,n-row*per),x=(i%per-(cnt-1)/2)*(width-2*r)/Math.max(1,cnt);
   s.live.push({...seats[i],slot:i,x,y:.31+row*.10+(rng()-.5)*.03,u:0,v:0,r,c:0,left:Math.floor(rng()*40),lane:x,knock:0,hearts:s.hearts||1,
-   hit:-9,tries:0,saves:0,dips:0,stride:rng()*TAU,grip:null,dip:null,climb:null,jump:null,trip:-9,dash:-9,low:1})
+   hit:-9,tries:0,saves:0,dips:0,stride:rng()*TAU,grip:null,dip:null,climb:null,jump:null,trip:-9,dash:-9,stuck:-9,low:1})
  }
  if(n===2&&draw!=='first'){s.duel=0}
  return s
@@ -35,11 +35,14 @@ function drift(s){
 }
 export const fast=s=>s.event?.type==='rush'||s.board==='alt'&&crunch(s)<0&&(f=>f-Math.floor(f)<.42)(s.t/3.9+s.wave/TAU);
 function begin(s,type){
- s.event={type,at:s.t,end:s.t+{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3}[type]};
+ s.event={type,at:s.t,end:s.t+{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3,cookie:2.8,syrup:2.7}[type]};
  const W=s.width/2-s.r,add=t=>s.things.push({id:s.made++,x:0,y:-.1,...t});
  if(type==='log')add({kind:'log',done:[]});
  if(type==='peel'){const k=Math.min(7,3+(s.n>>2));for(let i=0;i<k;i++)add({kind:'peel',x:-W+2*W*(i+s.rng())/k,y:-.08-.13*s.rng()-(i%2)*.16})}
  if(type==='shake')add({kind:'shake',x:(s.rng()-.5)*W*1.6,y:-.06});
+ // 왕쿠키는 좌우로 휘청이며 굴러 내려오고, 시럽 웅덩이는 벨트에 실려 온다
+ if(type==='cookie')add({kind:'cookie',x0:(s.rng()-.5)*W,wave:s.rng()*TAU,amp:W*(.55+.25*s.rng()),y:-.12,done:[]});
+ if(type==='syrup'){const k=s.n>6?4:3;for(let i=0;i<k;i++)add({kind:'syrup',x:-W+2*W*(i+.2+.6*s.rng())/k,y:-.08-.12*s.rng()-(i%2)*.17,w:.078,l:.040,turn:s.rng()*TAU,done:[]})}
  if(type==='rush')for(const p of s.live)p.c+=(s.rng()-.5)*.2;
  cue(s,'event',null,{type})
 }
@@ -65,6 +68,7 @@ function runStep(p,s){
  if(s.hearts){let sum=0;for(const q of s.live)sum+=q.hearts;v-=.05*(sum/s.live.length-p.hearts)}
  if(s.t<2.6)v+=(.33-p.y)*2.2*(1-s.t/2.6); // 출발 줄의 유불리를 없앤다
  if(s.t<p.dash)v-=.62;
+ if(s.t<p.stuck)v+=.50; // 시럽에 발이 붙은 동안은 벨트에 실려 간다
  p.v+=(v+p.knock-p.v)*7*dt;p.knock*=1-3.4*dt;
  p.u+=(clamp((p.lane-p.x)*1.7,-.26,.26)-p.u)*6*dt;
  p.x+=p.u*dt;p.y+=p.v*dt;p.stride+=dt*(9+s.belt*11);
@@ -96,8 +100,21 @@ function trip(s,p,power,kind){
 function things(s){
  for(const o of s.things){
   o.y+=s.belt*dt*(o.kind==='shake'?.62:1);o.roll=(o.roll||0)+s.belt*dt;
+  if(o.kind==='cookie'){const W=s.width/2-.045;o.x=clamp(o.x0+o.amp*Math.sin(o.wave+o.y*6.4),-W,W);if(o.y>1.02&&!o.sunk){o.sunk=true;cue(s,'plop',null,{x:o.x})}}
   for(const p of s.live){
    if(p.dip||p.climb)continue;
+   if(o.kind==='cookie'){
+    if(o.done.includes(p.id)||Math.abs(o.x-p.x)>p.r+.040||Math.abs(o.y-p.y)>.045)continue;
+    o.done.push(p.id);
+    if(p.grip){p.grip.c-=.20;p.grip.slips++;cue(s,'slip',p);continue}
+    p.u+=(p.x>o.x?1:-1)*.55;p.lane=clamp(p.x+(p.x>o.x?.12:-.12),-s.width/2+p.r,s.width/2-p.r);trip(s,p,.80+.35*s.rng(),'cookie');continue
+   }
+   if(o.kind==='syrup'){
+    const a=(o.x-p.x)/(o.w+p.r*.3),b=(o.y-p.y)/(o.l+p.r*.2);if(p.grip||o.done.includes(p.id)||a*a+b*b>1)continue;
+    o.done.push(p.id);if(p.jump||s.t<p.dash)continue;
+    if(s.rng()<.3){p.jump={at:s.t,end:s.t+.46};continue}
+    p.stuck=s.t+.48+.14*s.rng();mark(s,p.x,p.y,.4,'syrup',p.id);cue(s,'stick',p);continue
+   }
    if(o.kind==='log'){
     if(o.done.includes(p.id)||o.y<p.y-.055)continue;
     o.done.push(p.id);

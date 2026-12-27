@@ -16,7 +16,7 @@ export function createTreadScene(canvas){
  const post=new Post(renderer),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.5,140);
  scene.background=new THREE.Color('#04060f');
  scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.2,-14,5,2,.5,8,4],['#8fb4ff',2.2,14,4,-3,.5,7,4],['#ffffff',2.6,2,10,12,8,.5,1]],'#0a1022');scene.environmentIntensity=.6;
- const back=new THREE.Mesh(new THREE.SphereGeometry(70,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,map:canvasTex(16,512,(g,w,h)=>{const f=g.createLinearGradient(0,0,0,h);[['#04070f',0],['#07131f',.42],['#0c2233',.53],['#081019',.66],['#04060e',1]].forEach(([c,k])=>f.addColorStop(k,c));g.fillStyle=f;g.fillRect(0,0,w,h)})}));scene.add(back);
+ const back=new THREE.Mesh(new THREE.SphereGeometry(70,24,16),new THREE.MeshBasicMaterial({side:THREE.BackSide,depthWrite:false,map:canvasTex(16,512,(g,w,h)=>{const f=g.createLinearGradient(0,0,0,h);[['#04070f',0],['#0a1430',.40],['#070d1e',.485],['#04060f',.52],['#04060e',1]].forEach(([c,k])=>f.addColorStop(k,c));g.fillStyle=f;g.fillRect(0,0,w,h)})}));scene.add(back);
  const hemi=new THREE.HemisphereLight('#cfe0ff','#1c1a30',.95),key=new THREE.DirectionalLight('#ffffff',2.1),rimL=new THREE.DirectionalLight('#6fb7ff',.9),warm=new THREE.PointLight('#ff7a3a',0,7,1.4);
  key.position.set(3.5,12,8);key.target.position.set(0,0,-4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.bias=-.0008;key.shadow.normalBias=.03;Object.assign(key.shadow.camera,{left:-6,right:6,top:8,bottom:-7,near:2,far:30});rimL.position.set(-4,5,-14);warm.position.set(0,-1.2,1.6);scene.add(hemi,key,key.target,rimL,warm);
  const glowTex=canvasTex(128,128,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);f.addColorStop(0,'#fff');f.addColorStop(.35,'#fff8');f.addColorStop(1,'#fff0');g.fillStyle=f;g.fillRect(0,0,w,w)});
@@ -39,6 +39,27 @@ export function createTreadScene(canvas){
    +'if(rush>.01)for(int i=0;i<2;i++){float n=i==0?17.:29.,x=q.x*n+float(i)*.37,j=floor(x),h=R(j+float(i)*50.),f=fract(d*(.55+.35*h)-T*(1.7+1.5*h)+h*7.),s=smoothstep(.55,.98,f)*smoothstep(1.,.985,f)*smoothstep(.5,.12,abs(fract(x)-.5));c+=mix(vec3(1.,.20,.03),vec3(1.,.72,.25),smoothstep(.85,1.,f))*s*(.85-.6*d)*rush*(i==0?.6:.3);}'
    +'if(back>.01){float u=abs(q.x-.5),f=fract((d-u*.42)*4.2+T*3.1),s=smoothstep(0.,.10,f)*smoothstep(.55,.10,f);c+=vec3(.12,.50,1.)*s*(.75-u)*back*1.1;}'
    +'gl_FragColor=vec4(c,1.);}'});
+ // ---- 배경: 러닝머신과 커피잔이 놓인 밤 카페 테이블. 초점이 나간 것처럼 흐리고 어둡게 두어 벨트 위가 먼저 보이게 한다
+ const TY=-6.2,room=new THREE.Group();scene.add(room);{
+  const T=canvasTex(1024,1024,(g,w)=>{const U=w/64,X=x=>w/2+x*U,Y=z=>w*.62+z*U;g.fillStyle='#0d1530';g.fillRect(0,0,w,w);let q=7;const r=()=>(q=q*16807%2147483647)/2147483647;
+   for(let i=0;i<16;i++){const x=i*w/16;g.fillStyle=['#121c3d','#0f1836','#152044','#101a3a'][i%4];g.fillRect(x+1,0,w/16-2,w);for(let k=0;k<26;k++){g.fillStyle=k%2?'#ffffff05':'#00000018';g.fillRect(x+r()*w/16,r()*w,1.5+r()*3,60+r()*260)}g.fillStyle='#050914aa';g.fillRect(x-1.2,0,2.4,w)}
+   const pool=(x,z,R,c,a=1)=>{const f=g.createRadialGradient(X(x),Y(z),0,X(x),Y(z),R*U);f.addColorStop(0,c);f.addColorStop(1,c.slice(0,7)+'00');g.globalAlpha=a;g.fillStyle=f;g.fillRect(X(x)-R*U,Y(z)-R*U,2*R*U,2*R*U);g.globalAlpha=1};
+   g.globalCompositeOperation='lighter';pool(0,3,15,'#6b3a1cd0');pool(-9,-9,11,'#1f5f7ab0');pool(10,-7,12,'#5a2a6ac0');pool(-13,6,9,'#6a2f55a0');pool(13,7,9,'#1d5a78a0');g.globalCompositeOperation='source-over';
+   g.save();g.filter='blur(26px)';g.fillStyle='#2fd9bf26';for(const s of [-1,1])g.fillRect(X(s*3.9)-1.3*U,Y(-15),2.6*U,15*U);g.restore();
+   {g.save();g.filter='blur(10px)';g.fillStyle='#02040bcc';g.fillRect(X(-3.1),Y(-17),6.2*U,17.5*U);g.beginPath();g.ellipse(X(.4),Y(3.6),6.4*U,5.6*U,0,0,TAU);g.fill();g.restore()}
+   const v=g.createRadialGradient(X(0),Y(-3),13*U,X(0),Y(-3),34*U);v.addColorStop(0,'#04060f00');v.addColorStop(1,'#04060fff');g.fillStyle=v;g.fillRect(0,0,w,w)});
+  const top=new THREE.Mesh(new THREE.PlaneGeometry(64,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:T}));top.position.set(0,TY,-64*.12);room.add(top);
+  const dim=(c,o={})=>std({color:c,roughness:.5,envMapIntensity:.45,...o}),put=(geo,m,x,y,z,sx=1,sy=sx,sz=sx,ry=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.y=ry;room.add(o);return o};
+  // 원두, 각설탕, 마카롱, 도넛 상자 대신 작은 접시와 음료
+  const bean=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),dim('#5a3018',{roughness:.35}),64);{let k=3;const r=()=>(k=k*16807%2147483647)/2147483647,m=new THREE.Matrix4,e=new THREE.Euler,u=new THREE.Quaternion;for(let i=0;i<64;i++){const near=i<40,a=r()*TAU,R=near?2+r()*3.6:0,x=near?-7.4+Math.cos(a)*R*.7:(r()<.5?-1:1)*(5.4+r()*8),z=near?2.4+Math.sin(a)*R*.6:-14+r()*20;m.compose(new V(x,TY+.18,z),u.setFromEuler(e.set(r()*.4,r()*TAU,0)),new V(.34,.17,.23));bean.setMatrixAt(i,m)}}room.add(bean);
+  const cube=new THREE.BoxGeometry(.92,.92,.92),sugar=dim('#c9d2e6',{roughness:.8});for(const[x,y,z,a]of[[7.3,.46,1.6,.3],[8.4,.46,2.0,-.2],[7.75,1.38,1.8,.55],[9.0,.46,.7,.9]])put(cube,sugar,x,TY+y,z,1,1,1,a);
+  const shell=new THREE.SphereGeometry(1,28,14),disk=new THREE.CylinderGeometry(1,1,1,32);const mac=(x,z,c,y=0)=>{const m=dim(c,{roughness:.6});put(shell,m,x,TY+.62+y,z,1.12,.42,1.12);put(shell,m,x,TY+.30+y,z,1.12,.34,1.12);put(disk,dim('#d8c8b4'),x,TY+.46+y,z,1.02,.16,1.02)};
+  put(disk,dim('#1d2a4c',{roughness:.3}),-9.6,TY+.08,-7.2,3.3,.14,3.3);put(new THREE.TorusGeometry(3.25,.045,8,80).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#7a4fd0'}),-9.6,TY+.18,-7.2);mac(-10.7,-6.7,'#b85a86',.1);mac(-8.6,-6.3,'#5fa690',.1);mac(-9.7,-8.5,'#c09a4a',.1);mac(-9.65,-7.1,'#7f6ac0',1.0);
+  // 얼음 음료: 빛나는 빨대가 네온 분위기를 잇는다
+  put(new THREE.CylinderGeometry(1.75,1.35,5.2,32,1,true),dim('#7fc6e8',{transparent:true,opacity:.22,roughness:.1,side:THREE.DoubleSide,depthWrite:false}),10.4,TY+2.7,-8.6);put(new THREE.CylinderGeometry(1.55,1.28,3.7,32),dim('#8a3f7a',{emissive:'#5a1f58',emissiveIntensity:.5}),10.4,TY+2.0,-8.6);put(new THREE.TorusGeometry(1.75,.05,8,60).rotateX(Math.PI/2),new THREE.MeshBasicMaterial({color:'#5fb6d8'}),10.4,TY+5.3,-8.6);{const s=put(new THREE.CylinderGeometry(.13,.13,7,10),new THREE.MeshBasicMaterial({color:'#e0609f'}),10.7,TY+4.4,-8.4);s.rotation.z=-.22}
+  // 낮은 각도에서 멀리 보이는 가게 불빛
+  let k=11;const r=()=>(k=k*16807%2147483647)/2147483647,cs=['#ff9a4a','#5fd0ff','#ff6fb0','#ffd27a','#8f7aff'];const bokeh=canvasTex(128,128,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);f.addColorStop(0,'#ffffff90');f.addColorStop(.62,'#ffffffa0');f.addColorStop(.80,'#ffffff50');f.addColorStop(1,'#fff0');g.fillStyle=f;g.fillRect(0,0,w,w)});for(let i=0;i<20;i++){const z=1.5+r()*2.2,m=new THREE.Mesh(new THREE.PlaneGeometry(z*2,z*2),new THREE.MeshBasicMaterial({map:bokeh,color:new THREE.Color(cs[i%5]).multiplyScalar(.10+.10*r()),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(-34+i*3.5+r()*2,.5+r()*9,-44-r()*5);room.add(m)}
+ }
  let ripple=0;function rippleAt(x,z,power){const v=coffeeMat.uniforms.w.value[ripple++%5];v.set(x,-z,0,power)}
  function build(width){
   if(rig){scene.remove(rig);rig.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
@@ -72,6 +93,8 @@ export function createTreadScene(canvas){
   const china=std({color:'#24304c',roughness:.28,metalness:.1,envMapIntensity:.9,side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.LatheGeometry(wall,80),china);c.receiveShadow=true;cup.add(c);
   rimRing=new THREE.Mesh(new THREE.TorusGeometry(cupR+.12,.022,8,110),led('#8fdfff'));rimRing.rotation.x=Math.PI/2;rimRing.position.y=.385;cup.add(rimRing);
   const h=new THREE.Mesh(new THREE.TorusGeometry(cupR*.36,.2,14,40,Math.PI*1.25),china);h.position.set(cupR+.02,-1.0,0);h.rotation.z=-Math.PI*.62;cup.add(h);
+  const plate=new THREE.Mesh(new THREE.LatheGeometry([[0,.0],[cupR*.62,.0],[cupR*.72,.12],[cupR*1.45,.52],[cupR*1.5,.60],[cupR*1.44,.64],[cupR*.7,.26],[0,.2]].map(q=>new THREE.Vector2(...q)),72),china);plate.position.y=TY-CUPY+.04;cup.add(plate);const pr=new THREE.Mesh(new THREE.TorusGeometry(cupR*1.47,.03,8,110),led('#3f7fa8'));pr.rotation.x=Math.PI/2;pr.position.y=TY-CUPY+.68;cup.add(pr);
+  for(const s of [-1,1])for(const z of [-1.6,-LZ+.6]){box(.36,-TY-.6,.5,deep,s*(W/2+.1),(TY-.6)/2,z);box(1.0,.22,1.3,dark,s*(W/2+.1),TY+.12,z)}
   coffee=new THREE.Mesh(new THREE.CircleGeometry(cupR+.03,72),coffeeMat);coffee.rotation.x=-Math.PI/2;cup.add(coffee);coffeeMat.uniforms.R.value=cupR
  }
  // ---- 물방울과 불꽃
@@ -83,15 +106,19 @@ export function createTreadScene(canvas){
  function ring(x,y,z,to,d,c,flat=true){const r=rings.sort((a,b)=>b.t/b.d-a.t/a.d)[0];Object.assign(r,{t:0,d,to});r.m.position.set(x,y,z);r.m.rotation.x=flat?-Math.PI/2:0;r.m.material.color.set(c);r.m.visible=true}
  // ---- 벨트 위의 물건
  const bark=std({roughness:.75,map:canvasTex(256,128,(g,w,h)=>{g.fillStyle='#9a6234';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.fillStyle=['#7d4c25','#b27a45','#6b3f1d'][i%3];g.fillRect((i*37)%w,(i*53)%h-20,3+i%5,26+(i*7)%50)}g.fillStyle='#5f3719';for(let i=0;i<7;i++){g.beginPath();g.ellipse((i*41+13)%w,(i*29+9)%h,7,4,0,0,TAU);g.fill()}})}),cut=std({roughness:.6,map:canvasTex(128,128,(g,w)=>{g.fillStyle='#e8bd80';g.fillRect(0,0,w,w);g.strokeStyle='#b8834a';g.lineWidth=4;for(let r=10;r<64;r+=11){g.beginPath();g.arc(w/2,w/2,r,0,TAU);g.stroke()}})});
+ const cookieM=std({roughness:.8,map:canvasTex(256,256,(g,w)=>{g.fillStyle='#c98645';g.fillRect(0,0,w,w);let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<220;i++){g.fillStyle=['#b57438','#dc9c5a','#a5662e'][i%3];g.globalAlpha=.5;g.beginPath();g.arc(r()*w,r()*w,2+r()*7,0,TAU);g.fill()}g.globalAlpha=1})}),chipM=std({color:'#3a1d10',roughness:.4}),syrupM=std({color:'#a8560a',roughness:.10,metalness:.05,transparent:true,opacity:.90,emissive:'#5a2600',emissiveIntensity:.30,envMapIntensity:2.2});
+ const glintG=new THREE.CircleGeometry(1,20).rotateX(-Math.PI/2),glintM=new THREE.MeshBasicMaterial({color:'#ffe2b0',transparent:true,opacity:.55,depthWrite:false});
  const props=new Map();
  function makeProp(o){
   const g=new THREE.Group();
   if(o.kind==='log'){const m=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,W-.12,22),[bark,cut,cut]);m.rotation.z=Math.PI/2;m.castShadow=true;const s=new THREE.Group();s.add(m);for(let i=0;i<5;i++){const a=i*2.4+.5,k=new THREE.Mesh(new THREE.CylinderGeometry(.055,.075,.13,10),[bark,cut,cut]);k.position.set((i-2)*(W-.9)/5+(i%2?.12:-.1),Math.cos(a)*.28,Math.sin(a)*.28);k.rotation.x=a;k.castShadow=true;s.add(k)}s.position.y=.25;g.add(s);g.spin=s}
   else if(o.kind==='peel'){const y=std({color:'#ffd83a',roughness:.45,side:THREE.DoubleSide}),w=std({color:'#fff1b8',roughness:.6,side:THREE.DoubleSide});for(let i=0;i<4;i++){const s=new THREE.Shape();s.moveTo(-.05,0);s.quadraticCurveTo(-.13,.22,0,.42);s.quadraticCurveTo(.13,.22,.05,0);const q=new THREE.ShapeGeometry(s,6),p=q.attributes.position;for(let k=0;k<p.count;k++){const l=p.getY(k);p.setZ(k,-l*l*1.1)}q.computeVertexNormals();const m=new THREE.Mesh(q,i%2?y:w);m.rotation.order='YXZ';m.rotation.set(-1.02,i*TAU/4+.4,0);m.position.y=.17;m.castShadow=true;g.add(m)}const t=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,.12,8),std({color:'#6b4d16'}));t.position.y=.2;g.add(t);g.scale.setScalar(1.2)}
+  else if(o.kind==='cookie'){const s=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(.56,.56,.26,30,1).rotateZ(Math.PI/2),cookieM);m.castShadow=true;s.add(m);const e=new THREE.Mesh(new THREE.TorusGeometry(.55,.125,10,34).rotateY(Math.PI/2),cookieM);e.castShadow=true;s.add(e);for(let i=0;i<22;i++){const side=i<14,a=i*2.399,r=side?.10+.40*Math.sqrt((i%7+.5)/7):.66,q=new THREE.Mesh(new THREE.SphereGeometry(.075+.02*(i%3),9,7),chipM);q.position.set(side?(i%2?.15:-.15):((i*7)%5-2)*.045,Math.cos(a)*r,Math.sin(a)*r);q.scale.set(side?.6:1,1,1);s.add(q)}s.position.y=.68;g.add(s);g.wheel=s}
+  else if(o.kind==='syrup'){const s=new THREE.Shape(),w=(o.w||.08)*L*.86,l=(o.l||.04)*LZ*.86,N=48;for(let i=0;i<=N;i++){const a=i/N*TAU,k=1+.11*Math.sin(a*3+(o.turn||0))+.06*Math.sin(a*5+1);s[i?'lineTo':'moveTo'](Math.cos(a)*w*k,Math.sin(a)*l*k)}const m=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelThickness:.05,bevelSize:.09,bevelSegments:3,curveSegments:6}).rotateX(-Math.PI/2),syrupM);m.position.y=.01;m.receiveShadow=true;g.add(m);for(const [x,z,k] of [[-.34,-.38,1],[.02,-.56,.45]]){const q=new THREE.Mesh(glintG,glintM);q.position.set(x*w,.105,z*l);q.scale.set(w*.30*k,1,l*.17*k);g.add(q)}g.flat=true}
   else{const cupM=std({color:'#ff9ecb',roughness:.25,emissive:'#ff5fa8',emissiveIntensity:.35}),b=new THREE.Mesh(new THREE.CylinderGeometry(.22,.15,.46,20),cupM),c=new THREE.Mesh(new THREE.SphereGeometry(.21,18,12),std({color:'#fff6fb',roughness:.6})),s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.5,8),std({color:'#3fe0ff',emissive:'#1fb6e0',emissiveIntensity:.6}));b.position.y=.24;c.position.y=.48;c.scale.y=.7;s.position.set(.07,.72,0);s.rotation.z=-.3;b.castShadow=true;const r=new THREE.Mesh(new THREE.RingGeometry(.30,.37,40),new THREE.MeshBasicMaterial({color:'#ff8fc6',transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));r.rotation.x=-Math.PI/2;r.position.y=.015;g.halo=r;g.add(b,c,s,r)}
   scene.add(g);return g
  }
- const drop=g=>{scene.remove(g);g.traverse(o=>o.geometry?.dispose())};
+ const drop=g=>{scene.remove(g);g.traverse(o=>o.geometry!==glintG&&o.geometry?.dispose())};
  // 밟힌 바나나 껍질은 튕겨 날아가고, 넘어진 캐릭터 머리 위로는 별이 돈다
  const flying=[];function kick(x,z){const g=makeProp({kind:'peel'});g.position.set(x,.1,z);flying.push({g,t:0,u:(Math.random()-.5)*2.4,v:4.6,w:1.6})}
  const starGeo=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i/10*TAU+Math.PI/2,r=i%2?.045:.105;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}return new THREE.ShapeGeometry(s)})(),starMat=new THREE.MeshBasicMaterial({color:'#ffe14d',side:THREE.DoubleSide});
@@ -109,7 +136,7 @@ export function createTreadScene(canvas){
  function screenText(s,I){
   const e=s.event?.type,who=I.phase==='finish'&&I.t>=I.cut&&I.who,idle=I.phase==='idle'||I.phase==='intro',v=kmh(s),k=who||(idle?'0.0':v.toFixed(1)),top=s.final!=null||s.duel!=null&&s.n>2,key=k+top+idle;if(key===shown)return;shown=key;
   const g=consoleCtx,w=512,h=192;g.textBaseline='middle';g.fillStyle='#071018';g.fillRect(0,0,w,h);const hot=clamp((v-7)/9,0,1),col=idle?'#5df0d4':e==='reverse'?'#7ad4ff':hot>.66?'#ff6a3c':hot>.33?'#ffc14a':'#5df0d4';g.fillStyle=col;
-  if(who&&aspect<.85){}else if(who){g.textAlign='center';g.fillStyle='#ffd27a';g.font='900 100px '+I.font;g.fillText(k,w/2,h/2+6,w-36)}
+  if(who){} // 당첨자 이름은 머리 위 카드에만 쓴다
   else{
    g.textAlign='right';g.font='900 128px '+I.font;g.fillText(k,330,h/2+8);g.textAlign='left';g.font='800 40px '+I.font;g.globalAlpha=.85;g.fillText('km/h',348,132);g.globalAlpha=1;
    for(let i=0;i<8;i++){g.globalAlpha=i<Math.ceil(clamp((v-3)/14,.05,1)*8)&&!idle?1:.18;g.fillRect(348+i*18,92-i*8,12,16+i*8)}g.globalAlpha=1
@@ -138,7 +165,7 @@ export function createTreadScene(canvas){
  function draw(I){
   const {state:s,phase,t}=I;if(s!==race)reset(s);
   const d=clamp(I.time-clock,0,.1);clock=I.time;post.on=!I.lite;
-  {const want=(I.inset||0)/Hh,top=want?56/Hh:aspect<.85?(48+clamp((800-Hh)*.14,0,30))/Hh:Hh>520?44/Hh:.02,snap=d===0||I.snap;cover=snap?want:damp(cover,want,7,d);head=snap?top:damp(head,top,7,d)}
+  {const want=(I.inset||0)/Hh,reserve=phase==='finish'&&t>=I.cut&&I.top&&!(I.winner!=null&&race&&cast[I.winner]?.root.position.y<-1.2&&s.draw==='first'),top=reserve?I.top/Hh:want?56/Hh:aspect<.85?(48+clamp((800-Hh)*.14,0,30))/Hh:Hh>520?44/Hh:.02,snap=d===0||I.snap;cover=snap?want:damp(cover,want,7,d);head=snap?top:damp(head,top,7,d)}
   const calm=I.calm,G=I.game??s.t,live=s.live,idle=phase==='idle',intro=phase==='intro',fin=phase==='finish',key2=s.final!=null||s.duel!=null&&s.n>2,win=fin&&t>=I.cut;
   // ---- 새로 일어난 일
   if(!idle)for(;seen<s.cues.length;seen++){const c=s.cues[seen],p=[...s.live,...s.out].find(q=>q.id===c.id),o=p&&cast[p.id];
@@ -148,7 +175,8 @@ export function createTreadScene(canvas){
    if(c.kind==='slip'){const r=o.root.position;sparks.burst(r.x,.1,.25,9,2.6,c1.set('#ffd0a0'),.10,.4,9,.4)}
    if(c.kind==='trip'){o.sqv=c.by==='log'?9:4;o.slip=c.by;if(!calm){const q=stars.sort((a,b)=>a.at-b.at)[0];q.id=p.id;q.at=clock;if(c.by==='peel')kick(o.root.position.x,o.root.position.z)}const r=o.root.position;sparks.burst(r.x,.6,r.z,16,3.6,c1.set(c.by==='peel'?'#ffe14d':'#ffd0a0'),.14,.5,8,.8)}
    if(c.kind==='dash'){const r=o.root.position;sparks.burst(r.x,.6,r.z,30,4.6,c1.set('#ff9ecb'),.15,.7,5,.8);ring(r.x,.03,r.z,1.6,.45,'#ff9ecb')}
-   if(c.kind==='event'){flash=.05;flashC.set({log:'#ffcf9a',peel:'#ffe97a',rush:'#ff8a4a',reverse:'#7ad4ff',shake:'#ff9ecb'}[c.type])}
+   if(c.kind==='event'){flash=.05;flashC.set({log:'#ffcf9a',peel:'#ffe97a',rush:'#ff8a4a',reverse:'#7ad4ff',shake:'#ff9ecb',cookie:'#f0b070',syrup:'#ffb84a'}[c.type])}
+   if(c.kind==='stick'){const r=o.root.position;o.sqv=6;sparks.burst(r.x,.12,r.z,12,1.8,c1.set('#ffb033'),.13,.5,7,.7)}
   }
   if(!idle)for(const h of s.hits)if(h.t>hits){hits=h.t;const x=h.x*L,z=zAt(h.y);
    if(h.kind==='bump'){for(const id of [h.a,h.b]){const o=cast[id];if(o)o.sqv=3.4}if(!calm)sparks.burst(x,.8,z,8+h.power*18|0,2.4,c1.set('#fff3cf'),.12,.35,6,.6)}
@@ -168,9 +196,10 @@ export function createTreadScene(canvas){
   // ---- 물건
   const alive=new Set;for(const o of s.things){alive.add(o.id);let g=props.get(o.id);if(!g){g=makeProp(o);props.set(o.id,g);g.born=clock}const x=o.x*L,z=zAt(o.y),k=Math.min(1,(clock-g.born)/.22);g.position.set(x,0,z);
    if(z>0){const f=z;g.position.set(x,-f*f*1.6,Math.min(z,.3)+f*.6)}
-   if(g.spin)g.spin.rotation.x=o.roll*LZ*LP/.25;else g.rotation.y=o.kind==='shake'?clock*2.4:o.id;const b=o.kind==='log'?1:o.kind==='peel'?1.2:1.25+.08*Math.sin(clock*7);g.scale.setScalar(b*outBack(k));g.last=z;if(o.kind==='shake'){g.position.y+=.08+.06*Math.sin(clock*5);g.halo.position.y=.015-g.position.y;g.halo.scale.setScalar(1+.16*Math.sin(clock*7));g.halo.visible=z<-.4}
+   if(g.wheel){g.wheel.rotation.x=o.roll*LZ*LP/.66;const vx=o.amp*6.4*Math.cos(o.wave+o.y*6.4)*L/LZ;g.rotation.y=Math.atan(vx)*.9;g.rotation.z=-.16*Math.sin(o.wave+o.y*6.4+.8)}
+   else if(g.flat);else if(g.spin)g.spin.rotation.x=o.roll*LZ*LP/.25;else g.rotation.y=o.kind==='shake'?clock*2.4:o.id;const b=o.kind==='log'||g.flat||g.wheel?1:o.kind==='peel'?1.2:1.25+.08*Math.sin(clock*7);g.scale.setScalar(b*outBack(k));g.last=z;if(o.kind==='shake'){g.position.y+=.08+.06*Math.sin(clock*5);g.halo.position.y=.015-g.position.y;g.halo.scale.setScalar(1+.16*Math.sin(clock*7));g.halo.visible=z<-.4}
    if(o.kind==='log'&&!calm&&z<.1){g.position.y+=.035*Math.abs(Math.sin(o.roll*70));g.dust=(g.dust||0)+d*(I.lite?34:78);while(g.dust>1){g.dust--;const e=Math.random(),q=e<.4?(e<.2?-1:1)*(W/2-.15):(Math.random()-.5)*(W-.3);puffs.add(q,.10+Math.random()*.12,z-.16-Math.random()*.2,(Math.random()-.5)*.9+(e<.4?Math.sign(q)*.5:0),.55+Math.random()*.6,-.5-Math.random()*.7,c1.set(Math.random()<.5?'#a39179':'#77695a'),.85+Math.random()*.55,.55+Math.random()*.45,.55)}}}
-  for(const [id,g] of props)if(!alive.has(id)){if(g.spin&&g.last>.8&&!calm)for(let i=-1;i<2;i++)splash(i*W*.3,cupZ-cupR*.62,.8);drop(g);props.delete(id)}
+  for(const [id,g] of props)if(!alive.has(id)){if(g.spin&&g.last>.8&&!calm)for(let i=-1;i<2;i++)splash(i*W*.3,cupZ-cupR*.62,.8);if(g.wheel&&g.last>.8&&!calm)splash(g.position.x*.8,cupZ-cupR*.55,1.1);drop(g);props.delete(id)}
   for(let i=flying.length-1;i>=0;i--){const f=flying[i];f.t+=d;f.v-=13*d;f.g.position.x+=f.u*d;f.g.position.y+=f.v*d;f.g.position.z+=f.w*d;f.g.rotation.x+=9*d;f.g.rotation.z+=6*d;if(f.t>.85){drop(f.g);flying.splice(i,1)}}
   // ---- 캐릭터
   const loser=s.draw==='first'&&(I.hold||fin)&&s.out.length?s.out[0]:null,many=win&&I.winner==null&&I.winners?.length>1,rest=many?s.out.filter(p=>I.winners.includes(p.id)):loser?[...live,...s.out].filter((p,i,a)=>p!==loser&&a.indexOf(p)===i).sort((a,b)=>a.x-b.x||a.id-b.id):[],lostAt=loser?cast[loser.id].fall?.at??-9:-9;
@@ -183,6 +212,7 @@ export function createTreadScene(canvas){
     const q=c.party??={at:clock,x:c.root.visible?c.root.position.x:tx,y:c.root.visible?c.root.position.y:4,z:c.root.visible?c.root.position.z:tz},k=calm?1:ease((clock-q.at-.05*i)/.5),hop=calm?0:Math.abs(Math.sin(clock*7.4+p.id*1.3));c.root.visible=true;c.foam.visible=false;turn(c,0,10,d);
     pose(c,p,{x:q.x+(tx-q.x)*k,y:q.y*(1-k)+Math.sin(k*Math.PI)*1.1+hop*.30*k,z:q.z+(tz-q.z)*k,yaw:c.yaw,arms:k,ph:clock*8+p.id,run:0});setMood(c,'joy',d||.5,0,-.5,clock);continue
    }c.party=null;
+   if(many&&p.survivor){c.root.visible=false;continue} // 당첨되지 않은 마지막 생존자는 비켜 준다
    if(p.survivor&&(fin||s.done)){ // 끝까지 버틴 캐릭터
     turn(c,0,7,d);const hop=calm?0:Math.abs(Math.sin(clock*6.2)),ok=win;pose(c,p,{x,y:ok?hop*.42*H:0,z:Math.min(z,-.9),yaw:c.yaw,arms:ok?1:0,ph:clock*7,run:0});mood=ok?'joy':'worry';c.root.position.x=damp(c.root.position.x,x*(1-glow),30,d||1)
    }else if(p.position&&!p.survivor||c.fall&&(p.dip||p.position)){ // 빠지는 중이거나 커피에 떠 있음
@@ -250,7 +280,7 @@ export function createTreadScene(canvas){
   }
   const falling=[...live,...s.out].map(p=>cast[p.id].fall).filter(f=>f&&f.big),lost=falling.length?Math.max(...falling.map(f=>f.at)):-9,decisive=(fin||I.hold)&&!win&&clock-lost<2.2;
   if(decisive&&!calm){const f=falling.find(q=>q.at===lost);el=.56;az*=.5;tx=f.tx*.6;ty=CUPY+1.25;tz=f.tz-.2;w=2.4;h=3.0;k=5.2}
-  if(win){az=0;const o=I.winner!=null&&cast[I.winner];if(o){const inCup=o.root.position.y<-1.2;if(inCup){const f=rest.length?1:0;el=.46-.10*f;tx=0;ty=CUPY+.55+(tall?1.15:1.62)*f;tz=cupZ-(tall?.9:1.5)*f;w=tall?1.75+.5*f:2.0;h=tall?2.35+.75*f:1.95+1.32*f}else{el=.40;tx=0;ty=-.75;tz=.5;w=tall?2.3:2.6;h=tall?3.7:2.75}k=4.6}else{el=.38;ty=-.9;tz=.3;w=tall?W/2+.3:2.6;h=tall?4.2:3.2}}
+  if(win){az=0;const o=I.winner!=null&&cast[I.winner];if(o){const inCup=o.root.position.y<-1.2;if(inCup){const f=rest.length?1:0;el=.46-.10*f;tx=0;ty=CUPY+.55+(tall?1.15:1.62)*f;tz=cupZ-(tall?.9:1.5)*f;w=tall?1.75+.5*f:2.0;h=tall?2.35+.75*f:1.95+1.32*f}else{el=.40;tx=0;ty=-.75;tz=.5;w=tall?2.3:2.6;h=tall?3.7:2.75}k=4.6}else{el=.40;tx=0;ty=.55;tz=-.9;w=tall?W/2+.2:2.8;h=tall?2.6:2.2;k=4.6}}
   const fit=(w,h)=>{const q=Math.tan(eye.fov*Math.PI/360);return Math.max(w/(q*aspect*(1-(I.left||0)/Wd)),h/(q*(1-cover-head)))};
   // 막판에는 벨트에 남은 사람 모두가 화면 안에 들어오는 거리까지만 다가간다
   const need=()=>{const q=Math.tan(eye.fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el),ca=Math.cos(az),sa=Math.sin(az),up=tall?.83:.90;let m=0;
@@ -263,11 +293,13 @@ export function createTreadScene(canvas){
   cam.fov=eye.fov;cam.position.set(eye.tx+Math.sin(eye.az)*Math.cos(eye.el)*eye.dist+sx,eye.ty+Math.sin(eye.el)*eye.dist+sy,eye.tz+Math.cos(eye.az)*Math.cos(eye.el)*eye.dist);cam.lookAt(eye.tx+sx*.4,eye.ty+sy*.4,eye.tz);if(cover>.002||head>.001||I.left)cam.setViewOffset(Wd,Hh,-(I.left||0)/2,(cover-head)*Hh/2,Wd,Hh);else cam.clearViewOffset();cam.updateMatrixWorld();cam.updateProjectionMatrix();back.position.copy(cam.position);
   flash=Math.max(0,flash-d*(1.2+flash*4));const m=post.mix.uniforms;m.warp.value=0;{const o=project(v1.set(tx,-.6,0));m.mid.value.set(o.x/Wd,1-o.y/Hh)}m.flash.value=calm?0:flash*.55;m.tint.value.copy(flashC);m.dark.value=.52+.22*heat*(key2?1:.4);m.glow.value=.30+.10*heat;
   hemi.intensity=.95-.25*(key2?heat:0);key.intensity=2.1-.35*(key2?heat:0);
-  if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6){if(drawn===7)spare=['log','peel','shake'].map(kind=>{const g=makeProp({kind});g.visible=false;return g});prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.forEach(drop)}}
+  if(!I.skip){post.render(scene,cam);if(drawn<6+PRIME&&++drawn>6){if(drawn===7)spare=['log','peel','shake','cookie','syrup'].map(kind=>{const g=makeProp({kind});g.visible=false;return g});prime(post,scene,cam,drawn-7);if(drawn===6+PRIME)spare.forEach(drop)}}
   const out=[];for(const a of spots){v1.copy(a.c.root.position);const y0=v1.y;v1.y=y0+1.52*H;const top=project(v1,{});v1.y=y0+.7*H;const o=project(v1,{});out.push({p:a.p,x:o.x,y:o.y,r:o.y-top.y,warn:a.warn})}
+  // 당첨 카드를 놓을 자리: 당첨자 머리 바로 위
+  let place=null;if(win){let top=1e9,x=0,n=0;for(const id of I.winners){const c=cast[id];if(!c?.root.visible)continue;const o=project(v1.copy(c.root.position).setY(c.root.position.y+1.66*H),{});top=Math.min(top,o.y);x+=o.x;n++}if(n)place={x:x/n,top}}
   const hc=hero>=0?cast[hero]:null,hp=hc?project(v1.copy(hc.root.position).setY(hc.root.position.y+.80*H),{}):null;
   v1.set(0,.6,-3.2);const cc=project(v1,{}),cy=cc.y;v1.set(0,1.16-Math.min(W*.60,3.3)*.19,-LZ-.3);const under=project(v1,{}).y+30;
-  return {spots:out,hero:hp&&{x:hp.x,y:hp.y,r:.75*H*hp.k,show:t-I.cut},heat,center:[cc.x,cy],lineY:under,wide:!tall}
+  return {spots:out,crown:place,hero:hp&&{x:hp.x,y:hp.y,r:.75*H*hp.k,show:t-I.cut},heat,center:[cc.x,cy],lineY:under,wide:!tall}
  }
  return {draw,resize,renderer,get race(){return race},post,eye,forget(){race=null}}
 }

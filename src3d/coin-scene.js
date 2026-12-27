@@ -1,7 +1,7 @@
 import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,damp,ease,outBack} from './gfx.js';
 import {rim,pinSet,RIM0,RIM1} from './coin-engine.js';
 // 동전을 그리는 크기(판 지름 대비). 판이 넓어 보이도록 부딪히는 크기에 가깝게 줄였다
-const COIN=1.85;
+const COIN=1.62;
 const R=4,A=.10,LED=.32,HOLE=.2,LY=-1.9,K=-LY/(1/(LED+A)-1/(1+A)),TAU=Math.PI*2,FLOOR=-7.35;
 // 물리의 반지름(0~1)을 화면의 반지름으로 옮긴다. 가운데를 넓혀, 구멍이 동전보다 넉넉히 크고 매달린 동전끼리 겹치지 않는다
 const C0=.15,rho=r=>R*(C0+(1-C0)*r);
@@ -91,6 +91,18 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  const line=torus(rho(LED),.013,heightAt(LED)+.03,new THREE.MeshBasicMaterial({color:'#33498a'}),128);
  const ringTex=canvasTex(256,256,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,w*.32,w/2,w/2,w/2);f.addColorStop(0,'#0000');f.addColorStop(.62,'#fff');f.addColorStop(.74,'#fff');f.addColorStop(1,'#0000');g.fillStyle=f;g.fillRect(0,0,w,w)}),spotTex=canvasTex(128,128,(g,w)=>{const f=g.createRadialGradient(w/2,w/2,0,w/2,w/2,w/2);f.addColorStop(0,'#fff');f.addColorStop(.35,'#fff8');f.addColorStop(1,'#fff0');g.fillStyle=f;g.fillRect(0,0,w,w)});
  const flare=(map,c)=>new THREE.MeshBasicMaterial({map,color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+ // 쇠구슬과 말굽자석
+ const BR=.34,ball=new THREE.Group();{const m=new THREE.Mesh(new THREE.SphereGeometry(BR,32,22),new THREE.MeshStandardMaterial({color:'#dfe6f5',metalness:.92,roughness:.20,envMapIntensity:1.5}));m.castShadow=true;ball.add(m);for(const r of [0,Math.PI/2]){const t=new THREE.Mesh(new THREE.TorusGeometry(BR*.995,.022,8,48),new THREE.MeshBasicMaterial({color:'#ff9a3c'}));t.rotation.y=r;ball.add(t)}ball.visible=false;rig.add(ball)}
+ const horse=new THREE.Group();{const red=new THREE.MeshStandardMaterial({color:'#e8324a',metalness:.2,roughness:.32,emissive:'#7a0d1c',emissiveIntensity:.5}),tip=new THREE.MeshStandardMaterial({color:'#eef2ff',metalness:.6,roughness:.3,emissive:'#8fa6d8',emissiveIntensity:.35}),arc=new THREE.Mesh(new THREE.TorusGeometry(.62,.20,14,30,Math.PI),red);arc.rotation.x=Math.PI/2;horse.add(arc);for(const x of [-.62,.62]){const leg=new THREE.Mesh(new THREE.CylinderGeometry(.20,.20,.55,16).rotateX(Math.PI/2),red),end=new THREE.Mesh(new THREE.CylinderGeometry(.205,.205,.30,16).rotateX(Math.PI/2),tip);leg.position.set(x,0,-.27);end.position.set(x,0,-.68);horse.add(leg,end)}horse.traverse(o=>{if(o.isMesh)o.castShadow=true});horse.visible=false;rig.add(horse)}
+ let ballAt=null,gulp=null,fieldAt=0,horseK=0;const roll=new THREE.Quaternion;
+ function gadgets(s,G,d,idle,calm){
+  const b=s.ball;if(b&&!idle){const q=at(b.x,b.y),x=q.x,z=q.z,f=clamp((G-s.event.at)/.28,0,1),y=heightAt(q.r)+BR*.92+(1-f)*(1-f)*4;ball.visible=true;if(ballAt){const u=x-ballAt.x,w=z-ballAt.z,l=Math.hypot(u,w);if(l>1e-4&&l<2)ball.quaternion.premultiply(roll.setFromAxisAngle(v1.set(w/l,0,-u/l),l/BR))}ball.position.set(x,y,z);ballAt={x,z};gulp=null}
+  else if(ballAt&&!idle&&!gulp){gulp={t:0,x:ballAt.x,z:ballAt.z,y:ball.position.y};ballAt=null}
+  if(gulp){gulp.t+=d;const f=gulp.t;ball.position.set(gulp.x*Math.max(0,1-f*4),gulp.y-9*f*f-1.2*f,gulp.z*Math.max(0,1-f*4));ball.visible=f<.9;if(f>=.9)gulp=null}else if(!b||idle){ball.visible=false;if(idle)ballAt=null}
+  const e=s.event?.type==='magnet'&&!idle?s.event:null;horseK=calm?e?1:0:damp(horseK,e?1:0,e?9:12,d);horse.visible=horseK>.03;
+  if(e){const q=at(Math.cos(e.a),Math.sin(e.a));horse.position.set(q.ox*(R+.75),.62+.10*Math.sin(clock*5),q.oz*(R+.75)*S);horse.rotation.y=Math.atan2(q.ox,q.oz);if(!calm&&clock-fieldAt>.30){fieldAt=clock;wave(q.ox*R*.80,.16,q.oz*R*.80*S,1.7,.35,.55,'#ff7f92')}}
+  if(horse.visible){const k=horseK*(1+(calm?0:.04*Math.sin(clock*31)));horse.scale.setScalar(k)}
+ }
  const waves=[];for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),flare(ringTex,'#8fe6ff'));m.rotation.x=-Math.PI/2;m.visible=false;bowl.add(m);waves.push({m,t:9,d:1})}
  function wave(x,y,z,from,to,d,c){const w=waves.sort((a,b)=>b.t/b.d-a.t/a.d)[0];Object.assign(w,{t:0,d,from,to});w.m.position.set(x,y,z/S);w.m.material.color.set(c);w.m.visible=true}
  // 지진 때 구멍에서 가장자리로 번지는 틈. R은 틈, G는 갈라지는 순서, B는 둘레로 번지는 빛
@@ -167,7 +179,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
  function resize(w,h,dpr){W=w;Hh=h;aspect=w/h;renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;cam.updateProjectionMatrix();sparks.mat.uniforms.k.value=h*dpr*1.9}
  function reset(state){race=state;seen=hits=0;hero=null;sway.set(0,0);tumble.clear();sparks.clear();for(const c of coins){c.g.visible=c.tail.visible=false;c.hist.length=0;c.seen=false;c.mode='';c.lastAt=undefined}while(coins.length<state.n)makeCoin();
   for(const p of [...state.live,...state.out]){const c=coins[p.id],f=faceMat(p.id,p.name);c.a.material=c.b.material=f.mark;c.color.set(DEEP[p.id%DEEP.length]);c.id=p.id;c.name=p.name;c.size=p.r*R*COIN;c.edge.material.color.copy(c.color).lerp(WHITE,.62)}
-  for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,n:3,x:0});gale.at=-9;warp=flash=pit=jolt=0;TH=0}
+  for(const w of waves){w.t=9;w.m.visible=false}for(const o of RK)o.l=0;Object.assign(quake,{at:-9,end:-9,n:3,x:0});gale.at=-9;ballAt=gulp=null;horseK=0;ball.visible=horse.visible=false;warp=flash=pit=jolt=0;TH=0}
  // 물리 좌표를 화면 속 자리로. TH는 결승에서 두 동전이 좌우로 마주 보이도록 돌리는 각이다
  const spot={x:0,z:0,r:0,ox:1,oz:0},at=(x,y)=>{const r=Math.max(1e-4,Math.hypot(x,y)),k=rho(r);spot.ox=(x*tc-y*ts)/r;spot.oz=(x*ts+y*tc)/r;spot.x=spot.ox*k;spot.z=spot.oz*k*S;spot.r=r;return spot};
  const pinHue=(s,G)=>s.board!=='alt'||G<(s.charged??-1)?'#ff8ac8':'#8ff0ff';
@@ -251,6 +263,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
    if(c.kind==='event'){
     if(c.type==='gust'){gale.at=c.t;gale.material.uniforms.turn.value=Math.random()*TAU;wave(0,.05,0,.6,4.05,.7,'#9fdcff')}
     if(c.type==='tilt')Object.assign(quake,{at:c.t,end:s.event?.type==='tilt'?s.event.end:c.t+1.9,n:0,y:.2,turn:Math.random()*TAU});
+    if(c.type==='ball'&&s.ball){const q=at(s.ball.x,s.ball.y);wave(q.x,heightAt(q.r)+.1,q.z,.2,1.5,.45,'#ffc58a')}
     if(c.type==='hole')wave(0,.05,0,4,.8,.6,'#b58cff')}
    if(c.kind==='close')wave(0,.05,0,4,.8,.6,'#b58cff');
    if(c.kind==='final')wave(0,.05,0,.6,4.05,.8,'#9fb8ff')
@@ -276,7 +289,8 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
    LIT.rise.value.set(rig.rotation.z,-rig.rotation.x).multiplyScalar(2.4/R);
    glowMat.uniforms.time.value=clock;
    if(m>.2)lowTo=Math.atan2(tz,tx);lowRim.rotation.z=lowTo-TAU*.17;lowRim.material.opacity=damp(lowRim.material.opacity,clamp(m/1.6,0,1)*.9,12,d);lowRim.visible=lowRim.material.opacity>.02}
-  const open=idle?0:s.iris,win=phase==='finish'&&t>=I.cut?1:0;glow=damp(glow,win,4,d);setLip(open);pit=damp(pit,win||idle?0:s.event?.type==='hole'?1:open>.02?.62:0,4.5,d);glowMat.uniforms.pit.value=pit;
+  gadgets(s,G,d,idle,calm);
+  const open=idle?0:s.iris,win=phase==='finish'&&t>=I.cut?1:0;glow=damp(glow,win,4,d);setLip(open);pit=damp(pit,win||idle?0:s.event?.type==='hole'?1:open>.02?.62:0,2.6,d);glowMat.uniforms.pit.value=pit;
   c2.set('#ff7a2e').lerp(c1.set('#a86bff'),Math.min(1,pit*1.2));if(glow>.02&&I.winner!=null&&coins[I.winner])c2.lerp(coins[I.winner].color,Math.min(1,glow*1.4));
   lip.material.color.set('#5f7fd6').lerp(c2,clamp(heat*1.5-.2+open,0,1)).multiplyScalar(.75+.45*heat+.35*open);
   line.material.color.set('#2c4180').lerp(c2,clamp(heat*1.3-.3,0,.7)).multiplyScalar(.62+.10*heat);hell.color.copy(c2);hell.intensity=.3+.9*heat+.6*open;
@@ -286,7 +300,7 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const side=1-ease((eye.el-.5)/.25);glass.material.opacity=.17*side;glass.visible=side>.02;
   pad=Math.max(0,pad-d*1.1);hoops.forEach((h,i)=>{let k=pad*.7;for(const [id,f] of tumble){const y=coins[id].g.position.y;if(!f.land)k=Math.max(k,1-Math.abs(y-h.position.y)*.9),k>.2&&padC.copy(coins[id].color)}h.material.color.set('#24376e').multiplyScalar(side).lerp(padC,clamp(k*1.4,0,1)).multiplyScalar(1+1.2*k)});baseLed.material.color.set('#3a5aa8').lerp(padC,Math.max(pad,glow*.8)).multiplyScalar(.8+pad+glow*.5);
   beams.visible=glow>.02;beams.children.forEach((b,i)=>{b.rotation.z=Math.sin(clock*(.22+i*.05)+i*1.7)*.42;b.material.opacity=.34*glow;b.material.color.copy(I.winner!=null&&coins[I.winner]?c1.copy(coins[I.winner].color).lerp(WHITE,i%2?.55:.1):WHITE).multiplyScalar(1.3)});
-  for(const w of waves){if(w.t>w.d){w.m.visible=false;continue}w.t+=d;const f=w.t/w.d,k=w.from+(w.to-w.from)*(1-(1-f)**3);w.m.scale.setScalar(k);w.m.material.opacity=(1-f)*(1-f)*.45}
+  for(const w of waves){if(w.t>w.d){w.m.visible=false;continue}w.t+=d;const f=w.t/w.d,k=w.from+(w.to-w.from)*(1-(1-f)**3);w.m.scale.setScalar(k);w.m.material.opacity=(1-f)*(1-f)*.45*(w.from>2?Math.min(1,w.t*6):1)}
   {const f=(G-gale.at)/1.25;gale.visible=!calm&&!idle&&f>=0&&f<1;gale.material.uniforms.f.value=f;gale.material.uniforms.S.value=S}glowMat.uniforms.S.value=S;
   // 블랙홀로 감겨 들어가는 빛 부스러기
   if(pit>.3&&!calm)for(let i=0;i<(lite?1:3);i++){const a=Math.random()*TAU,r=.42+.40*Math.random(),w=rho(r),k=2.2+1.6*Math.random();sparks.add(Math.cos(a)*w,heightAt(r)+.08,Math.sin(a)*w*S,-Math.cos(a)*k-Math.sin(a)*2.6,-slopeAt(r)*k*.8,(-Math.sin(a)*k+Math.cos(a)*2.6)*S,c1.set(i%2?'#c79bff':'#ff9bf0').multiplyScalar(pit),.10,.5,1.5,.3)}
@@ -360,7 +374,9 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   const out=[];for(const a of spots){if(a.skip)continue;const o=project(a.c.g.position,{});out.push({p:a.p,x:o.x,y:o.y,r:a.c.size*o.k,lift:0})}
   const hp=hero?project(coins[hero.id].g.position,{}):null;
   const mid=project(v1.set(0,heightAt(.1),0),{});
-  return {spots:out,hero:hp&&{x:hp.x,y:hp.y,r:coins[hero.id].g.scale.x*hp.k,show},heat,center:[mid.x,mid.y]}
+  // 당첨 카드를 놓을 자리: 당첨 동전 바로 위
+  let crown=null;if(hero||many)for(const id of hero?[hero.id]:many){const c=coins[id],o=project(c.g.position,{}),y=o.y-c.g.scale.x*o.k,n=hero?1:many.length;crown=crown?{x:crown.x+o.x/n,top:Math.min(crown.top,y)}:{x:o.x/n,top:y}}
+  return {spots:out,crown,hero:hp&&{x:hp.x,y:hp.y,r:coins[hero.id].g.scale.x*hp.k,show},heat,center:[mid.x,mid.y]}
  }
  return {draw,resize,renderer,get race(){return race},post,eye,coins,sunk:c=>sunk(c,lipAt),forget(){race=null}}
 }
