@@ -201,6 +201,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
  .top>div{display:flex}
  .app:not(.expanded) #openSettings{left:12px;top:59px}
 }
+@media(max-width:430px){.tag{white-space:nowrap;letter-spacing:-.02em}.timer svg{display:none}}
 @media(max-width:375px){.logo i{display:none}.top{gap:3px}.tag,.timer{padding:8px}.timer svg{display:none}.controls .icon{width:34px}}
 @media(max-height:510px) and (min-width:541px){.top>div{flex-direction:column;align-items:flex-end}.top{align-items:flex-start}.timer{padding:5px 10px}.tag{max-width:116px}}
 #guide{width:min(900px,100%);margin:auto;padding:55px 22px 36px;line-height:1.75}
@@ -275,7 +276,8 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 .hint:empty,#duration:empty{display:none}#rosterTools{margin-top:8px}.card-head,.course label{font-size:15px}
 #links nav a{min-height:38px;padding-inline:10px;color:#c3d6ef;font-weight:500;font-size:14px}#links nav{display:flex;align-items:center;justify-content:center}
 .app:not(.busy) #left,.app:not(.busy) .timer,.app:not(.busy) #pause,.app:not(.busy) #stop{display:none}.app:not(.busy) .top{justify-content:flex-end}
-@media(min-width:881px) and (min-height:531px){.app:not(.collapsed) #quickStart{display:none}}
+/* 넓은 화면에서는 무대 아래쪽에도 시작 단추를 둔다. 전체 화면에서도 바로 시작할 수 있다 */
+@media(min-width:881px) and (min-height:531px){#quickStart{top:auto;bottom:30px;transform:translateX(-50%);background:linear-gradient(100deg,var(--gold),color-mix(in srgb,var(--gold) 82%,#fff));color:#101626;min-height:58px;min-width:190px;justify-content:center;padding:12px 30px;font-size:18px;font-weight:800}}
 /* v2: 결과는 이름이 먼저 */
 #result .hero{padding:0 16px 12px}#result #photo{width:132px;height:132px}#result #prize{display:block;margin-top:9px;font-size:14px;font-weight:650;color:#b9c7e0}#result #winner{font-size:38px;margin:2px 0 4px;letter-spacing:-.05em}#result #winner.long{font-size:26px}#result #feat{margin:0;font-size:15px}
 .line{grid-template-columns:22px minmax(0,1fr) auto;padding:5px 11px;min-height:34px}.line strong{font-size:14px;font-weight:800;color:#8fa1c4;font-variant-numeric:tabular-nums}.line b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.line em{font-size:13px;color:#9fb0cf}.line.win strong,.line.win em{color:var(--gold)}.line.win em{font-weight:750}
@@ -285,7 +287,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 @media(min-height:531px) and (max-height:760px){#result #photo{width:96px;height:96px}#result #winner{font-size:30px}}
 @media(min-height:531px) and (max-height:860px){.hero:has(#photo:not([hidden])){display:block;text-align:center;padding:0 16px 10px}#result #photo{margin:0 auto}.hero:has(#photo:not([hidden])) #winner{font-size:32px}}
 @media(max-height:530px) and (min-width:541px){.actions{grid-template-columns:repeat(7,1fr)}.actions>#again,.actions>#kakao{grid-column:span 2;min-height:42px;font-size:14px}.actions>.mini,#cross a.mini{grid-column:span 1;min-height:42px;flex-direction:row}.actions>.mini svg,#cross a.mini svg{display:none}#result #winner{font-size:26px}}
-@media(max-width:400px){#result .mini,#result #cross a.mini{font-size:11px;letter-spacing:-.06em}}
+@media(max-width:400px){.line b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;word-break:break-all}.line em{font-size:12px}#result .mini,#result #cross a.mini{font-size:11px;letter-spacing:-.06em}}
 /* 아홉 명부터는 사진을 줄이고, 넓은 화면에서는 순서를 석 줄로 나란히 보여 준다 */
 @media(min-height:531px) and (max-height:860px){#result:has(#order.two .line:nth-child(10)) #photo{width:72px;height:72px}}
 @media(min-width:541px){#order.two:has(.line:nth-child(10)){grid-template:auto repeat(var(--r3),auto)/repeat(3,1fr)}#order.two:has(.line:nth-child(10)) .line{padding-inline:9px;column-gap:6px}}
@@ -301,7 +303,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <section class="settings-card" aria-labelledby="modeTitle"><div class="card-head" id="modeTitle">누가 걸리나요?</div>
 <div class="group" id="modes"><button type="button" data-mode="first">먼저 떨어진 사람</button><button type="button" data-mode="last">끝까지 남은 사람</button><button type="button" data-mode="rank">직접 고르기</button></div>
 <p class="hint" id="rule"></p><div id="ranks" hidden></div><div id="pairs" class="tools" hidden><button type="button" id="twoFirst">처음 두 명</button><button type="button" id="twoLast">마지막 두 명</button></div></section>
-<section class="settings-card course" aria-labelledby="boardTitle"><label id="boardTitle" for="board">어디서 할까요?</label><select id="board"><option value="any">매번 다르게</option><option value="base">기본</option><option value="alt">인터벌</option><option value="mix">장애물 잔치</option></select></section>
+<section class="settings-card course" aria-labelledby="boardTitle"><label id="boardTitle" for="board">어디서 할까요?</label><select id="board"><option value="base">기본</option><option value="alt">인터벌</option><option value="mix">장애물 잔치</option><option value="any">매번 다르게</option></select></section>
 <div id="links"><nav><button id="how" type="button">게임 설명 ↓</button><button id="faqLink" type="button" hidden>자주 묻는 질문 ↓</button><span aria-hidden="true"> | </span><a href="https://docs.google.com/forms/d/e/1FAIpQLSfdg3AcpKnWe7MtBjrOZ59-A9Wzc0SI8_DnK8wNIcIyzIrIew/viewform?usp=pp_url&amp;entry.285665836=%EB%9F%AC%EB%8B%9D%EB%A8%B8%EC%8B%A0%20%EC%84%9C%EB%B0%94%EC%9D%B4%EB%B2%8C" rel="noopener noreferrer" target="_blank">건의하기 ↗</a></nav><a class="caffeine" id="support" href="https://link2.my/@arenaroyale" target="_blank" rel="noopener noreferrer" title="후원 페이지(외부)로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg><span>개발자 카페인 충전해주기</span><small aria-hidden="true">↗</small></a></div>
 </form>
 <div class="launch"><p class="launch-sum" id="launchSum"></p><button id="previous" hidden>직전 결과</button><button type="button" id="start" class="primary" aria-label="게임 시작" title="게임 시작"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>게임 시작</button><a id="video" hidden>녹화 영상 다운로드</a></div></div></aside>
@@ -317,7 +319,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <dialog id="preview" aria-label="결과 이미지"><div class="row"><h2>결과 이미지</h2><button type="button" id="closepreview" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>저장이 안 되면 이미지를 길게 누르거나 오른쪽 클릭해 보세요.</p><img id="picture" alt="게임 결과" style="display:block;width:100%"></dialog>
 <dialog id="abort" aria-label="그만할까요?"><div class="row"><h2>그만할까요?</h2><button type="button" id="closeabort" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>지금 그만두면 이번 판 결과는 남지 않아요.</p><div class="tools"><button id="back">계속하기</button><button id="leave">그만하기</button></div></dialog>
 <dialog id="result" aria-label="게임 결과"><div class="row"><h2>게임 결과</h2><button type="button" id="closeresult" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="hero"><canvas id="photo" width="312" height="312" hidden aria-hidden="true"></canvas><b id="prize"></b><div id="winner"></div><em id="feat"></em><small id="duration"></small></div><div id="order"></div><div id="tally" hidden></div><div class="actions"><button type="button" id="again" class="primary" aria-label="다시 하기" title="다시 하기"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>다시 하기</button><button type="button" id="kakao" class="k" aria-label="카카오톡 공유" title="카카오톡 공유"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M5 18C-3 13 1 3 12 3C26 3 26 19 12 19H10L5 22Z"/></svg>카카오톡 공유</button><button type="button" id="copy" class="mini" aria-label="결과 복사" title="결과 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M8 8H20V21H8ZM4 16V3H15"/></svg>결과 복사</button><button type="button" id="save" class="mini" aria-label="이미지 저장" title="이미지 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg>이미지 저장</button><span id="cross"></span><small id="status" role="status"></small></div><a class="caffeine" id="resultSupport" href="https://link2.my/@arenaroyale" target="_blank" rel="noopener noreferrer" title="후원 페이지(외부)로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg><span>재밌었다면 개발자 카페인 충전해주기</span><small aria-hidden="true">↗</small></a></dialog>
-<script src="tread3d.js?v=1228c"></script>
+<script src="tread3d.js?v=1229a"></script>
 <script>
 'use strict';
 const COIN=false, MAX_PLAYERS=16, TITLE='러닝머신 서바이벌', GAME='treadmill', ACCENT='#56ecd2', SITE_URL='https://hanpannaegi.github.io/treadmill-run/';
@@ -388,6 +390,8 @@ const $=s=>document.getElementById(s);
 // ---------- 화면 ----------
 const {advance,pace,plan:planRace,dt,clamp,makeRng}=HP,TAU=Math.PI*2,RULE=HP.COIN_RULE??HP.TREAD_RULE;
 let shared=null; // 공유 링크로 받은 경기의 씨앗
+// 넓은 화면에서는 무대도 넓게 만든다. 받은 경기는 그 경기를 만든 화면의 폭을 그대로 쓴다
+const WIDE=(()=>{const q=new URLSearchParams(location.hash.slice(1)),s=$('stage');return(q.get('g')||'').split('.')[2]===RULE.toString(36)?q.get('w')==='1':s.clientWidth>s.clientHeight*1.15&&s.clientHeight>530})();HP.setField(WIDE);
 const canvas=$('game'),glc=$('gl'),g=canvas.getContext('2d'),flat=matchMedia('(prefers-reduced-motion: reduce)');
 const FONT='"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
 const colors=COIN?['#ffd569','#72dfff','#ff937b','#8af5b2','#e8afff','#ff8dbb','#bacdff','#ffa865','#cdf86e','#fff2b7']:HP.TINT;
@@ -422,7 +426,7 @@ const widths=new Map(),heartLost=new Map();
 document.fonts?.addEventListener?.('loadingdone',()=>widths.clear());
 function tags(list){
  if(!list.length)return;
- const size=state.n>10||H<510?11:W<540||H<720?12.5:14,h=size+9,max=!COIN&&state.hearts&&!state.out.length&&phase!=='idle'&&state.n<9?state.hearts:0;
+ const size=state.n>10||H<510?11:W<540||H<720?12.5:14,h=size+9,max=!COIN&&state.hearts&&!state.out.length&&phase!=='idle'&&!(phase==='intro'&&W<700)&&state.n<9?state.hearts:0; // 좁은 화면에서는 3, 2, 1 동안 이름이 겹치지 않게 하트를 뺀다
  for(const a of list.slice().sort((p,q)=>p.y-q.y)){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7),key=size+name;g.font='bold '+size+'px '+FONT;if(!widths.has(key))widths.set(key,g.measureText(name).width);
   const hearts=max,had=heartLost.get(a.p.id),hv=heartsOf(a.p);if(max&&(!had||had.n!==hv))heartLost.set(a.p.id,{n:hv,at:had&&hv<had.n?viewClock:-9});
@@ -437,16 +441,17 @@ function tags(list){
 }
 function heart(x,y,r,c){g.beginPath();g.moveTo(x,y+r*.95);g.bezierCurveTo(x-r*1.7,y-r*.2,x-r*.75,y-r*1.35,x,y-r*.45);g.bezierCurveTo(x+r*.75,y-r*1.35,x+r*1.7,y-r*.2,x,y+r*.95);g.fillStyle=c;g.fill()}
 let line=null;
-const TIPS={alt:['인터벌','#ff9ecb'],mix:['장애물 잔치','#b6e07a'],log:['통나무','#ffcf9a'],peel:['바나나 껍질','#ffe97a'],rush:['급가속','#ff9a5a'],reverse:['역회전','#7ad4ff'],shake:['밀크셰이크','#ff9ecb'],cookie:['왕쿠키','#f0b070'],syrup:['시럽 웅덩이','#ffb84a']};
-const tipAt=()=>aside?[W*.5+Math.min(W*.30,H*.42),H*.55-46]:[W/2,clamp(lineY,96,H*.3)];
-// 돌발 장치가 나오면 이름만 정해진 한 자리에 짧게 띄운다. 움직이거나 커지지 않는다
+const TIPS={alt:['인터벌','빨라졌다 느려졌다 해요!','#ff9ecb'],mix:['장애물 잔치','장애물이 줄줄이 굴러와요!','#b6e07a'],log:['통나무','못 넘으면 뒤로 밀려나요!','#ffcf9a'],peel:['바나나 껍질','밟으면 미끄러져요!','#ffe97a'],rush:['급가속','벨트가 빨라져요!','#ff9a5a'],reverse:['역회전','벨트가 거꾸로 돌아요!','#7ad4ff'],shake:['밀크셰이크','마시면 앞으로 달려요!','#ff9ecb'],cookie:['왕쿠키','부딪히면 밀려나요!','#f0b070'],syrup:['시럽 웅덩이','발이 달라붙어요!','#ffb84a']};
+const tipAt=()=>[W/2,aside||H<430?(W>=900?20:58):clamp(lineY-22,64,H*.3)];
+// 돌발 장치가 나오면 위쪽 가운데 한 자리에 이름과 설명을 두 줄로 띄운다. 움직이거나 커지지 않는다
 let tip=null;
-const tell=type=>{const q=TIPS[type];if(q)tip={name:q[0],tone:q[1],at:viewClock,until:viewClock+1.9}};
+const tell=type=>{const q=TIPS[type];if(q)tip={name:q[0],desc:q[1],tone:q[2],at:viewClock,until:viewClock+2.7}};
 const tipOn=()=>tip&&viewClock<tip.until&&(phase==='run'||phase==='intro')&&firstFinishAt===null;
 function drawTip(){
  if(!tipOn())return;
- const a=Math.min(1,(viewClock-tip.at)/.12,(tip.until-viewClock)/.25),[x,y]=tipAt();g.save();g.globalAlpha=a;g.font='800 17px '+FONT;const w=g.measureText(tip.name).width+34,h=36;
- const X=clamp(beside(x,w,y),w/2+10,W-w/2-10);box(X-w/2,y-h/2,w,h,h/2,'#081022e8');g.strokeStyle=tip.tone;g.lineWidth=1.3;g.stroke();g.textBaseline='middle';g.textAlign='center';g.fillStyle=tip.tone;g.fillText(tip.name,X,y+1);g.restore()
+ const a=Math.min(1,(viewClock-tip.at)/.12,(tip.until-viewClock)/.25),[x,top]=tipAt(),big=W>=700,s1=big?20:17,s2=big?15:13,h=big?62:52;g.save();g.globalAlpha=a;g.textBaseline='middle';g.textAlign='center';
+ g.font='800 '+s1+'px '+FONT;const w1=g.measureText(tip.name).width;g.font='600 '+s2+'px '+FONT;const w=Math.max(w1,g.measureText(tip.desc).width)+36,X=clamp(beside(x,w,top+h/2),w/2+10,W-w/2-10);
+ box(X-w/2,top,w,h,16,'#081022e8');g.strokeStyle=tip.tone;g.lineWidth=1.3;g.stroke();g.fillStyle='#e9eefb';g.fillText(tip.desc,X,top+h*.70);g.font='800 '+s1+'px '+FONT;g.fillStyle=tip.tone;g.fillText(tip.name,X,top+h*.34);g.restore()
 }
 // ---------- 왼쪽 위 현황표 ----------
 // 먼저 떨어진 사람부터 1, 2, 3 순서로 위에서 내려가고, 남은 사람은 그 아래에 둔다. 위험한 사람은 붉게, 당첨자는 금색으로 표시한다. 줄을 누르면 그 캐릭터를 표시한다
@@ -477,7 +482,7 @@ function say(words,accent=ACCENT,life=1.25,key=0){if(line&&line.key>key&&viewClo
 // 알림은 한 자리에서 한 번에 하나만, 움직이지 않고 나타났다 사라진다
 function drawLine(){
  if(!line||viewClock>line.until||phase!=='run')return;
- const age=viewClock-line.at,left=line.until-viewClock,a=Math.min(1,age/.12,left/.2),big=line.key>1,size=big?19:15,side=aside,x=side?W*.5+Math.min(W*.30,H*.42):W/2,y=side?H*.55:(H<510?26:W>=900?42:COIN?78:clamp(lineY,96,H*.3))+(tipOn()?44:0);
+ const age=viewClock-line.at,left=line.until-viewClock,a=Math.min(1,age/.12,left/.2),big=line.key>1,size=big?19:15,side=false,x=side?W*.5+Math.min(W*.30,H*.42):W/2,y=side?H*.55:(H<510?26:W>=900?42:COIN?78:clamp(lineY,96,H*.3))+(tipOn()?66:0);
  g.save();g.globalAlpha=a;g.font='bold '+size+'px '+FONT;const w=Math.min(side?W*.32:W-28,g.measureText(line.words).width+(big?44:34)),h=big?40:34;g.translate(side?x:clamp(beside(x,w,y),w/2+6,W-w/2-6),y);
  box(-w/2,-h/2,w,h,h/2,'#081022ee');g.strokeStyle=line.accent;g.lineWidth=1.4;g.stroke();caption(line.words,0,0,size,line.accent,w-24);g.restore()
 }
@@ -732,8 +737,9 @@ function start(){
  $('left').textContent=COIN?'출발 준비':'캐릭터 등장';$('timer').textContent='00:00';
  updateButtons();if(armed)beginVideo();track('game_start');snd.play();fx('whoosh')
 }
-function idle(){
- settingsPause=false;stopVideo();exitFull();foldDesktop(false);resetHud();timeline=null;snd.stop();
+function idle(keep=false){
+ // 넓은 화면은 무대에 시작 단추가 있으니 전체 화면을 그대로 둔다
+ settingsPause=false;stopVideo();if(!keep&&narrow.matches)exitFull();if(!document.documentElement.classList.contains('full'))foldDesktop(false);resetHud();timeline=null;snd.stop();
  phase='idle';paused=manualPause=false;focusId=-1;volumes();expand(true);refresh()
 }
 function pauseGame(v){
@@ -742,10 +748,10 @@ function pauseGame(v){
 }
 const decisive=()=>state.draw==='first'?!state.out.length:state.draw==='last'?state.live.length===2:chosen().some(k=>k===state.out.length+1)||state.live.length===2;
 function snapHero(){
- if(!view||!hero||result.photo)return;const k=glc.width/W,s=Math.min(W,H,Math.max(150,hero.r*3.1)),c=el('canvas'),b=el('canvas');c.width=c.height=360;
+ if(!view||!hero||result.photo)return;const k=glc.width/W,s=Math.min(W,H,Math.max(96,hero.r*(COIN?3.1:2.35))),c=el('canvas'),b=el('canvas');c.width=c.height=360;
  // 공유 이미지에는 장면 전체를, 결과 창에는 얼굴만 쓴다
  const bw=Math.min(W,H*.78),bh=bw*1.28,bx=(W-bw)/2,by=clamp(COIN?hero.y-bh*.42:hero.y<H*.45?hero.y-hero.r*2:hero.y+hero.r*1.35-bh,0,Math.max(0,H-bh));b.width=1080;b.height=1382;b.getContext('2d').drawImage(glc,bx*k,by*k,bw*k,bh*k,0,0,1080,1382);result.scene=b;
- c.getContext('2d').drawImage(glc,clamp(hero.x-s/2,0,W-s)*k,clamp(hero.y-s/2,0,H-s)*k,s*k,s*k,0,0,360,360);result.photo=c
+ c.getContext('2d').drawImage(glc,clamp(hero.x-s/2,0,W-s)*k,clamp(hero.y-s*.58,0,H-s)*k,s*k,s*k,0,0,360,360);result.photo=c
 }
 // ---------- 경기 진행 ----------
 function finish(skipped=false){
@@ -769,9 +775,22 @@ let hitSeen=0,stepSeen=new Map();
 const lastOnes=()=>state.live.filter(p=>!state.hearts||p.hearts===1);
 // 판정은 바로 저장하고, 화면의 인원과 하트는 물에 닿는 순간에 맞춘다
 const sinking=p=>!!(p.dip?!p.dip.hit:p.position&&!p.survivor&&!p.rest&&shownTime()-p.shown<.58),heartsOf=p=>p.hearts+(state.hearts&&sinking(p)?1:0);
-const statusText=()=>'생존 '+(state.live.length+state.out.filter(sinking).length)+' / '+state.n;
+// 먼저 빠지면 끝나는 판에서는 숫자가 끝까지 그대로라 규칙을 적어 둔다
+const statusText=()=>state.draw==='first'?'세 번 빠지면 걸려요':'생존 '+(state.live.length+state.out.filter(sinking).length)+' / '+state.n;
+// 벨트 끝까지 밀려난 까닭을 적어 두었다가 결과 한 줄에 쓴다
+function blame(c,p){
+ if(c.kind==='event'&&c.type==='rush')state.rushAt=c.t;
+ if(!p)return;
+ if(c.kind==='dip'||c.kind==='drop')(p.lost??=[]).push(shownTime());
+ if(c.kind==='trip'||c.kind==='stick')p.by={kind:c.kind==='stick'?'syrup':c.by,t:c.t};
+ else if(c.kind==='hold'){
+  const h=state.hits.filter(q=>q.kind==='bump'&&c.t-q.t<1.1&&(q.a===p.id||q.b===p.id)).at(-1),q=h&&[...state.live,...state.out].find(v=>v.id===(h.a===p.id?h.b:h.a));
+  p.why=p.by&&c.t-p.by.t<2.4?p.by.kind:q?{who:q.name}:c.t-(state.rushAt??-9)<2.2?'rush':''
+ }else if(c.kind==='drop'){const L=state.live.filter(q=>q!==p&&q.grip);p.beside=L.length?L.reduce((a,b)=>b.grip.b<a.grip.b?b:a).name:''}
+}
 function onCue(c,p,pan,key){
  const last=p&&(!state.hearts||p.hearts<=1),big=key&&last;
+ blame(c,p);
  if(c.kind==='event'){tell(c.type);fx({log:'thud',peel:'slide',rush:'horn',reverse:'whoosh',shake:'pop',cookie:'thud',syrup:'slide'}[c.type],{gain:1.2})}
  else if(c.kind==='plop')fx('splash',{gain:.5,pitch:.9});
  else if(c.kind==='stick')fx('pop',{pan,gain:.9,pitch:.6});
@@ -806,7 +825,16 @@ function winSound(){fx('win');crowdSound('win');buzz([60,60,160])}
 // 횟수는 사람이 말하듯: 한 번, 두 번, 5번
 const times=n=>(['','한 ','두 ','세 ','네 '][n]??n)+'번';
 function gameFeature(a,w,L,n,out){
- if(a.mode==='first')return w.saves?times(w.saves)+(w.saves>1?'이나':'')+' 기어올랐는데 결국 세 번 다 빠졌어요':({alt:'딸기우유',mix:'말차'}[state.board]||'커피')+'에 세 번이나 빠졌어요';
+ if(a.mode==='first'){
+  const y=w.why,drink={alt:'딸기우유',mix:'말차'}[a.board==='any'?state.board:a.board]||'커피',s={log:'통나무에 밀려서 마지막 하트를 잃었어요',peel:'바나나 껍질을 밟고 '+drink+'에 풍덩 빠졌어요',cookie:'왕쿠키에 치여서 '+drink+'에 풍덩 빠졌어요',syrup:'시럽에 발이 붙어서 못 벗어났어요',rush:'빨라진 벨트를 못 따라갔어요'}[y];
+  if(s)return s;if(y?.who)return compactName(y.who,6)+'한테 밀려서 떨어졌어요';
+  if(w.saves>1)return times(w.saves)+'이나 기어올랐는데 결국 세 번 다 빠졌어요';
+  const q=w.lost||[],all=q[2]-q[0],last=q[2]-q[1];
+  if(last>8)return'마지막 하트 하나로 '+Math.round(last)+'초나 버텼는데 결국 빠졌어요';
+  if(all<10)return Math.max(1,Math.round(all))+'초 만에 하트를 다 잃었어요';
+  if(w.beside)return compactName(w.beside,6)+'하고 같이 매달렸다가 먼저 떨어졌어요';
+  return drink+'에 세 번이나 빠졌어요'
+ }
  if((w.low??1)<.17)return'손끝 하나로 버텼어요';
  if(w.saves)return'떨어질 뻔했다가 '+(w.saves>1?times(w.saves)+'이나 ':'')+'기어올랐어요';
  return a.duel>1.5&&n>2?'둘이 남아서 '+Math.round(a.duel)+'초나 더 버텼어요':''
@@ -823,7 +851,7 @@ function hud(){
  const s=Math.floor(shownTime());put('timer',String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'));put('left',statusText());
  if(splashAt&&elapsed>=splashAt){splashAt=0;say(dropSummary(recentDrops),color(recentDrops.at(-1)),1.5,2)}
  // 규칙 한 줄은 처음에만 보여 주고 비켜 준다
- $('banner').classList.toggle('gone',s>=2)
+ $('banner').classList.toggle('gone',s>=2||state.draw==='first')
 }
 // 명단이 길어지면 입력칸도 함께 늘린다. 자판이 올라와 화면이 낮아지면 입력칸이 보이도록 설정 창을 옮긴다
 function fitRoster(){roster.style.height='';if(roster.scrollHeight>roster.clientHeight+2)roster.style.height=Math.min(innerHeight<560?92:148,roster.scrollHeight+2)+'px'}
@@ -909,7 +937,7 @@ $('skip').onclick=()=>{
  if(state.done){paused=manualPause=false;volumes();finish(true);complete()}
 };
 function replayLink(a){
- const u=new URL(SHARE_URL);u.hash=new URLSearchParams({g:a.seed.map(x=>x.toString(36)).join('.')+'.'+RULE,n:a.names.join(','),m:a.picked,b:a.board,...(a.picked==='rank'?{r:a.ranks.join(',')}:{})});return u.href
+ const u=new URL(SHARE_URL);u.hash=new URLSearchParams({g:a.seed.map(x=>x.toString(36)).join('.')+'.'+RULE,n:a.names.join(','),m:a.picked,b:a.board,...(WIDE?{w:1}:{}),...(a.picked==='rank'?{r:a.ranks.join(',')}:{})});return u.href
 }
 function copyResult(a){
  return ['[한판내기] '+TITLE,'걸린 사람('+a.desc+'): '+a.who,a.list.some(p=>p.rest)?'생존: '+a.list.filter(p=>p.rest).map(p=>p.name).join(', '):'순위: '+a.list.map(p=>p.name).join(' → '),'','이 경기 그대로 다시 보기: '+a.link].join('\n')
@@ -953,7 +981,7 @@ $('gaOpt').textContent=gaOff?'방문 통계 켜기':'방문 통계 끄기';$('ga
 for(const d of document.querySelectorAll('dialog'))$('close'+d.id).onclick=()=>d.close();
 $('result').onclose=()=>{if($('picture').src){URL.revokeObjectURL($('picture').src);$('picture').removeAttribute('src')}if(phase==='result')idle()};
 $('again').onclick=()=>{
- const a=result;$('result').close();mode=a.picked;board.value=a.board;ranks=[...a.ranks];if(!a.sample)roster.value=a.names.join(', ');idle();start();track('rematch')
+ const a=result;$('result').close();mode=a.picked;board.value=a.board;ranks=[...a.ranks];if(!a.sample)roster.value=a.names.join(', ');idle(true);start();track('rematch')
 };
 $('twoFirst').onclick=()=>{ranks=[1,2];refresh()};
 $('twoLast').onclick=()=>{ranks=[names.length-1,names.length];refresh()};
