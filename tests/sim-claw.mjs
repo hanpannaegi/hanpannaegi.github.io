@@ -1,5 +1,7 @@
-import {createRace,advance,pace,dt} from '../src3d/claw-engine.js';
+import {createRace,advance,pace,dt,setField} from '../src3d/claw-engine.js';
 import {makeRng} from '../src3d/dmath.js';
+// WIDE=1을 붙이면 넓은 화면용 기계로 돌린다
+setField(process.env.WIDE==='1');
 const N=(process.argv[2]||'2,3,4,6,8,12,16').split(',').map(Number),M=+(process.argv[3]||80),board=process.argv[4]||'base',draw=process.argv[5]||'first';
 const q=(a,f)=>a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*f))];
 for(const n of N){const T=[],R=[],GR=[],SL=[],ED=[],EV={},HOW={};let bad=0,ms=0,D=[];
