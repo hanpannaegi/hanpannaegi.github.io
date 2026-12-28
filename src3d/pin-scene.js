@@ -1,10 +1,10 @@
 import {THREE,canvasTex,Post,PRIME,prime,studio,Sparks,Puffs,damp,ease,outBack} from './gfx.js';
-import {HALF,FLIP,ZONE_NAME,POOL,decisive,makeCourse,floorGaps,doorOpen,magnetPhase,beltV,blinkOn,fanOn} from './pin-engine.js';
+import {HALF,FLIP,ZONE_NAME,ZONE_TIP,POOL,decisive,makeCourse,floorGaps,doorOpen,magnetPhase,beltV,blinkOn,fanOn} from './pin-engine.js';
 import {makeRng} from './dmath.js';
 import {Mold} from './mold.js';
 import {createCrowd} from './crowd.js';
 const TAU=Math.PI*2,V=THREE.Vector3,clamp=(v,a,b)=>v<a?a:v>b?b:v,WALL=.52,TRAY=2.35;
-export const BALL=['#ffc22e','#37b4ff','#ff4d4d','#35d67c','#b06bff','#ff74b8','#eef1ff','#ff8b2e','#b4ee3e','#25ddd0'];
+export const BALL=['#ffc22e','#37b4ff','#ff4d4d','#35d67c','#b06bff','#ff74b8','#eef1ff','#ff8b2e','#b4ee3e','#25ddd0','#a86f45','#2f55e8','#0f8f63','#c4356f','#8b97b5','#f0dca0'];
 export const TONE={start:'#38d9ff',bumper:'#ff4fb8',spinner:'#a07bff',warp:'#4a93ff',brick:'#ff9440',slide:'#3dffb0',plinko:'#39e0ff',magnet:'#ff5a6e',spring:'#c8ff4a',belt:'#58e6b4',blink:'#e59bff',wind:'#9fe2ff',cannon:'#ff7f50',final:'#ffc23a'};
 const BASE={start:'#2a6bff',bumper:'#c02aff',spinner:'#7a4bff',warp:'#1f6bff',brick:'#ff3a6a',slide:'#00c8a0',plinko:'#0aa0ff',magnet:'#ff2a5a',spring:'#20c060',belt:'#0a8f78',blink:'#8a2ad0',wind:'#2a78d0',cannon:'#c0342a',final:'#8a2bff'};
 const std=o=>new THREE.MeshStandardMaterial(o),glow=(c,k=1.5)=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)});
@@ -23,14 +23,15 @@ export function createPinScene(canvas,{emblemPaths,font}){
  const addMat=o=>new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,...o});
  const grid=canvasTex(256,256,(g,w)=>{g.fillStyle='#000';g.fillRect(0,0,w,w);g.strokeStyle='#ffffff';g.globalAlpha=.30;g.lineWidth=2.4;g.strokeRect(0,0,w,w);g.globalAlpha=.09;g.lineWidth=1.6;for(const k of [.25,.5,.75]){g.beginPath();g.moveTo(w*k,0);g.lineTo(w*k,w);g.moveTo(0,w*k);g.lineTo(w,w*k);g.stroke()}g.globalAlpha=.55;g.fillStyle='#fff';for(const [x,y] of [[0,0],[w,0],[0,w],[w,w]]){g.beginPath();g.arc(x,y,5,0,TAU);g.fill()}});grid.wrapS=grid.wrapT=THREE.RepeatWrapping;grid.anisotropy=8;
  // 판에 새겨진 이름과 화살표
- const NAMES=Object.keys(ZONE_NAME),ROW=NAMES.length+2;
- const inkCtx=document.createElement('canvas').getContext('2d');inkCtx.canvas.width=1024;inkCtx.canvas.height=ROW*128;const ink=new THREE.CanvasTexture(inkCtx.canvas);ink.colorSpace=THREE.SRGBColorSpace;ink.anisotropy=8;let inked='';
+ const NAMES=Object.keys(ZONE_NAME),TIPY=NAMES.length*128,ARROWY=TIPY+NAMES.length*64,INKH=ARROWY+256; // 이름, 설명, 화살표와 GOAL 순서로 쌓는다
+ const inkCtx=document.createElement('canvas').getContext('2d');inkCtx.canvas.width=1024;inkCtx.canvas.height=INKH;const ink=new THREE.CanvasTexture(inkCtx.canvas);ink.colorSpace=THREE.SRGBColorSpace;ink.anisotropy=8;let inked='';
  function drawInk(){
-  const g=inkCtx,w=1024,h=128;g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,ROW*h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const g=inkCtx,w=1024,h=128;g.setTransform(1,0,0,1,0,0);g.fillStyle='#000';g.fillRect(0,0,w,INKH);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
   // 구간 이름: 속을 채운 글자와 양옆 선으로 어디서 새 구간이 시작되는지 한눈에 보이게 한다
-  NAMES.forEach((k,i)=>{const y=(i+.5)*h;g.font='900 98px '+font;try{g.letterSpacing='10px'}catch{}g.shadowColor='#fff';g.shadowBlur=10;g.fillStyle='#ffffff';g.fillText(ZONE_NAME[k],w/2+5,y+4);g.shadowBlur=0;const q=g.measureText(ZONE_NAME[k]).width/2+34;g.fillStyle='#ffffff8c';for(const s of [-1,1])g.fillRect(s<0?w*.03:w/2+q,y+1,w*.47-q,6);try{g.letterSpacing='0px'}catch{}});
+  NAMES.forEach((k,i)=>{const y=(i+.5)*h;g.font='900 98px '+font;try{g.letterSpacing='10px'}catch{}g.shadowColor='#fff';g.shadowBlur=10;g.fillStyle='#ffffff';g.fillText(ZONE_NAME[k],w/2+5,y+4);g.shadowBlur=0;const q=g.measureText(ZONE_NAME[k]).width/2+34;g.fillStyle='#ffffff8c';for(const s of [-1,1])g.fillRect(s<0?w*.03:w/2+q,y+1,w*.47-q,6);try{g.letterSpacing='0px'}catch{}
+   g.font='700 47px '+font;g.fillStyle='#ffffffd8';g.fillText(ZONE_TIP[k],w/2,TIPY+(i+.5)*64+2)});
   // 화살표 줄과 GOAL
-  const y=(NAMES.length+.5)*h;g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='#fff';g.lineWidth=13;g.lineCap='round';for(let i=0;i<5;i++){g.globalAlpha=.35+.13*i;const x=w/2+(i-2)*150;g.beginPath();g.moveTo(x-34,y-20);g.lineTo(x,y+18);g.lineTo(x+34,y-20);g.stroke()}g.globalAlpha=1;
+  const y=ARROWY+h/2;g.shadowColor='#fff';g.shadowBlur=12;g.strokeStyle='#fff';g.lineWidth=13;g.lineCap='round';for(let i=0;i<5;i++){g.globalAlpha=.35+.13*i;const x=w/2+(i-2)*150;g.beginPath();g.moveTo(x-34,y-20);g.lineTo(x,y+18);g.lineTo(x+34,y-20);g.stroke()}g.globalAlpha=1;
   g.font='900 104px '+font;g.lineWidth=7;g.strokeText('GOAL',w/2,y+h+4);g.fillStyle='#ffffff55';g.fillText('GOAL',w/2,y+h+4);g.shadowBlur=0;ink.needsUpdate=true
  }
  const M={
@@ -79,9 +80,9 @@ export function createPinScene(canvas,{emblemPaths,font}){
    cuts.forEach((y,k)=>{const zt=y<0?'start':zoneAt(Math.min(y,c.goal-1)).type,t=col(TONE[zt]),mid=k%2===0,b=base.clone().lerp(col(BASE[zt]),mid?.125:.06).lerp(deep,mid?0:.4);for(const x of [-W,W]){p.push(x,-y,0);n.push(0,0,1);q.push(b.r,b.g,b.b);u.push(x/2.5,y/2.5);gc.push(t.r*(mid?.22:.13),t.g*(mid?.22:.13),t.b*(mid?.22:.13))}if(k){const a=k*2;id.push(a-2,a,a-1,a-1,a,a+1)}});
    const mk=(m,cl,z)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(cl,3));g.setIndex(id);const o=new THREE.Mesh(g,m);o.own=true;o.position.z=z;return keep(o)};mk(M.board,q,0).receiveShadow=true;const o=mk(M.grid,gc,.012);o.renderOrder=1}
   // 새겨진 이름
-  {const p=[],u=[],q=[],id=[],ink1=(row,x,y,w,h,c)=>{const k=p.length/3,v0=1-row/ROW,v=1-(row+1)/ROW;p.push(x-w/2,-y+h/2,0,x+w/2,-y+h/2,0,x+w/2,-y-h/2,0,x-w/2,-y-h/2,0);u.push(0,v0,1,v0,1,v,0,v);for(let j=0;j<4;j++)q.push(c.r,c.g,c.b);id.push(k,k+3,k+1,k+1,k+3,k+2)};
-   for(const z of c.zones){if(z.type==='start')continue;const at=z.type==='final'?1.55:.45;/* 첫 장치나 아이템에 가리지 않게 구간이 시작되는 선에 바짝 붙인다 */ink1(NAMES.indexOf(z.type),0,z.y+at,9.6,1.2,col(TONE[z.type],1).lerp(new THREE.Color('#ffffff'),.38).multiplyScalar(.92))}
-   ink1(NAMES.length,0,c.goal-5.4,4.4,.55,col('#5dffb0',.55));
+  {const p=[],u=[],q=[],id=[],ink1=(top,tall,x,y,w,h,c)=>{const k=p.length/3,v0=1-top/INKH,v=1-(top+tall)/INKH;p.push(x-w/2,-y+h/2,0,x+w/2,-y+h/2,0,x+w/2,-y-h/2,0,x-w/2,-y-h/2,0);u.push(0,v0,1,v0,1,v,0,v);for(let j=0;j<4;j++)q.push(c.r,c.g,c.b);id.push(k,k+3,k+1,k+1,k+3,k+2)};
+   for(const z of c.zones){if(z.type==='start')continue;const at=z.type==='final'?1.55:.45;/* 첫 장치나 아이템에 가리지 않게 구간이 시작되는 선에 바짝 붙인다 */const i=NAMES.indexOf(z.type),c=col(TONE[z.type],1).lerp(new THREE.Color('#ffffff'),.38).multiplyScalar(.92);ink1(i*128,128,0,z.y+at,9.6,1.2,c);ink1(TIPY+i*64,64,0,z.y+at+.80,9.6,.6,c)}
+   ink1(ARROWY,128,0,c.goal-5.4,4.4,.55,col('#5dffb0',.55));
    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(q,3));g.setIndex(id);const o=new THREE.Mesh(g,M.ink);o.own=true;o.position.z=.03;o.renderOrder=1;keep(o)}
   // 옆 난간
   for(const s of [-1,1]){const X=s*(HALF+.38),Y0=13,Y1=-(c.goal+TRAY+9);side.poly([[X-.26,Y1],[X+.26,Y1],[X+.26,Y0],[X-.26,Y0]],-1.2,.86,rgb(.06,.065,.19));
@@ -156,7 +157,7 @@ export function createPinScene(canvas,{emblemPaths,font}){
  const signCtx=document.createElement('canvas').getContext('2d');signCtx.canvas.width=1024;signCtx.canvas.height=300;const signTex=new THREE.CanvasTexture(signCtx.canvas);signTex.colorSpace=THREE.SRGBColorSpace;signTex.anisotropy=8;
  function drawSign(){const g=signCtx,w=1024,h=300;g.fillStyle='#000';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font='900 190px '+font;const f=g.createLinearGradient(140,0,884,0);f.addColorStop(0,'#38d9ff');f.addColorStop(.5,'#ffffff');f.addColorStop(1,'#ff4fb8');g.shadowColor='#ff4fb8';g.shadowBlur=46;g.strokeStyle='#ff4fb8';g.lineWidth=8;g.strokeText('네온 핀볼',w/2,h/2+8);g.shadowColor='#38d9ff';g.shadowBlur=22;g.strokeStyle=f;g.lineWidth=9;g.strokeText('네온 핀볼',w/2,h/2+8);g.shadowBlur=0;g.fillStyle='#ffffff26';g.fillText('네온 핀볼',w/2,h/2+8);signTex.needsUpdate=true}
  const sign=new THREE.Mesh(G.quad,addMat({map:signTex}));sign.scale.set(8.6,2.5,1);sign.renderOrder=1;add(sign);
- M.goalInk=addMat({map:ink.clone(),color:col('#4dffa6',.65)});M.goalInk.map.repeat.set(1,1/ROW);M.goalInk.map.offset.set(0,0);
+ M.goalInk=addMat({map:ink.clone(),color:col('#4dffa6',.65)});M.goalInk.map.repeat.set(1,128/INKH);M.goalInk.map.offset.set(0,0);
  function raze(K){
   scene.remove(K.root);K.root.traverse(o=>{if(o.isInstancedMesh){o.dispose();if(o.geoOwn)o.geometry.dispose()}else if(o.own)o.geometry.dispose();if(o.mine)o.material.dispose()})
  }

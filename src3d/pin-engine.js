@@ -7,6 +7,7 @@ const h=dt/2,G=13,VMAX=19;
 export const sizeOf=n=>n<=6?.50:n<=10?.44:n<=15?.39:.35;
 export const FLIP={len:1.95,x:2.52,up:3.45,rest:-.50,raise:.50,fill:2.0};
 export const ZONE_NAME={start:'출발',bumper:'범퍼',spinner:'회전 날개',warp:'워프',brick:'벽돌 깨기',slide:'미끄럼틀',plinko:'핀 폭포',magnet:'자석',spring:'점프대',belt:'컨베이어',blink:'깜빡 발판',wind:'바람 골목',cannon:'대포',final:'골문'};
+export const ZONE_TIP={start:'',bumper:'부딪히면 튕겨 나가요!',spinner:'날개가 퍼 올려요!',warp:'파란 구멍이 지름길이에요!',brick:'부딪혀서 길을 뚫어요!',slide:'문이 열리면 뚝 떨어져요!',plinko:'핀 사이로 쏟아져요!',magnet:'끌어모았다가 튕겨 내요!',spring:'바닥이 튀어 올라요!',belt:'벨트가 실어 날라요!',blink:'발판이 켜졌다 꺼져요!',wind:'바람을 타고 떠올라요!',cannon:'들어가면 펑 쏘아요!',final:'막대가 다시 쳐올려요!'};
 // 열두 구간 가운데 매 판 여덟 개를 골라 잇는다
 export const POOL=['bumper','spinner','warp','brick','slide','plinko','magnet','spring','belt','blink','wind','cannon'],ZONES=8;
 // ---------- 코스 짜기 ----------

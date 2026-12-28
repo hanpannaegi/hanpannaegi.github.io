@@ -1,20 +1,24 @@
 import {TAU,clamp,hypot,bell,shuffle} from './dmath.js';
-export const dt=1/120,TREAD_RULE=3,HEARTS=3;
+export const dt=1/120,TREAD_RULE=4,HEARTS=3;
 const EVENTS=['log','peel','rush','reverse','shake','cookie','syrup'];
 // 경기장. 'any'는 셋 중 하나, 'random'은 예전 링크에 남아 있는 둘 중 하나
 export const BOARDS=['base','alt','mix'];
 // 벨트 길이를 1로 본 크기. y=0이 앞(조작판), y=1이 떨어지는 끝이다.
 export const sizeOf=n=>n<=6?.046:n<=10?.042:.037;
-export const widthOf=n=>n<=3?.42:n<=6?.48:n<=10?.58:.68;
+export const widthOf=n=>(n<=3?.42:n<=6?.48:n<=10?.58:.68)*(WIDE?1.24:1);
+// 가로로 넓은 화면에서는 벨트도 넓다. 공유 링크에 이 값이 실려 어느 기기에서 열어도 같은 경기가 나온다
+export let WIDE=false;
+export const setField=wide=>{WIDE=!!wide};
 export function createRace(names,rng,{board='base',draw='first'}={}){
  const n=names.length,seats=shuffle(names.map((name,id)=>({name,id})),rng),width=widthOf(n),r=sizeOf(n);
  const pool=shuffle(EVENTS.slice(),rng),kind=board==='any'?BOARDS[Math.floor(rng()*3)]:board==='random'?rng()<.5?'alt':'base':BOARDS.includes(board)?board:'base';
  const s={n,rng,draw,board:kind,width,r,hearts:draw==='first'?HEARTS:0,t:0,step:0,live:[],out:[],hits:[],cues:[],things:[],
   event:null,next:[],duel:null,final:null,done:false,belt:.5,travel:0,wave:rng()*TAU,contacts:0,made:0};
- s.next=[{type:pool[0]==='reverse'?pool[4]:pool[0],at:1.6+rng()*.9},{type:pool[1],at:4.4+rng()*1.1},{type:pool[2],at:7.4+rng()*1.2},{type:pool[3],at:10.6+rng()*1.4}];
+ // 이름과 설명을 읽을 틈이 있게 간격을 둔다
+ if(pool[0]==='reverse')[pool[0],pool[4]]=[pool[4],pool[0]];
+ const order=[0,1,2,3,5,6,0,1,2,3].map(i=>pool[i]);s.next=order.map((type,i)=>({type,at:2+i*4.5+rng()*.8}));
  // 장애물 잔치: 통나무, 바나나, 왕쿠키, 시럽이 쉴 틈 없이 이어지고 셰이크가 사이사이 나온다
- if(kind==='mix'){const L=shuffle(['log','peel','cookie','syrup'],rng);s.next=[L[0],L[1],'shake',L[2],L[3],L[0],'shake',L[1]].map((type,i)=>({type,at:1.5+i*1.45+rng()*.45}))}
- if(pool[0]==='reverse')pool[4]='reverse';
+ if(kind==='mix'){const L=shuffle(['log','peel','cookie','syrup'],rng);s.next=[L[0],L[1],'shake',L[2],L[3],L[0],'shake',L[1],L[2],L[3],'shake',L[0]].map((type,i)=>({type,at:1.7+i*2.9+rng()*.3}))}
  s.finalType=pool[4]==='reverse'?'log':pool[4];
  const per=Math.min(n,Math.floor((width-r)/(r*2.5)));
  for(let i=0;i<n;i++){
@@ -28,9 +32,9 @@ export function createRace(names,rng,{board='base',draw='first'}={}){
 function cue(s,kind,p,extra){const c={kind,id:p?p.id:-1,t:s.t,...extra};s.cues.push(c);return c}
 const lastHeart=(s,p)=>!s.hearts||p.hearts===1;
 // 막판: 버틸 수 없을 만큼 벨트가 빨라져 모두 끝으로 끌려온다
-const crunch=s=>s.final!=null?s.t-s.final:s.duel!=null&&s.n>2?s.t-s.duel:s.duel!=null&&s.t>7?s.t-7:-1;
+const crunch=s=>s.final!=null?s.t-s.final:s.duel!=null&&s.n>2?s.t-s.duel:s.duel!=null&&s.t>18?s.t-18:-1;
 function drift(s){
- const k=crunch(s),e=s.event;let d=.135+.012*Math.min(s.t,12)+(s.t>17?(s.t-17)*.02:0)+(s.draw==='first'?0:.006*Math.max(0,s.live.length-3));
+ const k=crunch(s),e=s.event;let d=s.draw==='first'?.112+.0060*Math.min(s.t,22)+(s.t>26?(s.t-26)*.02:0):.135+.010*Math.min(s.t,14)+(s.t>22?(s.t-22)*.02:0)+.006*Math.max(0,s.live.length-3);
  if(k>=0)d+=clamp(.06+k*.10,0,.46);
  if(s.board==='alt'&&k<0){const f=s.t/3.9+s.wave/TAU;d+=f-Math.floor(f)<.42?.15:-.075}
  if(e?.type==='rush')d+=.30;
@@ -39,7 +43,7 @@ function drift(s){
 }
 export const fast=s=>s.event?.type==='rush'||s.board==='alt'&&crunch(s)<0&&(f=>f-Math.floor(f)<.42)(s.t/3.9+s.wave/TAU);
 function begin(s,type){
- s.event={type,at:s.t,end:s.t+(s.board==='mix'?1.3:{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3,cookie:2.8,syrup:2.7}[type])};
+ s.event={type,at:s.t,end:s.t+(s.board==='mix'?2.1:{log:2.6,peel:2.6,rush:1.35,reverse:.95,shake:3,cookie:2.8,syrup:2.7}[type])};
  const W=s.width/2-s.r,add=t=>s.things.push({id:s.made++,x:0,y:-.1,...t});
  if(type==='log')add({kind:'log',done:[]});
  if(type==='peel'){const k=Math.min(7,3+(s.n>>2));for(let i=0;i<k;i++)add({kind:'peel',x:-W+2*W*(i+s.rng())/k,y:-.08-.13*s.rng()-(i%2)*.16})}
@@ -57,7 +61,7 @@ function events(s){
  if(s.hearts&&s.final==null&&!s.out.length){
   // 마지막 하트가 둘 이상이면 막판. 한 명뿐이면 조금 더 기다려 본다.
   const k=s.live.filter(p=>p.hearts===1).length;
-  if(k>=Math.min(2,s.n)&&s.t>6||k&&s.t>11||s.t>13.5){s.final=s.t;s.next=[{type:s.finalType,at:s.t+1.7+s.rng()*.8,final:true}];cue(s,'final',null,{ids:s.live.filter(p=>p.hearts===1).map(p=>p.id)})}
+  if(k>=Math.min(2,s.n)&&s.t>18||k&&s.t>21||s.t>24){s.final=s.t;s.next=[{type:s.finalType,at:s.t+1.7+s.rng()*.8,final:true}];cue(s,'final',null,{ids:s.live.filter(p=>p.hearts===1).map(p=>p.id)})}
  }
 }
 function runStep(p,s){
@@ -154,8 +158,9 @@ function gripStep(s,p,fallen){
  // 막판에 마지막 하트끼리 함께 매달리면 아무도 올라올 수 없다. 혼자면 버티기 쉽다.
  const both=end&&s.live.filter(q=>q.grip&&lastHeart(s,q)).length>1;
  const tired=s.hearts?1:p.tries>2?2:p.tries===2?1.25:1;
- const down=(last?(EDGE.down+(both?(s.hearts?.62:.46):EDGE.downGrow)*Math.max(0,age-.6))*(end&&!both?.5:1)*(s.hearts&&!end?.6:1)*tired:1.5+age*1.4);
- const up=last?(both?.34:EDGE.up*(tired>1?.6:1)):.62;
+ const soft=s.hearts||s.duel!=null&&s.n>2?0:clamp((s.n===2?17:s.n<5?14:11)-s.t,0,3)/3; // 하트가 없는 판에서는 너무 일찍 떨어지지 않게 초반에 버티기 쉽다
+ const down=(last?(EDGE.down+(both?(s.hearts?.62:.46):EDGE.downGrow)*Math.max(0,age-.6))*(end&&!both?.5:1)*(s.hearts&&!end?.6:1)*tired*(1-.72*soft):1.5+age*1.4);
+ const up=last?(both?.34:EDGE.up*(tired>1?.6:1)*(1+.5*soft)):.62;
  if(age>.4){
   if(s.rng()<down*dt){g.c-=EDGE.slip[0]+EDGE.slip[1]*s.rng();g.slips++;cue(s,'slip',p)}
   else if(s.rng()<up*dt){g.c+=EDGE.gain[0]+EDGE.gain[1]*s.rng();cue(s,'gain',p)}

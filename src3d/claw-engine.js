@@ -1,10 +1,16 @@
 // 인형뽑기 대탈출: 유리 상자 안의 인형들이 집게를 피해 도망다닌다.
 // 집게는 가까이 있거나 지쳐 보이는 인형을 노릴 뿐, 누구인지는 보지 않는다. 처음 서는 자리도 매번 무작위다.
 import {TAU,clamp,hypot,sin,cos,shuffle} from './dmath.js';
-export const dt=1/60,CLAW_RULE=3,BX=5.5,BZ=5.2,HI=6.4,LOW=1.55,CARRY=5.2,DISC={x:-1.3,z:-1.1,R:3.4};
+export const dt=1/60,CLAW_RULE=4,BZ=5.2,HI=6.4,LOW=1.55,CARRY=5.2,DISC={x:-1.3,z:-1.1,R:3.4};
+export let BX=5.5;
 // 출구: 앞 오른쪽 모서리의 네모 칸. 안쪽 두 면에 낮은 벽이 서 있어 걸어서는 들어갈 수 없다
 export const HOLE={x0:2.55,z0:2.35,x:4.02,z:3.78},WALL={h:1.15,t:.13};
-export const LX=HOLE.x0-WALL.t,LZ=HOLE.z0-WALL.t,OX=LX-WALL.t,OZ=LZ-WALL.t; // 벽의 가운데 선과 바깥 면
+export const LZ=HOLE.z0-WALL.t,OZ=LZ-WALL.t;
+export let LX=HOLE.x0-WALL.t,OX=LX-WALL.t,WIDE=false; // 벽의 가운데 선과 바깥 면
+// 가로로 넓은 화면에서는 기계도 좌우로 넓다. 공유 링크에 이 값이 실려 어느 기기에서 열어도 같은 경기가 나온다
+export function setField(wide){
+ const d=(wide?2.1:0)-(WIDE?2.1:0);WIDE=!!wide;BX+=d;HOLE.x0+=d;HOLE.x+=d;LX+=d;OX+=d;DISC.x=wide?-2.2:-1.3;TILE[0]=wide?7:5
+}
 // 벽 바깥 면까지의 거리. 벽이나 칸 안쪽이면 0보다 작다
 const fence=(x,z)=>{const a=OX-x,b=OZ-z;return a>0||b>0?hypot(Math.max(a,0),Math.max(b,0)):Math.max(a,b)};
 const inside=(x,z)=>x>HOLE.x0&&z>HOLE.z0;
@@ -21,7 +27,7 @@ export function createRace(names,rng,{board='base',draw='first',only}={}){
  // 구멍에서 떨어진 자리에 고르게 흩어 세운다
  const spots=[];let guard=0;while(spots.length<n&&guard++<4000){const x=(rng()*2-1)*(BX-r-.35),z=(rng()*2-1)*(BZ-r-.3),gap=r*2.15*Math.max(.55,1-guard/3000);if(fence(x,z)<r+.35)continue;if(spots.every(q=>hypot(q[0]-x,q[1]-z)>gap))spots.push([x,z])}
  while(spots.length<n)spots.push([(rng()*2-1)*2,(rng()*2-1)*2]);
- for(let i=0;i<n;i++)s.live.push({...seats[i],slot:i,x:spots[i][0],z:spots[i][1],y:0,vx:0,vz:0,vy:0,face:rng()*TAU,dir:rng()*TAU,think:rng()*.2,pace:1+rng()*.6,fear:0,st:1,tired:false,stun:-1,down:-1,froze:-1,dash:-1,taunt:-1,cheer:-1,edge:null,air:false,held:-1,gone:null,saves:0,near:0,falls:0,grabbed:0,run:0,bumpAt:-9,hop:0});
+ for(let i=0;i<n;i++)s.live.push({...seats[i],slot:i,x:spots[i][0],z:spots[i][1],y:0,vx:0,vz:0,vy:0,face:rng()*TAU,dir:rng()*TAU,think:rng()*.2,pace:1+rng()*.6,trick:null,late:false,soft:false,fear:0,st:1,tired:false,stun:-1,down:-1,froze:-1,dash:-1,taunt:-1,cheer:-1,edge:null,air:false,held:-1,gone:null,saves:0,near:0,falls:0,grabbed:0,run:0,bumpAt:-9,hop:0});
  s.claws.push(newClaw(s,0,-1.4,-.8));{const more=(draw==='first'?1:n>12?3:n>6?2:1)+(kind==='more'?1:0);if(more>1)s.claws.push(newClaw(s,1,1.4,-1.6));if(more>2)s.claws.push(newClaw(s,2,-3.2,-2.2))}
  s.twin=()=>createRace(names,copy.clone(),{board,draw,only});
  return s
@@ -38,12 +44,12 @@ const aim=s=>!fastMode(s)?clamp(.70+.04*s.fails,0,.92):clamp(.66+.05*s.row,0,.92
 // ---------- 돌발 장치 ----------
 function startEvent(s){
  const T=s.t;if(!s.bag.length){let list=s.only||['spin','dark','magnet','tilt','ball','spring','giant'];if(!s.only&&fastMode(s)&&s.live.length>3)list=list.concat('trap','twin');s.bag=shuffle(list.slice(),s.rng);if(s.bag.at(-1)===s.last)s.bag.reverse()}
- const type=s.bag.pop();s.last=type;const e=s.event={type,at:T,end:T+(LONG[type]||30)};
+ const type=s.bag.pop();s.last=type;const e=s.event={type,at:T,end:T+(LONG[type]||30)+(WIDE&&type==='ball'?.7:0)};
  if(type==='spin')s.omega=s.rng()<.5?-1:1;
  if(type==='tilt'){e.side=s.rng()<.6?1:-1}
  if(type==='ball'){const side=s.rng()<.5?-1:1,z=-BZ+1.5+s.rng()*(BZ+OZ-3);s.ball={x:side*(BX+1.6),z,vx:-side*(6.6+s.rng()*1.4),vz:(s.rng()-.5)*1.6,R:.98,roll:0,hits:0}}
- if(type==='spring'){s.pads=[];const L=shuffle(s.live.filter(free),s.rng);for(let i=0;i<5;i++){const q=L[i],x=q?q.x+(s.rng()-.5)*.8:(s.rng()*2-1)*4.2,z=q?q.z+(s.rng()-.5)*.8:(s.rng()*2-1)*3.6;if(fence(x,z)>.95)s.pads.push({x:clamp(x,-BX+.9,BX-.9),z:clamp(z,-BZ+.9,BZ-.9),fire:T+.95+i*.13,done:false})}}
- if(type==='trap'){const all=[];for(let i=0;i<TILE[0];i++)for(let j=0;j<TILE[1];j++){const x=-BX+(i+.5)*2*BX/TILE[0],z=-BZ+(j+.5)*2*BZ/TILE[1];if(fence(x+BX/TILE[0],z+BZ/TILE[1])>-.45)all.push({x,z,w:BX/TILE[0],h:BZ/TILE[1]})}shuffle(all,s.rng);s.traps=all.slice(0,s.live.length>9?5:s.live.length>5?4:3)}
+ if(type==='spring'){s.pads=[];const L=shuffle(s.live.filter(free),s.rng);for(let i=0;i<5;i++){const q=L[i],x=q?q.x+(s.rng()-.5)*.8:(s.rng()*2-1)*(BX-1.3),z=q?q.z+(s.rng()-.5)*.8:(s.rng()*2-1)*3.6;if(fence(x,z)>.95)s.pads.push({x:clamp(x,-BX+.9,BX-.9),z:clamp(z,-BZ+.9,BZ-.9),fire:T+.95+i*.13,done:false})}}
+ if(type==='trap'){const all=[];for(let i=0;i<TILE[0];i++)for(let j=0;j<TILE[1];j++){const x=-BX+(i+.5)*2*BX/TILE[0],z=-BZ+(j+.5)*2*BZ/TILE[1];if(fence(x+BX/TILE[0],z+BZ/TILE[1])>-.45)all.push({x,z,w:BX/TILE[0],h:BZ/TILE[1]})}shuffle(all,s.rng);s.traps=all.slice(0,Math.min(5,(s.live.length>9?5:s.live.length>5?4:3)+(WIDE?1:0)))}
  if(type==='magnet')s.magnet=true;if(type==='giant')s.giant=true;
  if(type==='twin'&&s.claws.length<2){const c=newClaw(s,s.claws.length,s.rng()<.5?-3.6:3.2,-2.4);c.y=HI+3;c.phase='enter';c.at=T;c.until=T+.8;c.extra=true;s.claws.push(c);s.twinTill=e.end}
  cue(s,'event',null,{type})
@@ -58,7 +64,7 @@ function events(s,T){
   if(e.type==='trap')for(const o of s.traps){const open=a>1.75&&a<2.75;if(open&&!o.open)mark(s,'trap',o.x,o.z,1,-1);o.open=open;if(open)for(const p of s.live)if(free(p)&&Math.abs(p.x-o.x)<o.w-.05&&Math.abs(p.z-o.z)<o.h-.05&&canGo(s))drop(s,p,'trap',o)}
   if(e.type==='ball'&&s.ball)rollBall(s,T);
   if(T>=e.end||e.type==='ball'&&!s.ball||(e.type==='magnet'||e.type==='giant')&&e.used){
-   if(e.type==='spring')s.pads=[];if(e.type==='trap')s.traps=[];s.tiltTo=0;s.event=null;s.nextEvent=T+(s.board==='alt'?1.1+s.rng()*1.1:2.7+s.rng()*1.8)}
+   if(e.type==='spring')s.pads=[];if(e.type==='trap')s.traps=[];s.tiltTo=0;s.event=null;s.nextEvent=T+(s.board==='alt'?1.9+s.rng()*1.1:3.0+s.rng()*1.8)}
  }else if(T>=s.nextEvent&&!s.claws.some(c=>c.phase==='over'||c.phase==='let')&&(s.live.length>1))startEvent(s);
  const d=e?.type==='dark'?1:0;s.dark+=(d-s.dark)*Math.min(1,dt*7);s.tilt+=(s.tiltTo-s.tilt)*Math.min(1,dt*6)
 }
@@ -68,15 +74,22 @@ function rollBall(s,T){
  if(Math.abs(b.x)>BX+1.8&&b.x*b.vx>0)s.ball=null
 }
 // ---------- 인형의 몸 ----------
-function trip(s,p,sec,by){if(p.down>s.t)return;p.down=s.t+sec;p.stun=p.down;p.falls++;cue(s,'trip',p,{by})}
-function launch(s,p,vy,vx,vz,by){p.air=true;p.vy=vy;p.vx=vx;p.vz=vz;p.edge=null;cue(s,'jump',p,{by})}
+// 집게를 피하는 몸놀림: 앞구르기, 옆돌기, 몸 날리기. 도는 동안에는 방향을 바꾸지 못한다
+export const TRICK={roll:.54,wheel:.60,dive:.70};
+const busy=(s,p)=>!!p.trick&&s.t<p.trick.end;
+function trick(s,p,kind){
+ const q=s.rng();if(busy(s,p)||s.t<p.down)return;look(s,p);kind??=q<.32?'roll':q<.70?'wheel':'dive';const c=cos(p.dir),z=sin(p.dir);
+ p.trick={kind,at:s.t,end:s.t+TRICK[kind],turn:c<0?-1:1};p.froze=p.stun=-1;p.late=false;p.vx=c*6.6;p.vz=z*6.6;p.face=p.dir;p.dash=Math.max(p.dash,p.trick.end);p.tired=false;p.st=Math.max(.12,p.st-.10);cue(s,'dodge',p,{how:kind})
+}
+function trip(s,p,sec,by){if(p.down>s.t)return;p.trick=null;p.down=s.t+sec;p.stun=p.down;p.falls++;cue(s,'trip',p,{by})}
+function launch(s,p,vy,vx,vz,by){p.trick=null;p.soft=s.rng()<.4;p.air=true;p.vy=vy;p.vx=vx;p.vz=vz;p.edge=null;cue(s,'jump',p,{by})}
 const canGo=s=>s.live.length>1&&(s.draw==='first'||s.live.length-s.live.filter(p=>p.gone).length>1);
 // 구멍이나 꺼진 바닥으로 떨어지기 시작한다
-function drop(s,p,how,at){p.gone={how,at:s.t,x:at?.x??HOLE.x,z:at?.z??HOLE.z};p.held=-1;p.air=false;p.edge=null;p.vy=Math.min(p.vy,0);cue(s,'fall',p,{how})}
+function drop(s,p,how,at){p.gone={how,at:s.t,x:at?.x??HOLE.x,z:at?.z??HOLE.z};p.held=-1;p.air=false;p.edge=p.trick=null;p.vy=Math.min(p.vy,0);cue(s,'fall',p,{how})}
 // 벽 위에 걸터앉아 휘청거린다. 기울기(lean)가 1을 넘으면 출구 칸으로, -1을 넘으면 바닥으로 떨어진다.
 // 흔들림은 갈수록 커지고 어느 쪽으로 넘어갈지는 미리 정하지 않는다
 function perch(s,p,side){
- p.air=false;p.vy=p.vx=p.vz=0;p.y=WALL.h;if(side==='x'){p.x=LX;p.z=clamp(p.z,LZ+.45,BZ-.75)}else{p.z=LZ;p.x=clamp(p.x,LX+.45,BX-.75)}
+ p.trick=null;p.air=false;p.vy=p.vx=p.vz=0;p.y=WALL.h;if(side==='x'){p.x=LX;p.z=clamp(p.z,LZ+.45,BZ-.75)}else{p.z=LZ;p.x=clamp(p.x,LX+.45,BX-.75)}
  p.edge={at:s.t,side,lean:(s.rng()-.5)*.24,v:0,next:s.t+.12,amp:1.5};cue(s,'edge',p)
 }
 const early=s=>!(s.t>9||fastMode(s)&&s.t>4);
@@ -107,16 +120,18 @@ function walk(s,p,T){
   if(p.y<WALL.h&&p.vy<0&&f<.12){ // 벽 높이까지 내려왔다: 칸 안쪽이면 그대로 빠지고, 벽에 걸치면 휘청거린다
    if(y0>=WALL.h-.05){if(p.x>HOLE.x0+.42&&p.z>HOLE.z0+.42&&canGo(s)&&!early(s))drop(s,p,'jump',{x:p.x,z:p.z});else perch(s,p,p.x-LX<p.z-LZ?'x':'z');return}
    out(p,.12)}
-  if(p.y<=0){p.y=0;p.air=false;mark(s,'land',p.x,p.z,clamp(-p.vy/12,.2,1),p.id);out(p,s.r);p.down=Math.max(p.down,T+.38);p.stun=p.down;p.vy=0}
+  if(p.y<=0){p.y=0;p.air=false;mark(s,'land',p.x,p.z,clamp(-p.vy/12,.2,1),p.id);out(p,s.r);p.vy=0;if(p.soft)trick(s,p,'roll');else{p.down=Math.max(p.down,T+.38);p.stun=p.down}p.soft=false}
   return}
  // 두려움: 집게가 가까울수록 커진다
  const see=s.dark>.5?1.5:3.0;let fear=0;for(const c of s.claws){if(c.held.length&&c.phase!=='lift')continue;const d=hypot(p.x-c.x,p.z-c.z),hot=c.phase==='lock'||c.phase==='drop';fear=Math.max(fear,clamp(1-d/(see+(hot?1:0)),0,1)*(hot?1.5:1))}
  p.fear+=(fear-p.fear)*Math.min(1,dt*9);
- const lame=T<p.stun||T<p.froze,scared=p.fear>.10&&!lame;
- if(scared&&T>p.think||T>p.think+1.2){p.think=T+(scared?.10+.12*s.rng():.5+s.rng()*1.4);look(s,p)}
+ const lame=T<p.stun||T<p.froze,scared=p.fear>.10&&!lame,spin=busy(s,p);
+ // 쫓기다가 불쑥 한 바퀴 돌아 방향을 튼다
+ if(scared&&!spin&&p.fear>.34&&p.st>.3&&s.rng()<dt*.42)trick(s,p,s.rng()<.5?'wheel':'roll');
+ if(!busy(s,p)&&(scared&&T>p.think||T>p.think+1.2)){p.think=T+(scared?.10+.12*s.rng():.5+s.rng()*1.4);look(s,p)}
  // 달리면 지치고, 걸으면 회복한다
  if(scared)p.st-=dt*.30;else p.st+=dt*.34;p.st=clamp(p.st,0,1);if(p.st<=0)p.tired=true;if(p.st>.5)p.tired=false;
- let v=scared?T<p.dash?6.3:p.tired?2.5:4.6:p.taunt>T||p.cheer>T?0:1.15*p.pace;if(lame)v=0;if(s.dark>.5&&!scared)v*=.6;
+ let v=scared||busy(s,p)?T<p.dash?6.3:p.tired?2.5:4.6:p.taunt>T||p.cheer>T?0:1.15*p.pace;if(lame)v=0;if(s.dark>.5&&!scared)v*=.6;
  const a=lame?T<p.down?3.4:12:15,tx=cos(p.dir)*v,tz=sin(p.dir)*v,dx=tx-p.vx,dz=tz-p.vz,l=hypot(dx,dz),q=Math.min(1,a*dt/(l||1));p.vx+=dx*q;p.vz+=dz*q;
  // 바닥이 돌면 실려 가고, 기울면 미끄러진다
  let cx=0,cz=0;const e=s.event;if(e?.type==='spin'){const ox=p.x-DISC.x,oz=p.z-DISC.z;if(ox*ox+oz*oz<DISC.R*DISC.R){const w=s.omega*2.1*clamp((T-e.at)/.7,0,1)*clamp((e.end-T)/.7,0,1);cx-=w*oz;cz+=w*ox}}
@@ -144,9 +159,9 @@ function choose(s,c){
  const w=L.map(p=>{const v=(1/(.8+hypot(p.x-c.x,p.z-c.z)))*(p.tired?1.5:1)*(s.t<p.down?1.7:1)*(p.taunt>s.t?1.6:1);sum+=v;return v});let q=s.rng()*sum,i=0;while(i<L.length-1&&(q-=w[i])>0)i++;return L[i]
 }
 function begin(s,c,T){
- s.round++;c.phase='seek';c.at=T;c.giant=s.giant;c.magnet=s.magnet;s.giant=s.magnet=false;c.R=(c.giant?1.8:1.02)*Math.sqrt(s.k);c.mark=null;c.fate='';c.target=choose(s,c)?.id??-1;c.retry=T+.9;
+ s.round++;c.phase='seek';c.at=T;c.giant=s.giant;c.magnet=s.magnet;s.giant=s.magnet=false;c.R=(c.giant?1.8:1.02)*Math.sqrt(s.k);c.mark=null;c.sly=false;c.fate='';c.target=choose(s,c)?.id??-1;c.retry=T+.9;
  // 인원이 많거나 오래 끌면 더 서두른다
- const hurry=clamp(s.t/42,0,.5)+(fastMode(s)?.22:0);c.speed=4.5+2.2*hurry;c.until=T+(1.05+s.rng()*1.15)*(1-.42*hurry)+(c.magnet?.7:0)
+ const hurry=clamp(s.t/42,0,.5)+(fastMode(s)?.22:0);c.speed=(4.5+2.2*hurry)*(WIDE?1.16:1);c.until=T+(1.05+s.rng()*1.15)*(1-.42*hurry)+(c.magnet?.7:0)
 }
 function claw(s,c,T){
  const a=T-c.at,L=s.live;
@@ -164,13 +179,15 @@ function claw(s,c,T){
  }
  else if(c.phase==='lock'){
   const p=c.mark;if(p&&c.hit&&p.held<0&&!p.gone&&!p.air&&!p.edge){const k=keep({x:clamp(p.x,-mx,mx),z:clamp(p.z,-mz,mz)});go(k.x,k.z,4.6,30)}else hold();
-  if(T>=c.until){c.phase='drop';c.at=T;c.y0=c.y;cue(s,'dive',null,{x:c.x,i:c.i})}
+  if(T>=c.until){c.phase='drop';c.at=T;c.y0=c.y;cue(s,'dive',null,{x:c.x,i:c.i});
+   // 내려오는 순간 몸을 날린다. 옆에 있던 인형도 놀라 구른다
+   if(c.sly&&p&&free(p)&&T>p.down)trick(s,p);for(const q of L)if(q!==p&&free(q)&&T>q.down&&hypot(q.x-c.x,q.z-c.z)<c.R+1.5&&s.rng()<.5)trick(s,q)}
  }
  else if(c.phase==='drop'){hold();const k=clamp(a/.34,0,1);c.y=c.y0+(LOW-c.y0)*k*k;c.open=1;if(k>=1)snatch(s,c,T)}
  else if(c.phase==='close'){hold();c.open+=((c.held.length?.12:.02)-c.open)*dt*22;if(T>=c.until){c.phase='lift';c.at=T;c.y0=c.y}}
  else if(c.phase==='lift'){hold();const to=c.held.length?CARRY:HI,k=clamp(a/(c.held.length?.80:.48),0,1);c.y=c.y0+(to-c.y0)*k*k*(3-2*k);carry(s,c);if(c.fate==='lift'&&k>c.slipAt)letGo(s,c,T,'slip');if(k>=1){if(c.held.length){c.phase='carry';c.at=T;c.d0=hypot(c.x-HOLE.x,c.z-HOLE.z)}else{c.phase='wait';c.at=T;c.until=T+.12}}}
  else if(c.phase==='carry'){
-  rise(CARRY,3);const d=go(HOLE.x,HOLE.z,4.1+(fastMode(s)?.9:0),10);carry(s,c);
+  rise(CARRY,3);const d=go(HOLE.x,HOLE.z,(4.1+(fastMode(s)?.9:0))*(WIDE?1.14:1),10);carry(s,c);
   if(c.jolts.length&&d<Math.max(c.d0*c.jolts[0],4.2)){c.jolts.shift();c.joltAt=T;cue(s,'jolt',L.find(p=>p.id===c.held[0]),{i:c.i});if(c.d0*c.jolts[0]<4.2)c.jolts.length=0;if(c.fate==='mid'&&(c.slipOn--<=0||!c.jolts.length))c.dropAt=T+.20+.22*s.rng()}
   if(c.dropAt&&T>=c.dropAt)letGo(s,c,T,'slip');
   else if(c.fate==='edge'&&c.x>LX-.06&&c.z>LZ-.06)letGo(s,c,T,'edge');
@@ -184,13 +201,14 @@ function lockOn(s,c,p,T){
  c.phase='lock';c.at=T;c.mark=p;c.hit=s.rng()<aim(s)||c.magnet||p.taunt>T;c.until=T+(fastMode(s)?.36:.44);cue(s,'lock',p,{x:c.x,z:c.z,i:c.i});
  if(c.hit){ // 겁에 질려 얼어붙거나, 발이 꼬여 넘어진다
   if(T>p.down){if(s.rng()<.5){p.froze=T+.95;cue(s,'freeze',p)}else trip(s,p,1.0,'panic')}
+ }else if(!c.giant&&T>p.down&&s.rng()<.62){c.sly=true;p.froze=c.until+.05;p.tired=false;cue(s,'freeze',p) // 얼어붙은 듯하다가 마지막 순간에 피한다
  }else{p.dash=T+.9;p.tired=false;p.st=Math.max(p.st,.4);p.think=T;look(s,p)}
 }
 function snatch(s,c,T){
  const L=s.live.filter(p=>p.held<0&&!p.gone&&!p.air&&!p.edge).map(p=>({p,d:hypot(p.x-c.x,p.z-c.z)})).filter(q=>q.d<c.R+.12).sort((a,b)=>a.d-b.d),max=c.giant?3:c.magnet?2:1;
  mark(s,'slam',c.x,c.z,1,-1);c.phase='close';c.at=T;c.until=T+(L.length?.24:.16);if(c.giant||c.magnet)if(s.event&&(s.event.type==='giant'||s.event.type==='magnet'))s.event.used=true;
  const got=L.slice(0,max).filter((q,i)=>i===0||q.d<c.R*.86);
- for(const {p} of got){p.held=c.i;p.edge=null;p.down=p.stun=p.froze=-1;p.grabbed++;p.hx=clamp((p.x-c.x)*.35,-.5,.5);p.hz=clamp((p.z-c.z)*.35,-.5,.5);p.gx=p.x;p.gz=p.z;p.gt=T;c.held.push(p.id)}
+ for(const {p} of got){p.held=c.i;p.edge=p.trick=null;p.down=p.stun=p.froze=-1;p.grabbed++;p.hx=clamp((p.x-c.x)*.35,-.5,.5);p.hz=clamp((p.z-c.z)*.35,-.5,.5);p.gx=p.x;p.gz=p.z;p.gt=T;c.held.push(p.id)}
  // 집게 옆에 있던 인형은 나가떨어진다
  for(const {p,d} of L)if(p.held<0){const u=(p.x-c.x)/(d||1),v=(p.z-c.z)/(d||1);p.vx=u*5.5;p.vz=v*5.5;trip(s,p,.8,'claw')}
  if(got.length){
@@ -209,11 +227,11 @@ function letGo(s,c,T,how){
   list.forEach((p,i)=>{p.held=-1;if(!canGo(s)||s.draw==='first'&&i>0){back(s,p,c);return}lost++;p.x=HOLE.x+(p.lane||0)*.3;p.z=HOLE.z;drop(s,p,'claw')});if(lost)s.row=0
  }else if(how==='cling'){s.fails++;s.row++;for(const p of list){p.held=-1;back(s,p,c)}}
  else{
-  s.fails++;s.row++;for(const p of list){p.held=-1;p.saves++;p.air=true;p.vy=0;p.vx=how==='edge'?0:c.vx*.35+(s.rng()-.5)*1.2;p.vz=how==='edge'?0:c.vz*.35+(s.rng()-.5)*1.2;if(how==='edge'){if(c.x-LX<c.z-LZ)p.x=LX;else p.z=LZ;p.near=-1}p.cheer=T+2.3;cue(s,'slip',p,{how})}
+  s.fails++;s.row++;for(const p of list){p.held=-1;p.saves++;p.air=true;p.vy=0;p.vx=how==='edge'?0:c.vx*.35+(s.rng()-.5)*1.2;p.vz=how==='edge'?0:c.vz*.35+(s.rng()-.5)*1.2;if(how==='edge'){if(c.x-LX<c.z-LZ)p.x=LX;else p.z=LZ;p.near=-1}p.cheer=T+2.3;p.soft=s.rng()<.7;cue(s,'slip',p,{how})}
  }
 }
 // 함께 잡혔지만 떨어지지 않은 인형은 집게를 박차고 바닥으로 뛰어내린다
-function back(s,p,c){p.air=true;p.vy=3.5;p.vx=-3.6-s.rng()*1.5;p.vz=-2.8-s.rng();p.near=s.t+2;p.saves++;p.cheer=s.t+2.4;cue(s,'slip',p,{how:'jump'})}
+function back(s,p,c){p.air=true;p.vy=3.5;p.vx=-3.6-s.rng()*1.5;p.vz=-2.8-s.rng();p.near=s.t+2;p.saves++;p.cheer=s.t+2.4;p.soft=true;cue(s,'slip',p,{how:'jump'})}
 export function advance(s){
  if(s.done)return;const T=s.t=++s.step*dt;
  events(s,T);for(const c of s.claws)claw(s,c,T);if(s.claws.some(c=>c.done))s.claws=s.claws.filter(c=>!c.done);
