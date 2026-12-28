@@ -92,9 +92,9 @@ export function createTreadScene(canvas){
   // 떨어지는 끝을 알리는 선
   edgeLed=new THREE.Mesh(new THREE.BoxGeometry(W,.03,.05),led('#ff6a2a'));edgeLed.position.set(0,.012,-.02);rig.add(edgeLed);
   // 커피잔
-  cupR=Math.max(2.45,W/2+.16);cupZ=cupR*.84+.30;
-  // 화면에서 잘리면 안 되는 점들: 속도계, 벨트 네 귀퉁이, 커피잔 둘레
-  {const a=W/2+.5,p=Math.min(W*.60,3.3)/2+.14;KEEP=[[-a,.1,.4],[a,.1,.4],[-a,.1,-LZ-.9],[a,.1,-LZ-.9],[-p,1.72,-LZ-1.0],[p,1.72,-LZ-1.0],[-p,.7,-LZ-.6],[p,.7,-LZ-.6]];for(let i=0;i<12;i++){const q=i/12*TAU;KEEP.push([Math.cos(q)*(cupR+.2),CUPY+.38,cupZ+Math.sin(q)*(cupR+.2)])}KEEP.push([0,CUPY-1.1,cupZ+cupR*.93])}cup=new THREE.Group();cup.position.set(0,CUPY,cupZ);rig.add(cup);
+  const slim=aspect<.85;cupR=slim?Math.max(1.95,W*.40):Math.max(2.45,W/2+.16);cupZ=cupR*.84+.30;
+  // 화면에서 잘리면 안 되는 점들: 속도계, 벨트 네 귀퉁이, 커피잔 둘레. 세로 화면에서는 레일을 길게 보이려고 잔의 앞쪽은 잘려도 된다
+  {const a=W/2+.5,p=Math.min(W*.60,3.3)/2+.14;KEEP=[[-a,.1,.4],[a,.1,.4],[-a,.1,-LZ-.9],[a,.1,-LZ-.9],[-p,1.72,-LZ-1.0],[p,1.72,-LZ-1.0],[-p,.7,-LZ-.6],[p,.7,-LZ-.6]];for(let i=0;i<12;i++){const q=i/12*TAU,y=Math.sin(q);KEEP.push([Math.cos(q)*(cupR+.2),CUPY+.38,cupZ+(slim?Math.min(y,.30):y)*(cupR+.2)])}if(!slim)KEEP.push([0,CUPY-1.1,cupZ+cupR*.93])}cup=new THREE.Group();cup.position.set(0,CUPY,cupZ);rig.add(cup);
   const wall=[[cupR*.50,-2.9],[cupR*.72,-2.5],[cupR*.93,-1.3],[cupR+.02,0],[cupR+.06,.32],[cupR+.12,.38],[cupR+.19,.33],[cupR+.18,.05],[cupR*.93+.19,-1.3],[cupR*.72+.2,-2.6],[cupR*.52+.1,-3.1]].map(q=>new THREE.Vector2(...q));
   const china=cup.china=std({color:'#24304c',roughness:.28,metalness:.1,envMapIntensity:.9,side:THREE.DoubleSide});const c=new THREE.Mesh(new THREE.LatheGeometry(wall,80),china);c.receiveShadow=true;cup.add(c);
   rimRing=new THREE.Mesh(new THREE.TorusGeometry(cupR+.12,.022,8,110),led('#8fdfff'));rimRing.rotation.x=Math.PI/2;rimRing.position.y=.385;cup.add(rimRing);
@@ -135,7 +135,7 @@ export function createTreadScene(canvas){
  const fans=createCrowd([[-7.2,-2.6],[-5.6,-11.4],[-7.6,2.8],[6.0,-8.2],[5.8,-13.0]].map(([x,z],i)=>({x,y:TY+1.36,z,size:1.62+((i*7)%5)*.05,turn:x<0?.72:-.30,dim:.105,hop:1.15})),{kinds:[1,2,3,0,6,9,4,10,7,8],sun:[.2,.9,.4]});scene.add(fans.group);
  const cast=[],eye={az:0,el:.62,dist:18,tx:0,ty:-1,tz:-1.5,shake:0,fov:32};
  let Wd=1,Hh=1,aspect=1,race=null,seen=0,hits=0,clock=0,heat=0,flash=0,cover=0,head=0,travel=0,glow=0,heroAt=0,shown='',close=0,drawn=0,spare;const flashC=new THREE.Color,c1=new THREE.Color,c2=new THREE.Color,WHITE=new THREE.Color('#fff'),v1=new V,v2=new V,v3=new V,M=new THREE.Matrix4,Q=new THREE.Quaternion,S=new V;
- function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{const z=aspect<.85?14.6:14;if(z!==LZ){LZ=z;if(rig){build(W/L);if(race)dress(race.board)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.75}
+ function resize(w,h,dpr){Wd=w;Hh=h;aspect=w/h;{/* 세로 화면은 길쭉할수록 레일을 길게 그린다. 주소창이 숨었다 나올 때 다시 만들지 않게 세 단계로만 나눈다 */const z=aspect<.5?20.5:aspect<.62?18:aspect<.85?15.5:14;if(z!==LZ){LZ=z;if(rig){build(W/L);if(race)dress(race.board)}}}renderer.setPixelRatio(1);renderer.setSize(Math.round(w*dpr),Math.round(h*dpr),false);post.size(Math.round(w*dpr),Math.round(h*dpr));cam.aspect=aspect;sparks.mat.uniforms.k.value=puffs.mat.uniforms.k.value=h*dpr*1.75}
  function dress(name){
   const q=LOOK[name]||LOOK.base;if(worn===name)return;worn=name;const u=coffeeMat.uniforms;u.A.value.fromArray(q.a);u.B.value.fromArray(q.b);u.E.value.fromArray(q.e);
   drops.material.color.set(q.drop);drops.material.emissive.set(q.deep);for(const c of crown)c.m.material.color.set(q.crown);cup.china.color.set(q.china);cup.ring.material.color.set(q.saucer);room.top.material.color.set(q.table);for(const m of railLed)m.color.set(q.rail)

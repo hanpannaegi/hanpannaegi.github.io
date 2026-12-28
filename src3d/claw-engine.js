@@ -1,7 +1,7 @@
 // 인형뽑기 대탈출: 유리 상자 안의 인형들이 집게를 피해 도망다닌다.
 // 집게는 가까이 있거나 지쳐 보이는 인형을 노릴 뿐, 누구인지는 보지 않는다. 처음 서는 자리도 매번 무작위다.
 import {TAU,clamp,hypot,sin,cos,shuffle} from './dmath.js';
-export const dt=1/60,CLAW_RULE=2,BX=5.5,BZ=5.2,HI=6.4,LOW=1.55,CARRY=5.2,DISC={x:-1.3,z:-1.1,R:3.4};
+export const dt=1/60,CLAW_RULE=3,BX=5.5,BZ=5.2,HI=6.4,LOW=1.55,CARRY=5.2,DISC={x:-1.3,z:-1.1,R:3.4};
 // 출구: 앞 오른쪽 모서리의 네모 칸. 안쪽 두 면에 낮은 벽이 서 있어 걸어서는 들어갈 수 없다
 export const HOLE={x0:2.55,z0:2.35,x:4.02,z:3.78},WALL={h:1.15,t:.13};
 export const LX=HOLE.x0-WALL.t,LZ=HOLE.z0-WALL.t,OX=LX-WALL.t,OZ=LZ-WALL.t; // 벽의 가운데 선과 바깥 면
@@ -171,11 +171,12 @@ function claw(s,c,T){
  else if(c.phase==='lift'){hold();const to=c.held.length?CARRY:HI,k=clamp(a/(c.held.length?.80:.48),0,1);c.y=c.y0+(to-c.y0)*k*k*(3-2*k);carry(s,c);if(c.fate==='lift'&&k>c.slipAt)letGo(s,c,T,'slip');if(k>=1){if(c.held.length){c.phase='carry';c.at=T;c.d0=hypot(c.x-HOLE.x,c.z-HOLE.z)}else{c.phase='wait';c.at=T;c.until=T+.12}}}
  else if(c.phase==='carry'){
   rise(CARRY,3);const d=go(HOLE.x,HOLE.z,4.1+(fastMode(s)?.9:0),10);carry(s,c);
-  if(c.fate==='mid'&&d<c.d0*c.slipAt)letGo(s,c,T,'slip');
+  if(c.jolts.length&&d<Math.max(c.d0*c.jolts[0],4.2)){c.jolts.shift();c.joltAt=T;cue(s,'jolt',L.find(p=>p.id===c.held[0]),{i:c.i});if(c.d0*c.jolts[0]<4.2)c.jolts.length=0;if(c.fate==='mid'&&(c.slipOn--<=0||!c.jolts.length))c.dropAt=T+.20+.22*s.rng()}
+  if(c.dropAt&&T>=c.dropAt)letGo(s,c,T,'slip');
   else if(c.fate==='edge'&&c.x>LX-.06&&c.z>LZ-.06)letGo(s,c,T,'edge');
   else if(d<.16){c.phase='over';c.at=T;c.until=T+(fastMode(s)&&L.length>2?.28:.7+s.rng()*.55);cue(s,'over',c.held.length?L.find(p=>p.id===c.held[0]):null)}
  }
- // 구멍 위까지 와서도 아직 모른다: 떨어질 수도, 집게를 박차고 뛰어내릴 수도 있다
+ // 옮기는 길의 덜컹거림은 떨어질 때도, 버틸 때도 똑같이 나온다. 구멍 위까지 와서도 아직 모른다: 떨어질 수도, 집게를 박차고 뛰어내릴 수도 있다
  else if(c.phase==='over'){hold();carry(s,c);if(T>=c.until)letGo(s,c,T,c.fate==='cling'?'cling':'in')}
  else if(c.phase==='let'){hold();c.open+=(1-c.open)*dt*16;if(T>=c.until){c.phase='wait';c.at=T;c.until=T+.1}}
 }
@@ -193,7 +194,7 @@ function snatch(s,c,T){
  // 집게 옆에 있던 인형은 나가떨어진다
  for(const {p,d} of L)if(p.held<0){const u=(p.x-c.x)/(d||1),v=(p.z-c.z)/(d||1);p.vx=u*5.5;p.vz=v*5.5;trip(s,p,.8,'claw')}
  if(got.length){
-  if(got.length===1&&!c.giant)c.held.length=1;const ok=s.rng()<luck(s);c.fate=ok?'in':['lift','mid','edge','cling'][Math.min(3,Math.floor(s.rng()*4))];c.slipAt=c.fate==='lift'?.35+.5*s.rng():.35+.5*s.rng();c.held.forEach((id,i)=>{const p=s.live.find(q=>q.id===id);p.lane=i-(c.held.length-1)/2});cue(s,'grab',got[0].p,{i:c.i,n:got.length})
+  if(got.length===1&&!c.giant)c.held.length=1;const ok=s.rng()<luck(s);const u=s.rng();c.fate=ok?'in':u<.18?'lift':u<.64?'mid':u<.84?'edge':'cling';c.slipAt=.35+.5*s.rng();c.jolts=[.64+.24*s.rng(),.34+.20*s.rng()];c.slipOn=s.rng()<.45?0:1;c.joltAt=-9;c.dropAt=0;c.held.forEach((id,i)=>{const p=s.live.find(q=>q.id===id);p.lane=i-(c.held.length-1)/2});cue(s,'grab',got[0].p,{i:c.i,n:got.length})
  }else{
   s.fails++;s.row++;cue(s,'miss',null,{x:c.x,z:c.z,i:c.i});
   // 헛집으면 가장 가까운 인형이 약을 올린다
