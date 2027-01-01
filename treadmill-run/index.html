@@ -54,6 +54,7 @@ canvas{display:block;width:100%;height:100%;touch-action:manipulation}
 .bottom{bottom:max(22px,env(safe-area-inset-bottom));padding:10px 20px;font-size:14px;color:#e1e9f8}
 .toast{position:fixed;bottom:94px;z-index:6;max-width:90%;background:#172337}
 #openSettings{display:none}
+#dead{position:fixed;inset:0;z-index:99;display:grid;place-content:center;gap:12px;padding:24px;text-align:center;background:#0a1020f5}#dead b{font-size:20px}#dead p{margin:0 0 8px;color:#abbad1}
 dialog{color:inherit;width:min(460px,94vw);max-height:92dvh;border:1px solid #374560;border-radius:22px;padding:20px;background:linear-gradient(155deg,#19263c,#0c1423 65%);box-shadow:0 22px 92px #0008;overflow:auto;scrollbar-width:thin}
 dialog::backdrop{background:#01061199;backdrop-filter:blur(6px)}
 #audio{width:min(380px,92vw)}
@@ -201,7 +202,7 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
  .top>div{display:flex}
  .app:not(.expanded) #openSettings{left:12px;top:59px}
 }
-@media(max-width:430px){.tag{white-space:nowrap;letter-spacing:-.02em}.timer svg{display:none}}
+@media(max-width:430px){.tag{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:-.02em}.tag:before{display:inline-block;margin-right:8px;vertical-align:.1em}.top>div{flex:none}.timer svg{display:none}}
 @media(max-width:375px){.logo i{display:none}.top{gap:3px}.tag,.timer{padding:8px}.timer svg{display:none}.controls .icon{width:34px}}
 @media(max-height:510px) and (min-width:541px){.top>div{flex-direction:column;align-items:flex-end}.top{align-items:flex-start}.timer{padding:5px 10px}.tag{max-width:116px}}
 #guide{width:min(900px,100%);margin:auto;padding:55px 22px 36px;line-height:1.75}
@@ -287,10 +288,15 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 @media(min-height:531px) and (max-height:760px){#result #photo{width:96px;height:96px}#result #winner{font-size:30px}}
 @media(min-height:531px) and (max-height:860px){.hero:has(#photo:not([hidden])){display:block;text-align:center;padding:0 16px 10px}#result #photo{margin:0 auto}.hero:has(#photo:not([hidden])) #winner{font-size:32px}}
 @media(max-height:530px) and (min-width:541px){.actions{grid-template-columns:repeat(7,1fr)}.actions>#again,.actions>#kakao{grid-column:span 2;min-height:42px;font-size:14px}.actions>.mini,#cross a.mini{grid-column:span 1;min-height:42px;flex-direction:row}.actions>.mini svg,#cross a.mini svg{display:none}#result #winner{font-size:26px}}
+@media(max-width:380px){.line{grid-template-columns:18px minmax(0,1fr) auto;padding-inline:7px;column-gap:4px}.line b{letter-spacing:-.02em}}
 @media(max-width:400px){.line b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;word-break:break-all}.line em{font-size:12px}#result .mini,#result #cross a.mini{font-size:11px;letter-spacing:-.06em}}
 /* 아홉 명부터는 사진을 줄이고, 넓은 화면에서는 순서를 석 줄로 나란히 보여 준다 */
 @media(min-height:531px) and (max-height:860px){#result:has(#order.two .line:nth-child(10)) #photo{width:72px;height:72px}}
 @media(min-width:541px){#order.two:has(.line:nth-child(10)){grid-template:auto repeat(var(--r3),auto)/repeat(3,1fr)}#order.two:has(.line:nth-child(10)) .line{padding-inline:9px;column-gap:6px}}
+/* 14인치 노트북(150% 배율)처럼 낮은 화면: 결과 목록과 경기장 고르는 칸이 단추 뒤로 숨지 않게 줄인다 */
+@media(min-width:541px) and (min-height:531px) and (max-height:640px){.hero:has(#photo:not([hidden])){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;align-content:center;padding:0 22px 8px}.hero:has(#photo:not([hidden]))>:not(#photo){grid-column:2}#result #photo{width:84px;height:84px;grid-row:1/span 4;align-self:center}#result #prize{margin-top:0}}
+@media(max-width:540px) and (min-height:531px) and (max-height:700px){#result #photo{width:76px;height:76px}}
+@media(min-width:881px) and (min-height:531px) and (max-height:640px){.brand{padding-block:8px}.settings-card{padding:6px 8px;margin-bottom:6px}.card-head{margin-bottom:3px}textarea{height:50px;min-height:50px}#rosterTools{margin-top:5px}.settings-card .hint{display:none}.launch{padding-block:8px}#links #support{min-height:40px}#links nav a{min-height:32px}#quickStart{bottom:14px}}
 </style><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"러닝머신 서바이벌","url":"https://hanpannaegi.github.io/treadmill-run/","inLanguage":"ko-KR","description":"2~16명이 과일·음식 캐릭터로 달리는 무료 커피 내기 게임. 벨트 끝에서 버티다 커피에 풍덩! 세 번 먼저 빠진 사람, 끝까지 버틴 사람, 원하는 순서로 당첨자를 뽑아요.","applicationCategory":"GameApplication","operatingSystem":"Web","image":"https://hanpannaegi.github.io/treadmill-run/og-image.png","numberOfPlayers":{"@type":"QuantitativeValue","minValue":2,"maxValue":16},"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script></head>
 <body><main class="app expanded" id="app" tabindex="-1">
 <div id="shade"></div>
@@ -312,14 +318,22 @@ h1{font-size:clamp(16px,1.26vw,20px);white-space:nowrap}
 <button id="quickStart" disabled>게임 시작</button><div class="focus" hidden id="duel"></div><div class="bottom" id="banner"></div><div id="pinned" hidden><div class="pickText"><b role="status" id="picks"></b><small id="streak"></small></div><button id="skip" hidden>결과 바로 보기</button></div></section>
 </main><div class="toast" role="status" id="toast" hidden></div>
 <section id="guide"><h2 tabindex="-1" id="aboutTitle">러닝머신 서바이벌 게임 설명</h2><p>하트 3개로 출발하고, 벨트 끝에서 커피에 빠질 때마다 하나를 잃어요. 하트를 먼저 다 잃은 사람이 걸려요. 끝까지 남은 사람을 고르면 하트 없이 달려서, 마지막까지 버틴 사람이 걸려요.</p><ol><li><strong>누가 하나요?</strong><p>이름을 적으면 캐릭터가 하나씩 생겨요. 안 적으면 예시 이름으로 시작해요.</p></li><li><strong>누가 걸리나요?</strong><p>먼저 떨어진 사람이나 끝까지 남은 사람을 고르세요. 두 명 넘게 뽑으려면 직접 고르기를 누르세요.</p></li><li><strong>끝나면</strong><p>이미지로 저장하거나 링크로 보낼 수 있어요. 링크를 열면 같은 경기가 그대로 나와요.</p></li></ol><h2>경기 규칙</h2><p>벨트 끝에 매달리면 버티다가 기어오르거나 커피에 빠져요. 통나무는 뛰어넘어야 하고, 바나나 껍질을 밟으면 미끄러져요. 급가속은 모두를 끝으로 밀고 역회전은 앞으로 되돌려요. 왕쿠키는 좌우로 흔들리며 굴러오고, 시럽 웅덩이를 밟으면 발이 달라붙어요. 셰이크를 잡으면 앞으로 치고 나가요. 막판에는 벨트가 점점 빨라져 모두 끝으로 끌려와요. 경기장은 세 가지예요. 기본, 벨트가 빨라졌다 느려졌다 하는 인터벌, 통나무와 바나나가 쉴 틈 없이 굴러오는 장애물 잔치가 있어요. 매번 다르게를 고르면 셋 중 하나가 나와요.</p><h2 tabindex="-1" id="faqTitle">자주 묻는 질문</h2><details><summary>하트가 적으면 불리한가요?</summary><p>조금 불리하지만 끝난 건 아니에요. 하트가 적은 사람은 조금 더 잘 버티게 해서 끝까지 알 수 없어요.</p></details><details><summary>두 명 넘게 뽑을 수 있나요?</summary><p>네. 직접 고르기를 누르고 순서를 여러 개 고르면 돼요. 떨어진 순서대로 첫 번째, 두 번째이고, 마지막 칸은 끝까지 남은 사람이에요. 이때는 하트 없이 달려요.</p></details><details><summary>내 캐릭터를 눈에 띄게 할 수 있나요?</summary><p>경기 중에 캐릭터나 이름을 누르면 강조돼요. 걸린 사람이 정해진 뒤에는 결과 바로 보기로 남은 장면을 건너뛸 수 있어요.</p></details><details><summary>동시에 떨어지면요?</summary><p>같은 순간에 빠지면 누가 먼저인지 제비뽑기로 정해요. 마지막 두 명이 같이 빠지면 그중 한 명만 남겨요.</p></details><details><summary>모두 공평한가요?</summary><p>네. 캐릭터는 입력한 순서대로 정해지고 모습만 달라요. 출발 자리는 매번 무작위이고 모두 같은 조건으로 달려요.</p></details><details><summary>링크를 받은 사람도 같은 경기를 보나요?</summary><p>네. 링크를 열면 방금 그 경기가 처음부터 똑같이 나와요. 링크에 이름이 들어 있으니 아는 사람에게만 보내 주세요.</p></details><details><summary>명단은 어떻게 쓰나요?</summary><p>쉼표, 줄바꿈, 띄어쓰기로 나눠요. 이름에 띄어쓰기가 있으면 쉼표나 줄바꿈을 쓰세요. 상기*2처럼 쓰면 두 번 참가해요. 최대 16명까지 할 수 있어요.</p></details><details><summary>소리 크기를 바꿀 수 있나요?</summary><p>스피커 버튼을 누르면 음악과 효과음을 따로 줄이거나 끌 수 있어요. 휴대폰에서 경기 중일 때는 더보기 안에 있어요.</p></details><footer><button id="backToGame">게임으로 돌아가기 ↑</button><a href="../">게임 목록</a><button id="privacy">개인정보 안내</button></footer><small>© 2026 한판내기. All rights reserved.</small></section>
-<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 명단은 따로 저장하지 않아 페이지를 새로 열면 사라집니다. 결과 창에 보여 주는 오늘 걸린 횟수만 이름과 함께 이 브라우저에 하루 동안 저장하며, 결과 창의 지우기로 바로 지울 수 있습니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
+<dialog id="policy" aria-label="개인정보 및 데이터 이용 안내"><div class="row"><h2>개인정보 및 데이터 이용 안내</h2><button type="button" id="closepolicy" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>닉네임 사용을 권장합니다. 명단은 이 브라우저에서만 처리하고 서버로 보내지 않습니다. 명단은 따로 저장하지 않아 페이지를 새로 열면 사라집니다. 결과 창에 보여 주는 오늘 걸린 횟수와 연속 횟수만 이름과 함께 이 브라우저에 하루 동안 저장하며, 결과 창의 지우기로 바로 지울 수 있습니다. 공유 링크와 결과에는 명단이 포함될 수 있으므로 공유 대상에 주의하세요.</p>    <h3>방문 통계 및 외부 서비스</h3><p>Google Analytics 4로 방문 및 게임 이용 통계를 분석합니다. 쿠키·기기와 브라우저 정보·이용 기록 등이 Google에 의해 처리될 수 있습니다. 외부 유입은 출처의 도메인과 프로토콜, 포트만 전달합니다. 게임 이벤트에 명단을 넣지 않습니다. 광고 개인 최적화와 Google Signals 수집은 이 페이지의 설정에서 비활성화합니다. <a href="https://policies.google.com/technologies/partner-sites?hl=ko" target="_blank" rel="noopener noreferrer">Google의 데이터 처리 안내</a>에서 자세한 정보를 확인할 수 있습니다. GitHub Pages 및 jsDelivr는 페이지·폰트 제공을 위한 연결 정보를 처리할 수 있습니다.</p>
     <p>카카오톡 공유 버튼을 누르면 그때 카카오 SDK를 불러와 결과 문구(참가자 이름 포함)와 링크를 카카오(카카오톡)로 전달합니다. 카카오의 정책이 적용됩니다.</p>
     <p>후원(LinkTo) 및 건의하기(Google Forms)는 외부 서비스로 이동합니다. 해당 서비스의 정책이 적용되며, 건의 내용에 이름·연락처·계좌번호 등 개인정보를 입력하지 마세요.</p><p>음량과 통계 선택은 이 브라우저에 저장됩니다. 방문 통계 설정은 아레나와 공유하며 변경하면 페이지가 새로 열립니다.</p><button id="gaOpt">통계 설정</button></dialog>
 <dialog id="audio" aria-label="소리 설정"><div class="row"><h2>소리 설정</h2><button type="button" id="closeaudio" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><label for="vol0">배경음악 <output id="o0"></output></label><input type="range" id="vol0" min="0" max="100"><label for="vol1">효과음 <output id="o1"></output></label><input type="range" id="vol1" min="0" max="100"><button id="mute">전체 음소거</button></dialog>
 <dialog id="preview" aria-label="결과 이미지"><div class="row"><h2>결과 이미지</h2><button type="button" id="closepreview" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>저장이 안 되면 이미지를 길게 누르거나 오른쪽 클릭해 보세요.</p><img id="picture" alt="게임 결과" style="display:block;width:100%"></dialog>
 <dialog id="abort" aria-label="그만할까요?"><div class="row"><h2>그만할까요?</h2><button type="button" id="closeabort" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><p>지금 그만두면 이번 판 결과는 남지 않아요.</p><div class="tools"><button id="back">계속하기</button><button id="leave">그만하기</button></div></dialog>
 <dialog id="result" aria-label="게임 결과"><div class="row"><h2>게임 결과</h2><button type="button" id="closeresult" class="icon" aria-label="닫기" title="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button></div><div class="hero"><canvas id="photo" width="312" height="312" hidden aria-hidden="true"></canvas><b id="prize"></b><div id="winner"></div><em id="feat"></em><small id="duration"></small></div><div id="order"></div><div id="tally" hidden></div><div class="actions"><button type="button" id="again" class="primary" aria-label="다시 하기" title="다시 하기"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M6 4 20 12 6 20Z"/></svg>다시 하기</button><button type="button" id="kakao" class="k" aria-label="카카오톡 공유" title="카카오톡 공유"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M5 18C-3 13 1 3 12 3C26 3 26 19 12 19H10L5 22Z"/></svg>카카오톡 공유</button><button type="button" id="copy" class="mini" aria-label="결과 복사" title="결과 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M8 8H20V21H8ZM4 16V3H15"/></svg>결과 복사</button><button type="button" id="save" class="mini" aria-label="이미지 저장" title="이미지 저장"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M12 3V16M6 10L12 16 18 10M4 17V21H20V17"/></svg>이미지 저장</button><span id="cross"></span><small id="status" role="status"></small></div><a class="caffeine" id="resultSupport" href="https://link2.my/@arenaroyale" target="_blank" rel="noopener noreferrer" title="후원 페이지(외부)로 이동"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a2 2 0 0 1 0 4h-2M2 22h19M8 3v3m5-3v3"/></svg><span>재밌었다면 개발자 카페인 충전해주기</span><small aria-hidden="true">↗</small></a></dialog>
-<script src="tread3d.js?v=1229a"></script>
+<script>
+// 사파리 15에는 둥근 사각형 그리기가 없다
+CanvasRenderingContext2D.prototype.roundRect||(CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){const[a,b=a,c=a,d=b]=[].concat(r).map(v=>Math.max(0,Math.min(v,w/2,h/2)));this.moveTo(x+a,y);this.arcTo(x+w,y,x+w,y+h,b);this.arcTo(x+w,y+h,x,y+h,c);this.arcTo(x,y+h,x,y,d);this.arcTo(x,y,x+w,y,a);this.closePath()});
+</script>
+<script src="tread3d.js?v=0101a" onerror="this.dataset.lost=1"></script>
+<script>
+// 묶음을 못 불러오면 단추만 보이고 눌러도 아무 일이 없다. 까닭과 다시 여는 단추를 보여 준다
+self.HP||document.body.insertAdjacentHTML('beforeend','<div id="dead" role="alert"><b>'+(document.querySelector('script[data-lost]')?'게임을 불러오지 못했어요</b><p>인터넷 연결을 확인하고 다시 열어 주세요.':'이 브라우저에서는 게임이 안 열려요</b><p>브라우저를 업데이트하고 다시 열어 주세요.')+'</p><button type="button" class="primary" onclick="location.reload()">다시 열기</button></div>');
+</script>
 <script>
 'use strict';
 const COIN=false, MAX_PLAYERS=16, TITLE='러닝머신 서바이벌', GAME='treadmill', ACCENT='#56ecd2', SITE_URL='https://hanpannaegi.github.io/treadmill-run/';
@@ -430,13 +444,14 @@ function tags(list){
  for(const a of list.slice().sort((p,q)=>p.y-q.y)){
   const name=compactName(a.p.name,a.p.id===focusId?12:state.n>8?4:7),key=size+name;g.font='bold '+size+'px '+FONT;if(!widths.has(key))widths.set(key,g.measureText(name).width);
   const hearts=max,had=heartLost.get(a.p.id),hv=heartsOf(a.p);if(max&&(!had||had.n!==hv))heartLost.set(a.p.id,{n:hv,at:had&&hv<had.n?viewClock:-9});
-  const hw=hearts?hearts*size*.72+5:0,w=widths.get(key)+16+hw;
-  const x=clamp(a.x,w/2+4,W-w/2-4),y=clamp(a.y-a.r-h/2-(COIN?5:a.r*.16+2),h/2+4,H-h/2-4),c=color(a.p),warn=(a.warn??!!a.p.grip)||!COIN&&state.n>8&&state.hearts&&heartsOf(a.p)===1&&!state.out.length,pick=a.p.id===focusId;
-  a.label={name,x,y,w,h};
-  box(x-w/2,y-h/2,w,h,h/2,warn?'#4a0f1ce8':'#070d1cd2');g.strokeStyle=warn?'#ff7a63':c+(pick?'ff':'aa');g.lineWidth=pick?2.2:1.2;g.stroke();
-  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(name,x-hw/2,y+size*.06);
-  for(let i=0;i<hearts;i++)heart(x+w/2-8-(hearts-1-i+.5)*size*.72+3,y,size*.34,i<hv?hv===1?'#ff4d5e':'#ff7f8c':'#ffffff26');
-  const gone=viewClock-(heartLost.get(a.p.id)?.at??-9);if(hearts&&gone<.7){const f=gone/.7;g.globalAlpha=(1-f)**1.5;heart(x+w/2-8-(hearts-1-hv+.5)*size*.72+3,y,size*(.34+.9*f),'#ff5a6c');g.globalAlpha=1}
+  // 벨트 끝에 여럿이 나란히 매달리면 옆 사람 하트가 이름을 덮는다. 매달린 동안에는 하트를 이름 아래로 내려 폭을 줄인다
+  const low=!!(hearts&&a.p.grip),th=low?h+size*.66:h,hw=hearts&&!low?hearts*size*.72+5:0,w=low?Math.max(widths.get(key)+10,hearts*size*.72+10):widths.get(key)+16+hw;
+  const x=clamp(a.x,w/2+4,W-w/2-4),y=clamp(a.y-a.r-th/2-(COIN?5:a.r*.16+2),th/2+4,H-th/2-4),hx=i=>low?x+(i-(hearts-1)/2)*size*.72:x+w/2-8-(hearts-1-i+.5)*size*.72+3,hy=low?y+size*.58:y,c=color(a.p),warn=(a.warn??!!a.p.grip)||!COIN&&state.n>8&&state.hearts&&heartsOf(a.p)===1&&!state.out.length,pick=a.p.id===focusId;
+  a.label={name,x,y,w,h:th};
+  box(x-w/2,y-th/2,w,th,h/2,warn?'#4a0f1ce8':'#070d1cd2');g.strokeStyle=warn?'#ff7a63':c+(pick?'ff':'aa');g.lineWidth=pick?2.2:1.2;g.stroke();
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(name,x-hw/2,y+size*(low?-.33:.06));
+  for(let i=0;i<hearts;i++)heart(hx(i),hy,size*.34,i<hv?hv===1?'#ff4d5e':'#ff7f8c':'#ffffff26');
+  const gone=viewClock-(heartLost.get(a.p.id)?.at??-9);if(hearts&&gone<.7){const f=gone/.7;g.globalAlpha=(1-f)**1.5;heart(hx(hv),hy,size*(.34+.9*f),'#ff5a6c');g.globalAlpha=1}
  }
 }
 function heart(x,y,r,c){g.beginPath();g.moveTo(x,y+r*.95);g.bezierCurveTo(x-r*1.7,y-r*.2,x-r*.75,y-r*1.35,x,y-r*.45);g.bezierCurveTo(x+r*.75,y-r*1.35,x+r*1.7,y-r*.2,x,y+r*.95);g.fillStyle=c;g.fill()}
@@ -601,6 +616,8 @@ if(initial.has('n')){
  ranks=[...new Set((initial.get('r')||'').split(',').map(Number))];
  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
 }
+// 이미 열려 있는 탭에 공유 링크를 붙여 넣으면 주소만 바뀌고 페이지는 그대로다. 새로 열어 그 링크의 명단과 경기를 읽는다
+addEventListener('hashchange',()=>{if(new URLSearchParams(location.hash.slice(1)).has('n'))location.reload()});
 // 예전 규칙으로 만든 링크는 같은 경기를 다시 만들 수 없다. 까닭을 말해 주고 명단만 채운다
 let stale=false;
 if(initial.has('g')){const v=initial.get('g').split('.').map(x=>parseInt(x,36));if(v.length===3&&v.every(Number.isFinite)&&v[2]===RULE)shared=v.slice(0,2);else if(roster.value.trim())stale=true}
@@ -744,7 +761,7 @@ function idle(keep=false){
 }
 function pauseGame(v){
  if(recording?.state===(v?'recording':'paused'))v?recording.pause():recording.resume();
- paused=v;volumes();updateButtons();last=performance.now();paint(0)
+ if(!v)snd.init();paused=v;volumes();updateButtons();last=performance.now();paint(0)
 }
 const decisive=()=>state.draw==='first'?!state.out.length:state.draw==='last'?state.live.length===2:chosen().some(k=>k===state.out.length+1)||state.live.length===2;
 function snapHero(){
@@ -837,7 +854,7 @@ function gameFeature(a,w,L,n,out){
  }
  if((w.low??1)<.17)return'손끝 하나로 버텼어요';
  if(w.saves)return'떨어질 뻔했다가 '+(w.saves>1?times(w.saves)+'이나 ':'')+'기어올랐어요';
- return a.duel>1.5&&n>2?'둘이 남아서 '+Math.round(a.duel)+'초나 더 버텼어요':''
+ return a.duel>1.5&&n>2?'둘이 남아서 '+Math.round(a.duel)+'초나 더 버텼어요':n===2?compactName(L[0].name,6)+'보다 오래 버텨서 걸렸어요':''
 }
 // 3D를 쓸 수 없는 기기를 위한 단순한 화면
 function drawFlat(I){
@@ -908,11 +925,13 @@ function tally(a){
  if(a.replayed||a.counted||a.sample)return;a.counted=true;
  const d=new Date().toLocaleDateString('sv');let v;try{v=JSON.parse(read(TODAY,'null'))}catch{}if(!v||v.d!==d||!(v.n>0))v={d,n:0};
  v.w=Object.assign(Object.create(null),v.w);
- v.n++;for(const p of a.winners){const k=plain(p.name);v.w[k]=(Number(v.w[k])||0)+1}keep(TODAY,JSON.stringify(v));a.score=v
+ v.n++;for(const p of a.winners){const k=plain(p.name);v.w[k]=(Number(v.w[k])||0)+1}
+ // 한 명만 걸린 판에서 같은 사람이 잇달아 걸리면 몇 판째인지 센다
+ const one=a.winners.length===1?plain(a.winners[0].name):'';v.s=one&&one===v.p?(Number(v.s)||1)+1:1;v.p=one;keep(TODAY,JSON.stringify(v));a.score=v
 }
 function showTally(a){
  tally(a);const v=a.score,L=v&&v.n>1?[...new Set(a.names.map(plain))].map(k=>[k,Number(v.w[k])||0]).filter(q=>q[1]).sort((x,y)=>y[1]-x[1]):[];$('tally').hidden=!L.length;if(!L.length)return;
- const row=L.slice(0,5).map(([k,c],i)=>{const e=el('span',compactName(k,7)+' ');e.append(el('b',c+'번'));if(!i&&(L.length<2||c>L[1][1]))e.className='lead';return e});
+ const row=L.slice(0,5).map(([k,c],i)=>{const e=el('span',compactName(k,7)+' ');e.append(el('b',c+'번'));if(v.s>1&&k===v.p)e.append(' · '+v.s+'판 연속');if(!i&&(L.length<2||c>L[1][1]))e.className='lead';return e});
  const wipe=el('button','지우기');wipe.type='button';wipe.title='오늘 기록 지우기';wipe.onclick=()=>{try{localStorage.removeItem(TODAY)}catch{}a.score=null;$('tally').hidden=true;$('status').textContent='오늘 기록을 지웠어요.'};
  $('tally').replaceChildren(el('em','오늘 '+v.n+'판, 걸린 횟수'),...row,...(L.length>5?[el('span','외 '+(L.length-5)+'명')]:[]),wipe)
 }
