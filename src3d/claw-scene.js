@@ -53,7 +53,7 @@ export function createClawScene(canvas,{font}){
  L.box(W+.5,.08,.08,0,-.12,zf+.27,gold);for(const s of [-1,1]){L.box(.07,-BASE-.3,.07,s*(edge-.02),BASE/2,zf+.27,s<0?pink:cyan)}
  for(const[w,h,x,y]of[[PZ.w+.1,.10,0,PZ.h/2],[PZ.w+.1,.10,0,-PZ.h/2],[.10,PZ.h,-PZ.w/2,0],[.10,PZ.h,PZ.w/2,0]])L.box(w,h,.10,px+x,py+y,zf+.29,gold);
  B.box(PZ.w,.12,2.1,px,py-PZ.h/2,zf-.8,col('#2f2a70'));B.box(PZ.w,PZ.h-.62,.1,px,py-.31,zf-1.85,col('#191443'));B.box(HOLE.x0-L0,.62,.1,(L0+HOLE.x0)/2,py+PZ.h/2-.31,zf-1.85,col('#191443'));
- B.box(3.55,.66,.12,deskX+.36,-.64,zf+.22,deep);B.box(deskW,.34,1.7,deskX,-1.55,zf+.85,deep);B.box(deskW-.2,.10,1.5,deskX,-1.35,zf+.85,col('#3a3f8c'));
+ B.box(deskW,.34,1.7,deskX,-1.55,zf+.85,deep);B.box(deskW-.2,.10,1.5,deskX,-1.35,zf+.85,col('#3a3f8c'));
  const hull=B.mesh(body),tubes=L.mesh(lamp);hull.castShadow=hull.receiveShadow=true;M.add(hull,tubes);
  // 경기장이 바뀌면 기계를 새로 칠한다. 벽과 바닥 그림은 커서 지금 쓰는 것만 남기고 버린다
  const PAINT=[violet,deep,pink,cyan,col('#3a3f8c'),col('#2f2a70'),col('#191443')];let worn='base',art=[ft,discTex,wt,wt2];
@@ -72,8 +72,9 @@ export function createClawScene(canvas,{font}){
  const inst=(g,m,n,p=M)=>{const o=new THREE.InstancedMesh(g,m,n);o.frustumCulled=false;o.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<n;i++)o.setColorAt(i,c0.set('#fff'));p.add(o);return o},mx=new THREE.Matrix4,qI=new THREE.Quaternion,v1=new V,v2=new V,v3=new V;
  const set=(o,i,x,y,z,sx,sy=sx,sz=sx,q=qI)=>{mx.compose(v1.set(x,y,z),q,v2.set(sx,sy,sz));o.setMatrixAt(i,mx)};
  const NBULB=WIDE?46:34,bulbs=inst(new THREE.SphereGeometry(.12,12,8),new THREE.MeshBasicMaterial(),NBULB);for(let i=0;i<NBULB;i++){const t=i<NBULB/2,k=i%(NBULB/2);set(bulbs,i,-W/2-.1+k*(W+.2)/(NBULB/2-1),TOP+(t?1.52:.20),SZ+.12,1)}
- const cells=inst(new THREE.BoxGeometry(.52,.24,.08),new THREE.MeshBasicMaterial(),5);for(let i=0;i<5;i++)set(cells,i,deskX-.50+i*.56,-.64,zf+.27,.96,1.7,1);
- const pw=document.createElement('canvas').getContext('2d');pw.canvas.width=96;pw.canvas.height=96;const pwTex=new THREE.CanvasTexture(pw.canvas);pwTex.colorSpace=THREE.SRGBColorSpace;put(new THREE.Mesh(new THREE.PlaneGeometry(.62,.62),new THREE.MeshBasicMaterial({map:pwTex,transparent:true})),deskX-1.18,-.64,zf+.28);let pwFont='';
+ // 집게 힘 표시줄: 앞판에 세워 두면 위에서 볼 때 글자가 눌려 안 읽힌다. 보는 쪽으로 눕혀 둔다
+ const gauge=new THREE.Group();gauge.rotation.x=-.72;put(gauge,deskX+.10,-.66,zf+.56);put(new THREE.Mesh(new THREE.BoxGeometry(4.7,.80,.10),std({color:'#0d1034',roughness:.5,metalness:.2})),0,0,0,gauge);const cells=inst(new THREE.BoxGeometry(.52,.44,.08),new THREE.MeshBasicMaterial(),5,gauge);for(let i=0;i<5;i++)set(cells,i,-.42+i*.60,0,.06,1,1,1);
+ const pw=document.createElement('canvas').getContext('2d');pw.canvas.width=288;pw.canvas.height=112;const pwTex=new THREE.CanvasTexture(pw.canvas);pwTex.colorSpace=THREE.SRGBColorSpace;pwTex.anisotropy=8;put(new THREE.Mesh(new THREE.PlaneGeometry(1.44,.56),new THREE.MeshBasicMaterial({map:pwTex,transparent:true})),-1.54,0,.07,gauge);let pwFont='',lvl=0,lvlAt=-9;
  // 유리에 비친 빛
  put(new THREE.Mesh(new THREE.PlaneGeometry(W,TOP),addMat({opacity:.7,map:canvasTex(256,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#ffffff10';for(const[a,b]of[[24,30],[70,10],[196,20]]){g.beginPath();g.moveTo(a+50,0);g.lineTo(a+b+50,0);g.lineTo(a+b-50,h);g.lineTo(a-50,h);g.fill()}})})),0,TOP/2,BZ+.16).renderOrder=8;
  // 경품구 문
@@ -81,7 +82,7 @@ export function createClawScene(canvas,{font}){
  const boxLight=new THREE.Mesh(quad,addMat({map:flare,color:col('#ffcf6a',.5)}));boxLight.scale.set(PZ.w*1.2,PZ.h*1.3,1);put(boxLight,px,py,zf-1.75);
  // 조종간과 단추
  const stick=new THREE.Group();{const r=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.9,12),steel);r.position.y=.45;const k=new THREE.Mesh(new THREE.SphereGeometry(.29,22,16),std({color:'#ff3f6a',roughness:.2}));k.position.y=.95;stick.add(r,k);k.castShadow=true}put(stick,deskX-deskW*.43,-1.3,zf+1.05);stick.scale.setScalar(.86);
- const btn=put(new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.24,30),std({color:'#d99f2c',emissive:'#ff9a1a',emissiveIntensity:.24,roughness:.32})),deskX+deskW*.24,-1.22,zf+.95);
+ const btn=put(new THREE.Mesh(new THREE.CylinderGeometry(.38,.42,.24,30),std({color:'#d99f2c',emissive:'#ff9a1a',emissiveIntensity:.24,roughness:.32})),deskX+deskW*.33,-1.22,zf+1.12);
  // ---------- 오락실 풍경 ----------
  {const E=new Boxes,F=new Boxes,cs=[['#5a2a8a','#ff6fc0'],['#244a9a','#5fe6ff'],['#7a2f4a','#ffb347'],['#1f5a58','#7dffbc']];
   for(const s of [-1,1])for(let i=0;i<2;i++){const x=s*(12.6+DX+i*10.8),z=-3.2-i*2.6,t=-s*(.16+.10*i),[a,b]=cs[(s>0?1:0)*2+i],A=col(a,.26),R=(dx,dz)=>[x+dx*Math.cos(t)+dz*Math.sin(t),z-dx*Math.sin(t)+dz*Math.cos(t)],bx=(w,h,d,dx,y,dz,c,T=E)=>{const[p,q]=R(dx,dz);T.box(w,h,d,p,y,q,c,t)};
@@ -125,7 +126,7 @@ export function createClawScene(canvas,{font}){
   dress(s.board);race=s;seen=hits=0;news=null;lit=0;jolt=0;open=0;outAt.clear();sparks.clear();puffs.clear();for(const r of rings){r.t=9;r.m.visible=false}for(const q of dizzy)q.end=-9;shown='';
   while(cast.length<s.n){const c=makeCharacter(cast.length%16);M.add(c.root);cast.push(c)}
   cast.forEach((c,i)=>{c.yaw=0;c.sq=0;c.sqv=0;c.root.visible=i<s.n;c.root.scale.setScalar(s.k*DOLL);c.foam.visible=false;c.seat=c.stay=c.seen=null;c.gapAt=-9;c.in=0;c.hero=null;c.dust=0;c.spinA=0;c.wasDown=0});for(const o of CW)o.px=null;
-  if(pwFont!==font){pwFont=font;const g=pw;g.clearRect(0,0,96,96);g.font='900 78px '+font;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd9f0';g.fillText('힘',48,52);pwTex.needsUpdate=true}
+  if(pwFont!==font){pwFont=font;const g=pw;g.clearRect(0,0,288,112);g.font='900 84px '+font;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffe3f4';g.fillText('집게 힘',144,60,280);pwTex.needsUpdate=true}
   eye.jump=true
  }
  const project=(v,o={})=>{v3.copy(v);const z=v2.copy(v3).applyMatrix4(cam.matrixWorldInverse).z;v3.project(cam);o.x=(v3.x*.5+.5)*Wd;o.y=(-v3.y*.5+.5)*Hh;o.k=Hh/(2*Math.tan(cam.fov*Math.PI/360)*-z);return o},world=(x,y,z)=>v1.set(x,y,z).applyMatrix4(M.matrixWorld);
@@ -180,7 +181,7 @@ export function createClawScene(canvas,{font}){
   // 간판에는 꼭 필요한 말만: 평소에는 게임 이름, 뽑히면 누구인지, 끝나면 당첨자
   if(win&&hero>=0&&I.who)board(I.who,'#ffc93c');else if(news&&clock<news.until&&!idle){const L=news.names,k=s.out.filter(p=>!p.survivor).length;board(L.length>2?L.length+'명 뽑았다!':s.draw==='rank'&&L.length===1?k+'번째 '+L[0]:L.join(', ')+' 뽑았다!','#ffc93c')}else board('인형뽑기','#f04aa8');
   for(let i=0;i<NBULB;i++)bulbs.setColorAt(i,c0.set('#ffc93c').multiplyScalar((.34+.34*Math.max(0,Math.sin(clock*(win?5:1.6)-i*TAU/6)))*(1-dim*.6)));bulbs.instanceColor.needsUpdate=true;
-  const pow=idle||intro?0:power(s);for(let i=0;i<5;i++)cells.setColorAt(i,c0.set(['#5dffb0','#b6f03c','#ffd24a','#ff9a3c','#ff4d5e'][i]).multiplyScalar(i<Math.ceil(pow-.01)?.82:.11));cells.instanceColor.needsUpdate=true;
+  const pow=idle||intro?0:Math.ceil(power(s)-.01);if(pow!==lvl){if(pow>lvl)lvlAt=clock;lvl=pow}for(let i=0;i<5;i++)cells.setColorAt(i,c0.set(['#5dffb0','#b6f03c','#ffd24a','#ff9a3c','#ff4d5e'][i]).multiplyScalar(i<pow?i===pow-1?.82+.7*Math.max(0,1-(clock-lvlAt)/.7):.82:.11));cells.instanceColor.needsUpdate=true;
   {const h=idle?null:s.claws.filter(c=>c.held.length).sort((a,b)=>Math.hypot(a.x-HOLE.x,a.z-HOLE.z)-Math.hypot(b.x-HOLE.x,b.z-HOLE.z))[0]||s.claws[0],mouth=exit.step({clock,d,dim,danger,calm,at:h&&{x:h.x,y:h.y,z:h.z},swallow:live.some(p=>p.gone&&p.gone.how!=='trap'&&p.y<-.1),coming:live.some(p=>p.gone&&p.gone.how!=='trap'&&p.y>=-.1)||s.claws.some(c=>c.phase==='over')});if(mouth.burp){ring(HOLE.x+.1,.9,HOLE.z+.2,1.2,.45,'#ff9fc4',.7);for(let i=0;i<9;i++)puffs.add(HOLE.x+.1,.9,HOLE.z+.3,(Math.random()-.5)*2.4,1.6+Math.random()*1.2,1+Math.random(),c0.set('#e9c3ff'),.8,.55,.6)}}
   disc.rotation.y=arrows.rotation.y=-s.spin;const spinning=s.event?.type==='spin'&&!idle;if(spinning)arrows.scale.x=s.omega<0?-1:1;arrows.material.opacity=damp(arrows.material.opacity,spinning?.92*(1-dim*.55):0,9,d);arrows.visible=arrows.material.opacity>.01;discRim.material.color.set('#8df06a').multiplyScalar(spinning?.72+.12*Math.sin(clock*6):.30*(1-dim*.6));
   M.rotation.z=calm?0:-s.tilt*.085;M.position.x=calm?0:-s.tilt*.35;M.updateMatrixWorld();
@@ -188,7 +189,7 @@ export function createClawScene(canvas,{font}){
   // ---- 돌발 장치
   {const b=s.ball&&!idle?s.ball:null;ballM.visible=!!b;if(b){ballM.position.set(b.x,b.R+(Math.abs(b.x)>BX?-.0:0),b.z);ballM.scale.setScalar(b.R);ballM.rotation.set(0,0,-b.roll);if(!calm&&Math.random()<d*40)puffs.add(b.x-Math.sign(b.vx)*b.R*.8,.15,b.z+(Math.random()-.5)*.8,-b.vx*.1,.5,0,c0.set('#8a7ac0'),.9,.5,.4)}}
   pads.forEach((q,i)=>{const o=idle?null:s.pads[i];q.g.visible=!!o;if(!o)return;const a=G-s.event.at,k=outBack(a/.35),f=G-o.fire,u=f>0?Math.max(0,1-f/.7)*Math.abs(Math.cos(f*11)):0;q.g.position.set(o.x,0,o.z);q.g.scale.setScalar(Math.max(.01,k*(f>.9?Math.max(.01,1-(f-.9)/.25):1)));q.p.position.y=.10+1.1*u;q.r.position.y=.17+1.1*u;q.k.scale.set(1,.06+1.1*u,1);q.k.position.y=.05+.55*u;q.r.material.color.copy(q.r.material.base).multiplyScalar(f<0?.36+.24*Math.abs(Math.sin(clock*(6-f*5))):.62)});
-  traps.forEach((q,i)=>{const o=idle?null:s.traps[i];q.g.visible=!!o;if(!o||!s.event)return;const a=G-s.event.at,k=o.open?ease((a-1.75)/.14):a>2.7?1-ease((a-2.75)/.2):0;q.g.position.set(o.x,0,o.z);q.w.scale.set(o.w*2-.14,1,o.h*2-.14);q.h.scale.set(o.w*2-.10,1,o.h*2-.10);q.e.scale.set(o.w*2-.06,1,o.h*2-.06);q.w.material.opacity=k>0?0:a<1.75?.18+.26*Math.max(0,Math.sin(clock*(6+a*6))):.08;q.h.visible=k>.02;for(const f of q.f){f.G.position.set(f.s*(o.w-.07),.0,0);f.m.scale.set(o.w-.09,1,o.h*2-.14);f.m.position.x=-f.s*(o.w-.09)/2;f.G.rotation.z=f.s*1.5*k;f.G.visible=k>.02&&k<.9}});
+  traps.forEach((q,i)=>{const o=idle?null:s.traps[i];q.g.visible=!!o;if(!o||!s.event)return;const a=G-s.event.at-(o.lag||0),k=o.open?ease((a-1.75)/.14):a>2.7?1-ease((a-2.75)/.2):0;q.g.position.set(o.x,0,o.z);q.w.scale.set(o.w*2-.14,1,o.h*2-.14);q.h.scale.set(o.w*2-.10,1,o.h*2-.10);q.e.scale.set(o.w*2-.06,1,o.h*2-.06);q.w.material.opacity=k>0?0:a<1.75?.18+.26*Math.max(0,Math.sin(clock*(6+Math.max(0,a)*6))):.08;q.h.visible=k>.02;for(const f of q.f){f.G.position.set(f.s*(o.w-.07),.0,0);f.m.scale.set(o.w-.09,1,o.h*2-.14);f.m.position.x=-f.s*(o.w-.09)/2;f.G.rotation.z=f.s*1.5*k;f.G.visible=k>.02&&k<.9}});
   // ---- 집게
   // 집게 머리가 인형 이마를 가리지 않게 키만큼 올려 그린다. 대왕 집게는 더 올려 인형이 집게 안에 매달리게 한다
   let near1=null;const cap=clamp(1.34*H-LOW,0,.6);

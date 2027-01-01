@@ -1,5 +1,5 @@
 import {TAU,clamp,hypot,sin,cos,atan2,bell,shuffle} from './dmath.js';
-export const dt=1/120,COIN_RULE=4;
+export const dt=1/120,COIN_RULE=5;
 export const RIM0=.10,RIM1=.19;
 export const rim=s=>RIM0+(RIM1-RIM0)*s.iris;
 export const orbit=r=>Math.min(6.4*r,1.48/Math.sqrt(r));
@@ -23,7 +23,8 @@ export function createRace(names,rng,{board='base',draw='last'}={}){
   s.live.push({...seats[i],slot:i,x:.92*cos(a),y:.92*sin(a),u:-v*sin(a),v:v*cos(a),
    r:n>14?.040:n>8?.047:n>4?.056:.062,hit:-9,tries:0,saves:0,left:0,drag:.08,roll:0,grip:null,air:null,prev:.92,gust:-9})
  }
- if(n===2)startDuel(s);
+ // 둘뿐인 판의 두 번째 사건은 처음, 마지막 사건과 겹치지 않는 것으로 고른다
+ if(n===2){s.next[1]={type:pool.find((x,i)=>i&&(x==='pins'||x==='ball'||x==='magnet')),at:6.4+rng()*1.2,now:true};startDuel(s)}
  return s
 }
 const ringPins=(count,radius,angle)=>Array.from({length:count},(_,i)=>({x:radius*cos(angle+i*TAU/count),y:radius*sin(angle+i*TAU/count),hit:-9}));
@@ -46,8 +47,9 @@ function startDuel(s){
   for(const p of s.live)toss(s,p,.50+.08*s.rng(),.72,1);
   cue(s,'final')
  }
- s.next=[{type:s.finalType,at:s.t+(s.n>2?2.1:6)+s.rng()*.7}];
- s.close=s.t+(s.n>2?4.6:13)+s.rng()*1.1
+ // 처음부터 둘뿐이면 사건 두 번을 먼저 겪고 마지막 사건을 맞는다
+ s.next=(s.n>2?[]:s.next.slice(0,2)).concat({type:s.finalType,at:(s.n>2?s.t+2.1:11.4)+s.rng()*.7});
+ s.close=(s.n>2?s.t+4.6:15)+s.rng()*1.1
 }
 function begin(s,type){
  const life={gust:1.1,hole:2.5,pins:3.1,tilt:1.9,ball:5.2,magnet:2.6}[type];
@@ -76,7 +78,7 @@ function events(s){
  }
  if(s.board==='wave'){const k=SWAY*clamp(s.t/2.4,0,1),a=s.sway+s.t*.92;s.tiltX+=k*cos(a);s.tiltY+=k*sin(a)}
  const first=s.draw==='first'&&!s.out.length;
- const goal=s.closing||e?.type==='hole'||first&&s.t>10.4?1:0;
+ const goal=s.closing||e?.type==='hole'||first&&s.t>14.6?1:0;
  const open=clamp(goal-s.iris,-dt*2.2,dt*2.2);s.iris+=open;
  if(open>0)for(const p of s.live)if(p.grip)p.grip.c-=open*.14;
  if(s.duel!=null&&s.t>s.close&&!s.closing){s.closing=true;cue(s,'close')}
@@ -89,7 +91,7 @@ function coinStep(p,s){
  const r=Math.max(.04,hypot(p.x,p.y));p.prev=r;
  if(p.left--<=0){p.left=75+Math.floor(s.rng()*95);p.drag=.054+s.rng()*.054}
  const f=orbit(r)*orbit(r)/(r*r),first=s.draw==='first'&&!s.out.length;
- const calm=first?clamp((9.6-s.t)/4,0,1):0,glide=s.draw==='first'?0:.80*clamp((GLIDE-s.t)/2.6,0,1);
+ const calm=first?clamp((13.8-s.t)/4,0,1):0,glide=s.draw==='first'?0:.80*clamp((GLIDE-s.t)/2.6,0,1);
  const late=Math.max(0,s.t-(s.duel!=null&&s.n>2?s.duel+1.4:25))*(s.duel!=null&&s.n>2?.16:.045);
  const drag=(p.drag*s.tempo*(1-glide)+late+(s.closing?.5:0)+(s.event?.type==='hole'?.22:0))*(r<rim(s)+.115?3.3:1)*(1-calm*.65);
  p.u-=dt*(f*p.x+drag*p.u-s.tiltX);p.v-=dt*(f*p.y+drag*p.v-s.tiltY);
@@ -103,9 +105,9 @@ function rollBall(s){
  b.u-=dt*(f*b.x+drag*b.u);b.v-=dt*(f*b.y+drag*b.v);b.x+=dt*b.u;b.y+=dt*b.v;b.roll+=hypot(b.u,b.v)*dt/BALL_R;
  for(const p of s.live){
   if(p.air)continue;const x=p.x-b.x,y=p.y-b.y,R=BALL_R+p.r,d2=x*x+y*y;if(d2>=R*R)continue;const d=Math.sqrt(d2)||1e-6,nx=x/d,ny=y/d,fresh=s.t-(b.hit[p.id]??-9)>.35;
-  if(p.grip){if(fresh){b.hit[p.id]=s.t;p.grip.c-=.20;p.grip.slips++;cue(s,'slip',p);mark(s,p.x,p.y,.7,'ball',p.id)}continue}
+  if(p.grip){if(fresh){b.hit[p.id]=s.t;p.grip.c-=.20;p.grip.slips++;p.grip.ball=s.t;cue(s,'slip',p);mark(s,p.x,p.y,.7,'ball',p.id)}continue}
   p.x=b.x+nx*R;p.y=b.y+ny*R;const w=Math.min(1.15,(b.u-p.u)*nx+(b.v-p.v)*ny);if(w<=0)continue;
-  p.u+=nx*w*1.5;p.v+=ny*w*1.5;b.u-=nx*w*.16;b.v-=ny*w*.16;if(fresh){b.hit[p.id]=p.hit=s.t;mark(s,(p.x+b.x)/2,(p.y+b.y)/2,w,'ball',p.id)}
+  p.u+=nx*w*1.5;p.v+=ny*w*1.5;b.u-=nx*w*.16;b.v-=ny*w*.16;if(fresh){b.hit[p.id]=p.hit=s.t;p.by={id:-2,at:s.t};mark(s,(p.x+b.x)/2,(p.y+b.y)/2,w,'ball',p.id)}
  }
  if(r<rim(s)-.01){s.ball=null;cue(s,'sink')}
 }
@@ -119,7 +121,7 @@ function resolve(s,a,b){
  const w=(a.u-b.u)*x+(a.v-b.v)*y;
  if(w<=0)return;
  const j=w*1.12;a.u-=x*j;a.v-=y*j;b.u+=x*j;b.v+=y*j;
- if(w>.18&&s.t-a.hit>.14&&s.t-b.hit>.14){a.hit=b.hit=s.t;mark(s,(a.x+b.x)/2,(a.y+b.y)/2,w,'coin',a.id,b.id)}
+ if(w>.18&&s.t-a.hit>.14&&s.t-b.hit>.14){a.hit=b.hit=s.t;a.by={id:b.id,at:s.t};b.by={id:a.id,at:s.t};mark(s,(a.x+b.x)/2,(a.y+b.y)/2,w,'coin',a.id,b.id)}
 }
 function bounce(p,s){
  const set=pinSet(s);
@@ -133,7 +135,7 @@ function bounce(p,s){
   const w=-(nx*p.u+ny*p.v);
   if(w<=0)continue;
   const r=hypot(p.x,p.y),ax=p.x/r,ay=p.y/r,side=nx*ax+ny*ay,turn=ny*ax-nx*ay;
-  const calm=s.draw==='first'&&!s.out.length?1-.85*clamp((9.6-s.t)/4,0,1):1;
+  const calm=s.draw==='first'&&!s.out.length?1-.85*clamp((13.8-s.t)/4,0,1):1;
   const kick=(charged?1.14:.85)*side*(side<0?calm:1),v=orbit(r)*(1-clamp((s.t-15)*.024,0,.29)+.16*turn);
   p.u=-ay*v+ax*kick;p.v=ax*v+ay*kick;
   if(w>.08){p.pinAt=p.hit=s.t;pin.hit=s.t;mark(s,pin.x,pin.y,w,'pin',p.id)}
@@ -145,16 +147,18 @@ function bounce(p,s){
 export const EDGE={tilt:.28,down:.42,downGrow:.40,up:.95,center:.54,recover:1.7,slip:[.20,.42],gain:[.24,.32]};
 function catchEdge(s,p){
  p.tries++;
- p.grip={at:s.t,b:.62,c:EDGE.center,a:atan2(p.y,p.x),low:1,slips:0};
+ p.grip={at:s.t,b:.62,c:EDGE.center,a:atan2(p.y,p.x),low:1,slips:0,by:p.by&&s.t-p.by.at<1.2?p.by.id:-1};
  p.u=p.v=0;cue(s,'hold',p,{again:p.tries>1})
 }
 function gripStep(s,p,fallen){
  const g=p.grip,age=s.t-g.at,final=s.duel!=null,both=final&&s.live.every(q=>q.grip);
  // 오래도록 아무도 안 빠지면 점점 버티기 어려워져 늘어지지 않는다
- const since=s.t-(s.out.length?s.out.at(-1).time:0),late=final?0:clamp((since-(s.out.length?4:8.5))/6,0,1);
+ const since=s.t-(s.out.length?s.out.at(-1).time:0),late=final?0:clamp((since-(s.out.length?4:s.draw==='first'?12.5:8.5))/6,0,1);
  // 결승에서 혼자 걸려 있으면 버티기 쉽고, 둘 다 걸리면 아무도 올라올 수 없다.
- const down=(EDGE.down+EDGE.downGrow*Math.max(0,age-.5))*(final&&!both?.55:1)*(p.tries>2?2.1:p.tries===2?1.25:1)*(1+1.1*late);
- const up=(both?.35:EDGE.up*(p.tries>2?.3:p.tries===2?.7:1))*(1-.6*late);
+ // 첫 낙하로 끝나는 판과 둘뿐인 판은 초반에 버티기 쉽다. 빠질 뻔한 순간을 몇 번 겪고 나서 승부가 난다
+ const soft=s.draw==='first'&&!s.out.length||s.n===2?clamp((15-s.t)/3,0,1):0;
+ const down=(EDGE.down+EDGE.downGrow*Math.max(0,age-.5))*(final&&!both?.55:1)*(1-.62*soft)*(soft?1:p.tries>2?2.1:p.tries===2?1.25:1)*(1+1.1*late);
+ const up=(both?.35+.5*soft:EDGE.up*(1+.6*soft)*(soft?1:p.tries>2?.3:p.tries===2?.7:1))*(1-.6*late);
  if(age>.45){
   if(s.rng()<down*dt){g.c-=EDGE.slip[0]+EDGE.slip[1]*s.rng();g.slips++;cue(s,'slip',p)}
   else if(s.rng()<up*dt){g.c+=EDGE.gain[0]+EDGE.gain[1]*s.rng();cue(s,'gain',p)}
@@ -163,7 +167,7 @@ function gripStep(s,p,fallen){
  // 판이 바깥쪽으로 기울면 버티기 쉽고, 구멍 쪽으로 기울면 미끄러진다
  g.c+=EDGE.tilt*(s.tiltX*cos(g.a)+s.tiltY*sin(g.a))*dt;
  const m=pull(s);if(m)g.c+=.62*m*cos(g.a-s.event.a)*dt;
- if(both&&g.c>.8)g.c=.8;
+ if(both&&!soft&&g.c>.8)g.c=.8;
  g.b+=(g.c-g.b)*(g.c<g.b?11:6)*dt;
  g.low=Math.min(g.low,g.b);
  // 걸리는 순간 돌던 힘이 빠지고 그 자리에서 버틴다
@@ -172,7 +176,11 @@ function gripStep(s,p,fallen){
  // 나란히 걸린 동전은 구멍을 사이에 두고 벌어져, 누가 위태로운지 겹치지 않고 보인다.
  for(const q of s.live)if(q!==p&&q.grip){let k=g.a-q.grip.a;k-=TAU*Math.floor(k/TAU+.5);const gap=k<0?-k:k,want=TAU/Math.max(2,s.live.filter(x=>x.grip).length)*.96;if(gap<want)g.a+=(k<0?-1:1)*(want-gap)*2.6*dt}
  const r=rim(s)+.012-(.5-g.b)*.03;p.x=cos(g.a)*r;p.y=sin(g.a)*r;
- if(g.b<=0){p.grip=null;p.low=0;fallen.push(p);return}
+ if(g.b<=0){
+  // 결과 창에서 왜 빠졌는지 말해 줄 때만 쓴다. 경기에는 영향이 없다
+  const e=s.event?.type;p.why={hang:age,by:g.by,ball:g.ball!=null&&s.t-g.ball<1,tilt:e==='tilt'&&s.tiltX*cos(g.a)+s.tiltY*sin(g.a)<-.4,magnet:m>.3&&cos(g.a-s.event.a)<-.2,hole:e==='hole',near:s.live.filter(q=>q!==p&&q.grip).map(q=>q.id)};
+  p.grip=null;p.low=0;fallen.push(p);return
+ }
  if(g.b>=.93){p.saves++;p.back=s.t;p.low=g.low;toss(s,p,.27+.13*s.rng(),.5,.8);cue(s,'save',p,{low:g.low})}
 }
 function fall(s,fallen){

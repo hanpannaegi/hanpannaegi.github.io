@@ -364,9 +364,9 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   }
   sparks.step(d);
   // 카메라: 사람이 줄수록, 위험할수록 구멍으로 파고든다
-  // 처음부터 둘인 판은 두 동전이 모두 안쪽으로 들어온 뒤에 다가간다
-  if(idle||phase==='intro'||s.n!==2)eye.two=null;else if(eye.two==null&&live.length===2&&live.every(p=>Math.hypot(p.x,p.y)<.46))eye.two=G;
-  const near2=s.n===2?eye.two:s.duel,tall=aspect<.8,duel=!idle&&near2!=null&&s.n>1&&!hero;
+  // 둘만 남으면 한 번만 다가간다. 남은 돌발 장치가 다 지나가고 두 동전이 안쪽으로 들어온 뒤라야 다시 물러날 일이 없다
+  if(idle||phase==='intro'||live.length>2)eye.two=null;else if(eye.two==null&&phase==='run'&&!s.event&&!s.next.length&&live.length===2&&live.every(p=>!p.air&&Math.hypot(p.x,p.y)<.46))eye.two=G;
+  const near2=eye.two,tall=aspect<.8,duel=!idle&&near2!=null&&s.n>1&&!hero;
   const idleTop=idle&&cover>.1;let el=idleTop?.86:tall?1.02:.88,az=idle&&!tall?.35+Math.sin(clock*.12)*.35:.05*Math.sin(clock*.21),ty=idleTop?-1.05:tall?-1.05:-.74,w=4.42,h=idleTop?3.95:4.22,k=2.2;
   if(phase==='intro'){const f=ease(t/1.5);el=1.25+(el-1.25)*f;az=1.3*(1-f);w=4.9;k=9}
   // 경기 중에는 판 전체를 한 자리에서 보여 준다. 사람 수나 위험에 따라 당겼다 풀었다 하지 않고, 결승에서 한 번만 다가간다
@@ -377,8 +377,9 @@ scene.environment=studio(renderer,[['#ffffff',4.2,0,15,-4,15,.5,5],['#a9c8ff',3.
   if(hero){el=hero.low?.22:.30;ty=hero.low?-5.2:2.75;w=2.7;h=3.1;az=.0;k=5.5}
   // 둘만 남으면 두 동전이 도는 원이 다 들어오는 만큼만 다가간다. 동전 자리가 아니라 원의 크기에 맞춰, 한 바퀴 돌 때마다 화면이 울렁이지 않게 한다
   const need=()=>{const q=Math.tan(eye.fov*Math.PI/360),ce=Math.cos(el),se=Math.sin(el);let m=0;
-   for(const p of live){const c=coins[p.id],o=c.g.position,g=p.air?Math.max(1,rho(p.air.to)/rho(Math.hypot(p.x,p.y))):1,R=Math.hypot(o.x,o.z)*g,Y=(p.air?heightAt(p.air.to):o.y)-ty,b=c.size+.3;
-    for(let i=0;i<8;i++){const u=R*Math.cos(i*TAU/8),n=R*Math.sin(i*TAU/8),a=n*ce+Y*se;m=Math.max(m,a+(Math.abs(u)+b)/(q*aspect*.97),a+(Math.abs(Y*ce-n*se)+b)/(q*.84))}}
+   const see=(R,Y,b)=>{for(let i=0;i<8;i++){const u=R*Math.cos(i*TAU/8),n=R*Math.sin(i*TAU/8),a=n*ce+Y*se;m=Math.max(m,a+(Math.abs(u)+b)/(q*aspect*.97),a+(Math.abs(Y*ce-n*se)+b)/(q*.84))}};
+   // 되살아난 동전은 반지름 .40까지 튀어 오른다. 그 자리까지 미리 담아 두면 튀어 올라도 물러나지 않는다
+   for(const p of live){const c=coins[p.id],o=c.g.position,g=p.air?Math.max(1,rho(p.air.to)/rho(Math.hypot(p.x,p.y))):1,b=c.size+.3;see(Math.hypot(o.x,o.z)*g,(p.air?heightAt(p.air.to):o.y)-ty,b);see(rho(.42),heightAt(.42)-ty,b)}
    return m};
   // 다가간 뒤에 동전이 다시 멀리 튀면 한 번만 물러나고, 그다음부터는 그 거리에 머문다
   let dist=fit(w,h);if(duel&&phase==='run'){const m=need(),full=fit(4.42,4.22);if(m>eye.dist*1.02&&G-near2>1.2)eye.back=Math.max(eye.back||0,m*1.03);dist=Math.min(full,Math.max(dist,m,eye.back||0))} // 판 전체가 보이는 거리보다 더 물러나지는 않는다

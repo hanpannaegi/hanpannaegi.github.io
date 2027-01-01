@@ -1,5 +1,5 @@
-import {TAU,clamp,hypot,bell,shuffle} from './dmath.js';
-export const dt=1/120,TREAD_RULE=4,HEARTS=3;
+import {TAU,clamp,hypot,sin,bell,shuffle} from './dmath.js';
+export const dt=1/120,TREAD_RULE=5,HEARTS=3;
 const EVENTS=['log','peel','rush','reverse','shake','cookie','syrup'];
 // 경기장. 'any'는 셋 중 하나, 'random'은 예전 링크에 남아 있는 둘 중 하나
 export const BOARDS=['base','alt','mix'];
@@ -34,7 +34,7 @@ const lastHeart=(s,p)=>!s.hearts||p.hearts===1;
 // 막판: 버틸 수 없을 만큼 벨트가 빨라져 모두 끝으로 끌려온다
 const crunch=s=>s.final!=null?s.t-s.final:s.duel!=null&&s.n>2?s.t-s.duel:s.duel!=null&&s.t>18?s.t-18:-1;
 function drift(s){
- const k=crunch(s),e=s.event;let d=s.draw==='first'?.112+.0060*Math.min(s.t,22)+(s.t>26?(s.t-26)*.02:0):.135+.010*Math.min(s.t,14)+(s.t>22?(s.t-22)*.02:0)+.006*Math.max(0,s.live.length-3);
+ const k=crunch(s),e=s.event;let d=s.draw==='first'?.112+(s.n<4?.022:s.n<5?.010:0)+.0060*Math.min(s.t,22)+(s.t>26?(s.t-26)*.02:0):.135+.010*Math.min(s.t,14)+(s.t>22?(s.t-22)*.02:0)+.006*Math.max(0,s.live.length-3);
  if(k>=0)d+=clamp(.06+k*.10,0,.46);
  if(s.board==='alt'&&k<0){const f=s.t/3.9+s.wave/TAU;d+=f-Math.floor(f)<.42?.15:-.075}
  if(e?.type==='rush')d+=.30;
@@ -108,7 +108,7 @@ function trip(s,p,power,kind){
 function things(s){
  for(const o of s.things){
   o.y+=s.belt*dt*(o.kind==='shake'?.62:1);o.roll=(o.roll||0)+s.belt*dt;
-  if(o.kind==='cookie'){const W=s.width/2-.045;o.x=clamp(o.x0+o.amp*Math.sin(o.wave+o.y*6.4),-W,W);if(o.y>1.02&&!o.sunk){o.sunk=true;cue(s,'plop',null,{x:o.x})}}
+  if(o.kind==='cookie'){const W=s.width/2-.045;o.x=clamp(o.x0+o.amp*sin(o.wave+o.y*6.4),-W,W);if(o.y>1.02&&!o.sunk){o.sunk=true;cue(s,'plop',null,{x:o.x})}}
   for(const p of s.live){
    if(p.dip||p.climb)continue;
    if(o.kind==='cookie'){
@@ -155,19 +155,21 @@ function catchEdge(s,p){
 }
 function gripStep(s,p,fallen){
  const g=p.grip,age=s.t-g.at,last=lastHeart(s,p),k=crunch(s),end=k>=0&&last;
- // 막판에 마지막 하트끼리 함께 매달리면 아무도 올라올 수 없다. 혼자면 버티기 쉽다.
+ // 막판에 마지막 하트끼리 함께 매달리면 올라오기 어렵다(하트가 없는 판에서는 아무도 못 올라온다). 혼자면 버티기 쉽다.
  const both=end&&s.live.filter(q=>q.grip&&lastHeart(s,q)).length>1;
  const tired=s.hearts?1:p.tries>2?2:p.tries===2?1.25:1;
  const soft=s.hearts||s.duel!=null&&s.n>2?0:clamp((s.n===2?17:s.n<5?14:11)-s.t,0,3)/3; // 하트가 없는 판에서는 너무 일찍 떨어지지 않게 초반에 버티기 쉽다
- const down=(last?(EDGE.down+(both?(s.hearts?.62:.46):EDGE.downGrow)*Math.max(0,age-.6))*(end&&!both?.5:1)*(s.hearts&&!end?.6:1)*tired*(1-.72*soft):1.5+age*1.4);
- const up=last?(both?.34:EDGE.up*(tired>1?.6:1)*(1+.5*soft)):.62;
+ // 하트가 있는 판에서도 다섯에 한 번쯤은 다시 기어오른다. 막판이 길어지면 점점 버티기 어려워진다
+ const long=s.hearts&&end?clamp((k-6)/5,0,1):0;
+ const down=(last?((s.hearts?.42:EDGE.down)+(both?(s.hearts?.34+.60*long:.46):EDGE.downGrow)*Math.max(0,age-.6))*(end&&!both?.5+.5*long:1)*(s.hearts&&!end?.6:1)*tired*(1-.72*soft):.95+age*1.05);
+ const up=last?(both?(s.hearts?1.05-.80*long:.34):EDGE.up*(tired>1?.6:1)*(s.hearts?1.3:1)*(1+.5*soft)*(1-.6*long)):1.1;
  if(age>.4){
   if(s.rng()<down*dt){g.c-=EDGE.slip[0]+EDGE.slip[1]*s.rng();g.slips++;cue(s,'slip',p)}
   else if(s.rng()<up*dt){g.c+=EDGE.gain[0]+EDGE.gain[1]*s.rng();cue(s,'gain',p)}
  }
  if(s.event?.type==='reverse')g.c+=2.4*dt;
  g.c+=(EDGE.center-g.c)*EDGE.recover*dt;
- if(both&&g.c>.8)g.c=.8;
+ if(both&&g.c>.8&&(!s.hearts||long>.6))g.c=.8;
  g.b+=(g.c-g.b)*(g.c<g.b?11:6)*dt;
  g.low=Math.min(g.low,g.b);p.low=g.low;
  if(g.b<=0){fallen.push(p);return}

@@ -2,7 +2,7 @@
 // 중간에 모이거나 자리를 맞추는 곳은 없다. 앞서면 그대로 1등, 처지면 그대로 꼴찌가 될 수 있다.
 // y는 아래로 갈수록 커진다. 모든 장치는 구슬이 누구인지 보지 않고, 출발 자리는 매번 무작위다.
 import {TAU,clamp,sin,cos,shuffle} from './dmath.js';
-export const dt=1/120,PIN_RULE=4,HALF=5;
+export const dt=1/120,PIN_RULE=5,HALF=5;
 const h=dt/2,G=13,VMAX=19;
 export const sizeOf=n=>n<=6?.50:n<=10?.44:n<=15?.39:.35;
 export const FLIP={len:1.95,x:2.52,up:3.45,rest:-.50,raise:.50,fill:2.0};
@@ -252,7 +252,9 @@ export function advance(s){
  for(const o of c.blinks)o.s.on=blinkOn(o,s.t);
  for(const o of c.magnets){const f=(s.t+o.ph)%o.period,b=f>=o.hold&&f<o.hold+dt*1.5;
   if(b&&s.t-o.last>1){o.last=s.t;let k=0;for(const p of live)if(loose(p)){const dx=p.x-o.x,dy=p.y-o.y,d=Math.sqrt(dx*dx+dy*dy);if(d<o.reach*.72){const q=(13.5-1.6*d+s.rng()*2)/(d||1);p.vx=dx*q+(s.rng()-.5)*3;p.vy=dy*q-1;p.caught++;k++}}if(k){cue(s,'burst',null,{i:o.i,x:o.x,y:o.y});mark(s,'burst',o.x,o.y,1,-1,o.i)}}}
- let sum=0,m=0;for(const p of live){sum+=p.y;m++}s.mean=sum/m;
+ let sum=0,m=0,head=null,y2=-99;for(const p of live){sum+=p.y;m++;if(p.warp?.goal)continue;if(!head||p.y>head.y){if(head)y2=head.y;head=p}else if(p.y>y2)y2=p.y}s.mean=sum/m;
+ // 선두가 혼자 멀리 앞서면 화면에 공이 하나만 남아 심심하다. 앞선 만큼 맞바람을 받아 뒤따르는 구슬과 다시 만난다
+ const ahead=head&&y2>-99?clamp((head.y-y2-3)/6,0,1):0;
  for(let q=0;q<2;q++){
   const T=s.t-dt+h*(q+1);
   for(const f of c.flips){charge(s,f,T);const age=T-f.at,to=age<.16?FLIP.raise:FLIP.rest,o=f.a;f.a+=Math.max(-7*h,Math.min(22*h,to-f.a));f.v=(f.a-o)/h}
@@ -262,7 +264,7 @@ export function advance(s){
    const gap=clamp((p.y-s.mean)/15,-1,1),fly=T<p.rocket,z=c.zones;
    if(p.zone+1<z.length&&p.y>=z[p.zone+1].y){while(p.zone+1<z.length&&p.y>=z[p.zone+1].y)p.zone++;p.zoneAt=T}
    p.help=p.zone===z.length-1?0:clamp((T-p.zoneAt-5.5)/4,0,1);
-   p.vy+=G*(1-.26*gap+.7*p.help)*h*(fly?1.7:1);p.vx*=1-.05*h;
+   const lone=p===head?ahead*(p.y>c.goal-9?.3:1):0;p.vy+=G*(1-(gap<0?.50:.26)*gap+.7*p.help)*(1-.38*lone)*h*(fly?1.7:1);if(lone&&p.vy>0)p.vy*=1-2.2*lone*h;p.vx*=1-.05*h;
    // 골문 앞에서는 떨어지는 속도가 줄어 막대의 게이지와 겨룰 시간이 생긴다
    if(p.y>c.goal-6.5&&p.vy>0){p.vy*=1-2.6*h;p.vx*=1-1.3*h}
    p.x+=p.vx*h;p.y+=p.vy*h;
@@ -317,9 +319,9 @@ export function slow(s){
  for(const p of s.live)if(!p.warp&&p.y>g-6.4&&Math.abs(p.x)<3.4)k=Math.max(k,clamp((p.y-(g-6.4))/2.6,0,1)*(p.vy>-3?1:.4));
  return 1-.5*k
 }
-// 뒤로 갈수록 경기가 빨라진다. 선두가 코스의 3할쯤을 지나면서 올라가 골문 앞에서 1.35배가 된다
+// 뒤로 갈수록 경기가 빨라진다. 선두가 코스의 3할쯤을 지나면서 올라가 골문 앞에서 1.35배가 된다. 두세 명이면 볼 것이 적으니 더 빠르게 돌린다
 export function pace(s){
  let y=s.out.length?s.course.goal:0;if(!y)for(const p of s.live)y=Math.max(y,p.y);
- const k=slow(s),u=y/s.course.goal;return k*(1+(.18*clamp((u-.04)/.08,0,1)+.17*clamp((u-.28)/.5,0,1))*(2*k-1))
+ const k=slow(s),u=y/s.course.goal;return k*(1+(.18*clamp((u-.04)/.08,0,1)+.17*clamp((u-.28)/.5,0,1))*(2*k-1))*(s.n<4?1.13:1.04)
 }
 export function plan(live){const s=live.twin();let sec=0;while(!s.done&&s.t<120){sec+=dt/pace(s);advance(s);if(s.draw==='first'&&s.out.length)break}return{end:sec,t:s.t,done:s.done||s.draw==='first'&&s.out.length>0,duel:s.duel}}

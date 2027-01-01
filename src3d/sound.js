@@ -74,7 +74,7 @@ export function createSound({base,track,volume}){
  const v=()=>volume();
  function init(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
-  if(ac){if(ac.state==='suspended')ac.resume().catch(()=>{});return true}
+  if(ac){if(ac.state!=='running'&&ac.state!=='closed')ac.resume().catch(()=>{});return true}
   ac=new AC();out=ac.createGain();comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=8;comp.ratio.value=5;comp.attack.value=.003;comp.release.value=.16;
   bus=ac.createGain();music=ac.createGain();filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=19000;filter.Q.value=.6;music.connect(filter);filter.connect(comp);bus.connect(comp);comp.connect(out);out.gain.value=.92;out.connect(ac.destination);
   // 짧은 공간 울림
