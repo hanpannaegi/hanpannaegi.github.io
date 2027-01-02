@@ -882,9 +882,20 @@ function watchSpeed(sec){
  if(trial){const gain=fps/trial;trial=0;if(gain<1.15){quality--;capped=true;keepQuality();resize();return}}
  if(fps<48&&quality<2){trial=fps;quality++;keepQuality();resize()}
 }
+// 경기 중에는 화면을 만지지 않아서 휴대폰이 화면을 어둡게 하고 끈다. 경기와 결과 1분 동안만 켜 둔다
+let awake=null,awakeOn=false,awakeTill=0;
+function keepAwake(ms,playing,result){
+ if(playing)awakeTill=ms+60000;const on=playing||result&&ms<awakeTill;
+ if(on===awakeOn)return;awakeOn=on;
+ if(!on){awake?.release();awake=null;return}
+ navigator.wakeLock?.request('screen').then(w=>{if(awakeOn&&!awake)awake=w;else w.release()}).catch(()=>{})
+}
+// 다른 앱에 다녀오면 브라우저가 알아서 놓아 버리므로 돌아와서 다시 잡는다
+document.addEventListener('visibilitychange',()=>{if(document.hidden){awake=null;awakeOn=false}});
 function frame(ms){
  const sec=Math.max(0,(ms-last)/1000),delta=Math.min(.1,sec);last=ms;
  if(document.hidden){requestAnimationFrame(frame);return}
+ keepAwake(ms,phase!=='idle'&&phase!=='result'&&!paused,phase==='result');
  if(phase==='idle'){idleFor+=sec;idleGap+=sec;if(view&&!flat.matches&&!$('result').open&&idleFor<(narrow.matches?25:180)&&idleGap>.028){viewClock+=Math.min(.1,idleGap);paint(Math.min(.1,idleGap));idleGap=0}}
  else if(phase!=='result'&&!paused){
   watchSpeed(sec);viewClock+=delta;elapsed+=delta;
